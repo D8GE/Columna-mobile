@@ -18,7 +18,7 @@ struct ContentView: View {
                     Label("Pillars", systemImage: "building.columns")
                 }
         }
-        .tint(ColumnaPalette.column)
+        .tint(ColumnaPalette.bronze)
     }
 }
 
