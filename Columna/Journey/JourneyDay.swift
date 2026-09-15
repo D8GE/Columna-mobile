@@ -5,30 +5,38 @@
 
 import Foundation
 
-/// One checkpoint on the ordered Catechism path. Stubs only — no CCC text.
+/// One checkpoint on the ordered Catechism path. Numbers and titles only — no CCC text.
 struct JourneyDay: Identifiable, Hashable {
     let number: Int
     var id: Int { number }
 
-    /// Placeholder for a future §§ range label (e.g. "§§ 1–25").
-    let sectionRangeLabel: String
-
-    /// Light stub; nil until reading time is tracked.
-    let minutesRead: Int?
+    let startParagraph: Int
+    let endParagraph: Int
+    let pageCode: String
+    let title: String
+    let part: String
 
     let isCompleted: Bool
     let isCurrent: Bool
 
-    static let placeholders: [JourneyDay] = {
-        let current = 3
-        return (1...14).map { day in
+    var sectionRangeLabel: String {
+        if startParagraph == endParagraph { return "§ \(startParagraph)" }
+        return "§§ \(startParagraph)–\(endParagraph)"
+    }
+
+    static func visiblePath(currentDay: Int, catalog: [CurriculumDay] = CatechismCatalog.days) -> [JourneyDay] {
+        let frontier = min(max(currentDay, 1), catalog.count)
+        return catalog.prefix(frontier).map { chunk in
             JourneyDay(
-                number: day,
-                sectionRangeLabel: "§§ —",
-                minutesRead: day < current ? 5 : nil,
-                isCompleted: day < current,
-                isCurrent: day == current
+                number: chunk.day,
+                startParagraph: chunk.from,
+                endParagraph: chunk.to,
+                pageCode: chunk.page,
+                title: chunk.title,
+                part: chunk.part,
+                isCompleted: chunk.day < frontier,
+                isCurrent: chunk.day == frontier
             )
         }
-    }()
+    }
 }

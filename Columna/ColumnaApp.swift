@@ -7,9 +7,15 @@ import SwiftUI
 
 @main
 struct ColumnaApp: App {
+    @AppStorage(JourneyProgress.onboardingKey) private var hasSeenOnboarding = false
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            if hasSeenOnboarding {
+                ContentView()
+            } else {
+                OnboardingView(hasSeenOnboarding: $hasSeenOnboarding)
+            }
         }
     }
 }

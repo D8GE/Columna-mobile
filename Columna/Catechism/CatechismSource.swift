@@ -2,27 +2,42 @@
 //  CatechismSource.swift
 //  Columna
 //
-//  Maps journey days and CCC parts to official web pages.
-//  v1 stubs every destination to one Vatican index URL so we never
-//  scrape or bundle Catechism body text. Swap the helpers later for
-//  real paragraph → page mapping.
+//  Maps journey days and CCC parts to official vatican.va pages.
+//  Never scrape or bundle Catechism body text.
+//
+//  Journey days use vatican-page-map.json (Wikipedia CCC TOC lookup:
+//  paragraph → ENG0015 `__P{page}.HTM`). Pillars still use the index stub.
 //
 
 import Foundation
 
 /// Official English Catechism pages hosted by the Holy See.
 enum CatechismSource {
-    /// Stable English CCC table of contents.
+    static let englishArchive = URL(string: "https://www.vatican.va/archive/ENG0015/")!
     static let defaultPage = URL(string: "https://www.vatican.va/archive/ENG0015/_INDEX.HTM")!
 
-    /// Placeholder day → page mapping. Replace with a real §§ landing later.
-    static func url(forDay _: Int) -> URL {
+    /// Day → Vatican page for that sitting’s first paragraph.
+    static func url(forDay day: Int) -> URL {
+        if let chunk = CatechismCatalog.day(day) {
+            return vaticanPage(code: chunk.page)
+        }
+        return defaultPage
+    }
+
+    static func url(forParagraph paragraph: Int) -> URL {
+        if let code = CatechismCatalog.pageCode(forParagraph: paragraph) {
+            return vaticanPage(code: code)
+        }
+        return defaultPage
+    }
+
+    /// Pillars remain on the index until a topical map lands.
+    static func url(for _: CatechismPart) -> URL {
         defaultPage
     }
 
-    /// Placeholder part → page mapping. Replace with part-specific landings later.
-    static func url(for _: CatechismPart) -> URL {
-        defaultPage
+    static func vaticanPage(code: String) -> URL {
+        URL(string: "https://www.vatican.va/archive/ENG0015/__P\(code).HTM") ?? defaultPage
     }
 }
 

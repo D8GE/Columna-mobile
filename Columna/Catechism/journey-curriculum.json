@@ -1,0 +1,4217 @@
+{
+  "chunkingRule": "Walk CCC \u00a7\u00a71\u20132865 in order from the Prologue. Each day is about 6 numbered paragraphs (~5 minutes). Vatican HTML pages with 8 or fewer paragraphs stay as one day (a short article). Longer Vatican pages are split into sequential ~6-paragraph sittings that share the same page URL. Days of 1\u20133 paragraphs merge into the next sitting when the combined length is at most 10. The landing URL is the Vatican page that contains the day's first paragraph. The app never bundles Catechism body text.",
+  "days": [
+    {
+      "day": 1,
+      "from": 1,
+      "to": 10,
+      "page": "2",
+      "title": "I. The life of man - to know and love God",
+      "part": "Prologue",
+      "paragraphCount": 10
+    },
+    {
+      "day": 2,
+      "from": 11,
+      "to": 17,
+      "page": "4",
+      "title": "III. The Aim and Intended Readership of the Catechism",
+      "part": "Prologue",
+      "paragraphCount": 7
+    },
+    {
+      "day": 3,
+      "from": 18,
+      "to": 22,
+      "page": "6",
+      "title": "V. Practical Directions for Using this Catechism",
+      "part": "Prologue",
+      "paragraphCount": 5
+    },
+    {
+      "day": 4,
+      "from": 23,
+      "to": 26,
+      "page": "7",
+      "title": "VI. Necessary Adaptations",
+      "part": "Prologue",
+      "paragraphCount": 4
+    },
+    {
+      "day": 5,
+      "from": 27,
+      "to": 30,
+      "page": "9",
+      "title": "I. The Desire for God",
+      "part": "Profession of Faith",
+      "paragraphCount": 4
+    },
+    {
+      "day": 6,
+      "from": 31,
+      "to": 35,
+      "page": "A",
+      "title": "II. Ways of Coming to Know God",
+      "part": "Profession of Faith",
+      "paragraphCount": 5
+    },
+    {
+      "day": 7,
+      "from": 36,
+      "to": 43,
+      "page": "B",
+      "title": "III. The Knowledge of God According to the Church",
+      "part": "Profession of Faith",
+      "paragraphCount": 8
+    },
+    {
+      "day": 8,
+      "from": 44,
+      "to": 49,
+      "page": "D",
+      "title": "IN BRIEF",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 9,
+      "from": 50,
+      "to": 53,
+      "page": "E",
+      "title": "CHAPTER TWO GOD COMES TO MEET MAN",
+      "part": "Profession of Faith",
+      "paragraphCount": 4
+    },
+    {
+      "day": 10,
+      "from": 54,
+      "to": 59,
+      "page": "G",
+      "title": "II. The Stages of Revelation",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 11,
+      "from": 60,
+      "to": 64,
+      "page": "G",
+      "title": "II. The Stages of Revelation",
+      "part": "Profession of Faith",
+      "paragraphCount": 5
+    },
+    {
+      "day": 12,
+      "from": 65,
+      "to": 73,
+      "page": "H",
+      "title": "III. Christ Jesus -- \"Mediator and Fullness of All Revelation\"",
+      "part": "Profession of Faith",
+      "paragraphCount": 9
+    },
+    {
+      "day": 13,
+      "from": 74,
+      "to": 79,
+      "page": "J",
+      "title": "Article 2 THE TRANSMISSION OF DIVINE REVELATION",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 14,
+      "from": 80,
+      "to": 83,
+      "page": "L",
+      "title": "II. The Relationship Between Tradition and Sacred Scripture",
+      "part": "Profession of Faith",
+      "paragraphCount": 4
+    },
+    {
+      "day": 15,
+      "from": 84,
+      "to": 89,
+      "page": "M",
+      "title": "III. The Interpretation of the Heritage of Faith",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 16,
+      "from": 90,
+      "to": 95,
+      "page": "M",
+      "title": "III. The Interpretation of the Heritage of Faith",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 17,
+      "from": 96,
+      "to": 100,
+      "page": "N",
+      "title": "IN BRIEF",
+      "part": "Profession of Faith",
+      "paragraphCount": 5
+    },
+    {
+      "day": 18,
+      "from": 101,
+      "to": 104,
+      "page": "O",
+      "title": "I. Christ - The Unique Word of Sacred Scripture",
+      "part": "Profession of Faith",
+      "paragraphCount": 4
+    },
+    {
+      "day": 19,
+      "from": 105,
+      "to": 108,
+      "page": "P",
+      "title": "II. Inspiration and Truth of Sacred Scripture",
+      "part": "Profession of Faith",
+      "paragraphCount": 4
+    },
+    {
+      "day": 20,
+      "from": 109,
+      "to": 114,
+      "page": "Q",
+      "title": "III. The Holy Spirit, Interpreter of Scripture",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 21,
+      "from": 115,
+      "to": 119,
+      "page": "Q",
+      "title": "III. The Holy Spirit, Interpreter of Scripture",
+      "part": "Profession of Faith",
+      "paragraphCount": 5
+    },
+    {
+      "day": 22,
+      "from": 120,
+      "to": 125,
+      "page": "R",
+      "title": "IV. The Canon of Scripture",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 23,
+      "from": 126,
+      "to": 130,
+      "page": "R",
+      "title": "IV. The Canon of Scripture",
+      "part": "Profession of Faith",
+      "paragraphCount": 5
+    },
+    {
+      "day": 24,
+      "from": 131,
+      "to": 133,
+      "page": "S",
+      "title": "V. Sacred Scripture in the Life of the Church",
+      "part": "Profession of Faith",
+      "paragraphCount": 3
+    },
+    {
+      "day": 25,
+      "from": 134,
+      "to": 141,
+      "page": "T",
+      "title": "IN BRIEF",
+      "part": "Profession of Faith",
+      "paragraphCount": 8
+    },
+    {
+      "day": 26,
+      "from": 142,
+      "to": 149,
+      "page": "U",
+      "title": "CHAPTER THREE MAN'S RESPONSE TO GOD",
+      "part": "Profession of Faith",
+      "paragraphCount": 8
+    },
+    {
+      "day": 27,
+      "from": 150,
+      "to": 158,
+      "page": "W",
+      "title": "II. \"I Know Whom I Have Believed\"",
+      "part": "Profession of Faith",
+      "paragraphCount": 9
+    },
+    {
+      "day": 28,
+      "from": 159,
+      "to": 165,
+      "page": "X",
+      "title": "III. The Characteristics of Faith",
+      "part": "Profession of Faith",
+      "paragraphCount": 7
+    },
+    {
+      "day": 29,
+      "from": 166,
+      "to": 169,
+      "page": "Y",
+      "title": "Article 2 WE BELIEVE",
+      "part": "Profession of Faith",
+      "paragraphCount": 4
+    },
+    {
+      "day": 30,
+      "from": 170,
+      "to": 175,
+      "page": "10",
+      "title": "II. The Language of Faith",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 31,
+      "from": 176,
+      "to": 181,
+      "page": "12",
+      "title": "IN BRIEF",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 32,
+      "from": 182,
+      "to": 190,
+      "page": "12",
+      "title": "IN BRIEF",
+      "part": "Profession of Faith",
+      "paragraphCount": 9
+    },
+    {
+      "day": 33,
+      "from": 191,
+      "to": 197,
+      "page": "14",
+      "title": "SECTION TWO I. THE CREEDS",
+      "part": "Profession of Faith",
+      "paragraphCount": 7
+    },
+    {
+      "day": 34,
+      "from": 198,
+      "to": 204,
+      "page": "15",
+      "title": "CHAPTER ONE I BELIEVE IN GOD THE FATHER",
+      "part": "Profession of Faith",
+      "paragraphCount": 7
+    },
+    {
+      "day": 35,
+      "from": 205,
+      "to": 210,
+      "page": "16",
+      "title": "Paragraph 1. I BELIEVE IN GOD",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 36,
+      "from": 211,
+      "to": 216,
+      "page": "16",
+      "title": "Paragraph 1. I BELIEVE IN GOD",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 37,
+      "from": 217,
+      "to": 222,
+      "page": "16",
+      "title": "Paragraph 1. I BELIEVE IN GOD",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 38,
+      "from": 223,
+      "to": 228,
+      "page": "16",
+      "title": "Paragraph 1. I BELIEVE IN GOD",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 39,
+      "from": 229,
+      "to": 237,
+      "page": "16",
+      "title": "Paragraph 1. I BELIEVE IN GOD",
+      "part": "Profession of Faith",
+      "paragraphCount": 9
+    },
+    {
+      "day": 40,
+      "from": 238,
+      "to": 243,
+      "page": "17",
+      "title": "Paragraph 2. THE FATHER",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 41,
+      "from": 244,
+      "to": 249,
+      "page": "17",
+      "title": "Paragraph 2. THE FATHER",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 42,
+      "from": 250,
+      "to": 255,
+      "page": "17",
+      "title": "Paragraph 2. THE FATHER",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 43,
+      "from": 256,
+      "to": 261,
+      "page": "17",
+      "title": "Paragraph 2. THE FATHER",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 44,
+      "from": 262,
+      "to": 267,
+      "page": "17",
+      "title": "Paragraph 2. THE FATHER",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 45,
+      "from": 268,
+      "to": 273,
+      "page": "18",
+      "title": "Paragraph 3. THE ALMIGHTY",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 46,
+      "from": 274,
+      "to": 278,
+      "page": "18",
+      "title": "Paragraph 3. THE ALMIGHTY",
+      "part": "Profession of Faith",
+      "paragraphCount": 5
+    },
+    {
+      "day": 47,
+      "from": 279,
+      "to": 284,
+      "page": "19",
+      "title": "Paragraph 4. THE CREATOR",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 48,
+      "from": 285,
+      "to": 290,
+      "page": "19",
+      "title": "Paragraph 4. THE CREATOR",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 49,
+      "from": 291,
+      "to": 296,
+      "page": "19",
+      "title": "Paragraph 4. THE CREATOR",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 50,
+      "from": 297,
+      "to": 302,
+      "page": "19",
+      "title": "Paragraph 4. THE CREATOR",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 51,
+      "from": 303,
+      "to": 308,
+      "page": "19",
+      "title": "Paragraph 4. THE CREATOR",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 52,
+      "from": 309,
+      "to": 314,
+      "page": "19",
+      "title": "Paragraph 4. THE CREATOR",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 53,
+      "from": 315,
+      "to": 320,
+      "page": "19",
+      "title": "Paragraph 4. THE CREATOR",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 54,
+      "from": 321,
+      "to": 324,
+      "page": "19",
+      "title": "Paragraph 4. THE CREATOR",
+      "part": "Profession of Faith",
+      "paragraphCount": 4
+    },
+    {
+      "day": 55,
+      "from": 325,
+      "to": 330,
+      "page": "1A",
+      "title": "Paragraph 5. HEAVEN AND EARTH",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 56,
+      "from": 331,
+      "to": 336,
+      "page": "1A",
+      "title": "Paragraph 5. HEAVEN AND EARTH",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 57,
+      "from": 337,
+      "to": 342,
+      "page": "1A",
+      "title": "Paragraph 5. HEAVEN AND EARTH",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 58,
+      "from": 343,
+      "to": 348,
+      "page": "1A",
+      "title": "Paragraph 5. HEAVEN AND EARTH",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 59,
+      "from": 349,
+      "to": 354,
+      "page": "1A",
+      "title": "Paragraph 5. HEAVEN AND EARTH",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 60,
+      "from": 355,
+      "to": 360,
+      "page": "1B",
+      "title": "Paragraph 6. MAN",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 61,
+      "from": 361,
+      "to": 366,
+      "page": "1B",
+      "title": "Paragraph 6. MAN",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 62,
+      "from": 367,
+      "to": 372,
+      "page": "1B",
+      "title": "Paragraph 6. MAN",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 63,
+      "from": 373,
+      "to": 378,
+      "page": "1B",
+      "title": "Paragraph 6. MAN",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 64,
+      "from": 379,
+      "to": 384,
+      "page": "1B",
+      "title": "Paragraph 6. MAN",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 65,
+      "from": 385,
+      "to": 390,
+      "page": "1C",
+      "title": "Paragraph 7. THE FALL",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 66,
+      "from": 391,
+      "to": 396,
+      "page": "1C",
+      "title": "Paragraph 7. THE FALL",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 67,
+      "from": 397,
+      "to": 402,
+      "page": "1C",
+      "title": "Paragraph 7. THE FALL",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 68,
+      "from": 403,
+      "to": 408,
+      "page": "1C",
+      "title": "Paragraph 7. THE FALL",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 69,
+      "from": 409,
+      "to": 414,
+      "page": "1C",
+      "title": "Paragraph 7. THE FALL",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 70,
+      "from": 415,
+      "to": 421,
+      "page": "1C",
+      "title": "Paragraph 7. THE FALL",
+      "part": "Profession of Faith",
+      "paragraphCount": 7
+    },
+    {
+      "day": 71,
+      "from": 422,
+      "to": 429,
+      "page": "1D",
+      "title": "CHAPTER TWO I BELIEVE IN JESUS CHRIST, THE ONLY SON OF GOD",
+      "part": "Profession of Faith",
+      "paragraphCount": 8
+    },
+    {
+      "day": 72,
+      "from": 430,
+      "to": 435,
+      "page": "1E",
+      "title": "I. Jesus",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 73,
+      "from": 436,
+      "to": 440,
+      "page": "1F",
+      "title": "II. Christ",
+      "part": "Profession of Faith",
+      "paragraphCount": 5
+    },
+    {
+      "day": 74,
+      "from": 441,
+      "to": 445,
+      "page": "1G",
+      "title": "III. The Only Son of God",
+      "part": "Profession of Faith",
+      "paragraphCount": 5
+    },
+    {
+      "day": 75,
+      "from": 446,
+      "to": 451,
+      "page": "1H",
+      "title": "IV. Lord",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 76,
+      "from": 452,
+      "to": 455,
+      "page": "1I",
+      "title": "IN BRIEF",
+      "part": "Profession of Faith",
+      "paragraphCount": 4
+    },
+    {
+      "day": 77,
+      "from": 456,
+      "to": 461,
+      "page": "1J",
+      "title": "Paragraph 1. THE SON OF GOD BECAME MAN",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 78,
+      "from": 462,
+      "to": 467,
+      "page": "1J",
+      "title": "Paragraph 1. THE SON OF GOD BECAME MAN",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 79,
+      "from": 468,
+      "to": 473,
+      "page": "1J",
+      "title": "Paragraph 1. THE SON OF GOD BECAME MAN",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 80,
+      "from": 474,
+      "to": 479,
+      "page": "1J",
+      "title": "Paragraph 1. THE SON OF GOD BECAME MAN",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 81,
+      "from": 480,
+      "to": 483,
+      "page": "1J",
+      "title": "Paragraph 1. THE SON OF GOD BECAME MAN",
+      "part": "Profession of Faith",
+      "paragraphCount": 4
+    },
+    {
+      "day": 82,
+      "from": 484,
+      "to": 489,
+      "page": "1K",
+      "title": "Paragraph 2. \"CONCEIVED BY THE POWER OF THE HOLY SPIRIT AND BORN OF THE VIRGIN MARY\"",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 83,
+      "from": 490,
+      "to": 495,
+      "page": "1K",
+      "title": "Paragraph 2. \"CONCEIVED BY THE POWER OF THE HOLY SPIRIT AND BORN OF THE VIRGIN MARY\"",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 84,
+      "from": 496,
+      "to": 501,
+      "page": "1K",
+      "title": "Paragraph 2. \"CONCEIVED BY THE POWER OF THE HOLY SPIRIT AND BORN OF THE VIRGIN MARY\"",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 85,
+      "from": 502,
+      "to": 507,
+      "page": "1K",
+      "title": "Paragraph 2. \"CONCEIVED BY THE POWER OF THE HOLY SPIRIT AND BORN OF THE VIRGIN MARY\"",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 86,
+      "from": 508,
+      "to": 511,
+      "page": "1K",
+      "title": "Paragraph 2. \"CONCEIVED BY THE POWER OF THE HOLY SPIRIT AND BORN OF THE VIRGIN MARY\"",
+      "part": "Profession of Faith",
+      "paragraphCount": 4
+    },
+    {
+      "day": 87,
+      "from": 512,
+      "to": 517,
+      "page": "1L",
+      "title": "Paragraph 3. THE MYSTERIES OF CHRIST'S LIFE",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 88,
+      "from": 518,
+      "to": 523,
+      "page": "1L",
+      "title": "Paragraph 3. THE MYSTERIES OF CHRIST'S LIFE",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 89,
+      "from": 524,
+      "to": 529,
+      "page": "1L",
+      "title": "Paragraph 3. THE MYSTERIES OF CHRIST'S LIFE",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 90,
+      "from": 530,
+      "to": 535,
+      "page": "1L",
+      "title": "Paragraph 3. THE MYSTERIES OF CHRIST'S LIFE",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 91,
+      "from": 536,
+      "to": 541,
+      "page": "1L",
+      "title": "Paragraph 3. THE MYSTERIES OF CHRIST'S LIFE",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 92,
+      "from": 542,
+      "to": 547,
+      "page": "1L",
+      "title": "Paragraph 3. THE MYSTERIES OF CHRIST'S LIFE",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 93,
+      "from": 548,
+      "to": 553,
+      "page": "1L",
+      "title": "Paragraph 3. THE MYSTERIES OF CHRIST'S LIFE",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 94,
+      "from": 554,
+      "to": 559,
+      "page": "1L",
+      "title": "Paragraph 3. THE MYSTERIES OF CHRIST'S LIFE",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 95,
+      "from": 560,
+      "to": 565,
+      "page": "1L",
+      "title": "Paragraph 3. THE MYSTERIES OF CHRIST'S LIFE",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 96,
+      "from": 566,
+      "to": 570,
+      "page": "1L",
+      "title": "Paragraph 3. THE MYSTERIES OF CHRIST'S LIFE",
+      "part": "Profession of Faith",
+      "paragraphCount": 5
+    },
+    {
+      "day": 97,
+      "from": 571,
+      "to": 579,
+      "page": "1M",
+      "title": "Article 4 \"JESUS CHRIST SUFFERED UNDER PONTIUS PILATE, WAS CRUCIFIED, DIED AND WAS BURIED\"",
+      "part": "Profession of Faith",
+      "paragraphCount": 9
+    },
+    {
+      "day": 98,
+      "from": 580,
+      "to": 585,
+      "page": "1N",
+      "title": "Paragraph 1. JESUS AND ISRAEL",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 99,
+      "from": 586,
+      "to": 591,
+      "page": "1N",
+      "title": "Paragraph 1. JESUS AND ISRAEL",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 100,
+      "from": 592,
+      "to": 600,
+      "page": "1N",
+      "title": "Paragraph 1. JESUS AND ISRAEL",
+      "part": "Profession of Faith",
+      "paragraphCount": 9
+    },
+    {
+      "day": 101,
+      "from": 601,
+      "to": 606,
+      "page": "1O",
+      "title": "Paragraph 2. JESUS DIED CRUCIFIED",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 102,
+      "from": 607,
+      "to": 612,
+      "page": "1O",
+      "title": "Paragraph 2. JESUS DIED CRUCIFIED",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 103,
+      "from": 613,
+      "to": 618,
+      "page": "1O",
+      "title": "Paragraph 2. JESUS DIED CRUCIFIED",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 104,
+      "from": 619,
+      "to": 623,
+      "page": "1O",
+      "title": "Paragraph 2. JESUS DIED CRUCIFIED",
+      "part": "Profession of Faith",
+      "paragraphCount": 5
+    },
+    {
+      "day": 105,
+      "from": 624,
+      "to": 630,
+      "page": "1P",
+      "title": "Paragraph 3. JESUS CHRIST WAS BURIED",
+      "part": "Profession of Faith",
+      "paragraphCount": 7
+    },
+    {
+      "day": 106,
+      "from": 631,
+      "to": 637,
+      "page": "1Q",
+      "title": "Article 5 \"HE DESCENDED INTO HELL. ON THE THIRD DAY HE ROSE AGAIN\"",
+      "part": "Profession of Faith",
+      "paragraphCount": 7
+    },
+    {
+      "day": 107,
+      "from": 638,
+      "to": 643,
+      "page": "1S",
+      "title": "Paragraph 2. ON THE THIRD DAY HE ROSE FROM THE DEAD",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 108,
+      "from": 644,
+      "to": 649,
+      "page": "1S",
+      "title": "Paragraph 2. ON THE THIRD DAY HE ROSE FROM THE DEAD",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 109,
+      "from": 650,
+      "to": 655,
+      "page": "1S",
+      "title": "Paragraph 2. ON THE THIRD DAY HE ROSE FROM THE DEAD",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 110,
+      "from": 656,
+      "to": 664,
+      "page": "1S",
+      "title": "Paragraph 2. ON THE THIRD DAY HE ROSE FROM THE DEAD",
+      "part": "Profession of Faith",
+      "paragraphCount": 9
+    },
+    {
+      "day": 111,
+      "from": 665,
+      "to": 673,
+      "page": "1U",
+      "title": "IN BRIEF",
+      "part": "Profession of Faith",
+      "paragraphCount": 9
+    },
+    {
+      "day": 112,
+      "from": 674,
+      "to": 677,
+      "page": "1V",
+      "title": "I. He Will Come Again in Glory",
+      "part": "Profession of Faith",
+      "paragraphCount": 4
+    },
+    {
+      "day": 113,
+      "from": 678,
+      "to": 682,
+      "page": "1W",
+      "title": "II. To Judge the Living and the Dead",
+      "part": "Profession of Faith",
+      "paragraphCount": 5
+    },
+    {
+      "day": 114,
+      "from": 683,
+      "to": 686,
+      "page": "1Y",
+      "title": "CHAPTER THREE I BELIEVE IN THE HOLY SPIRIT",
+      "part": "Profession of Faith",
+      "paragraphCount": 4
+    },
+    {
+      "day": 115,
+      "from": 687,
+      "to": 690,
+      "page": "1Z",
+      "title": "ARTICLE 8 \"I BELIEVE IN THE HOLY SPIRIT\"",
+      "part": "Profession of Faith",
+      "paragraphCount": 4
+    },
+    {
+      "day": 116,
+      "from": 691,
+      "to": 696,
+      "page": "21",
+      "title": "II. The Name, Titles, and Symbols of the Holy Spirit",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 117,
+      "from": 697,
+      "to": 701,
+      "page": "21",
+      "title": "II. The Name, Titles, and Symbols of the Holy Spirit",
+      "part": "Profession of Faith",
+      "paragraphCount": 5
+    },
+    {
+      "day": 118,
+      "from": 702,
+      "to": 707,
+      "page": "22",
+      "title": "III. God's Spirit and Word in the Time of the Promises",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 119,
+      "from": 708,
+      "to": 713,
+      "page": "22",
+      "title": "III. God's Spirit and Word in the Time of the Promises",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 120,
+      "from": 714,
+      "to": 722,
+      "page": "22",
+      "title": "III. God's Spirit and Word in the Time of the Promises",
+      "part": "Profession of Faith",
+      "paragraphCount": 9
+    },
+    {
+      "day": 121,
+      "from": 723,
+      "to": 730,
+      "page": "23",
+      "title": "IV. The Spirit of Christ in the Fullness of Time",
+      "part": "Profession of Faith",
+      "paragraphCount": 8
+    },
+    {
+      "day": 122,
+      "from": 731,
+      "to": 736,
+      "page": "24",
+      "title": "V. The Spirit and the Church In the Last Days",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 123,
+      "from": 737,
+      "to": 741,
+      "page": "24",
+      "title": "V. The Spirit and the Church In the Last Days",
+      "part": "Profession of Faith",
+      "paragraphCount": 5
+    },
+    {
+      "day": 124,
+      "from": 742,
+      "to": 747,
+      "page": "25",
+      "title": "IN BRIEF",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 125,
+      "from": 748,
+      "to": 756,
+      "page": "26",
+      "title": "Article 9 \"I BELIEVE IN THE HOLY CATHOLIC CHURCH\"",
+      "part": "Profession of Faith",
+      "paragraphCount": 9
+    },
+    {
+      "day": 126,
+      "from": 757,
+      "to": 762,
+      "page": "27",
+      "title": "Paragraph 1. THE CHURCH IN GOD'S PLAN",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 127,
+      "from": 763,
+      "to": 768,
+      "page": "27",
+      "title": "Paragraph 1. THE CHURCH IN GOD'S PLAN",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 128,
+      "from": 769,
+      "to": 774,
+      "page": "27",
+      "title": "Paragraph 1. THE CHURCH IN GOD'S PLAN",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 129,
+      "from": 775,
+      "to": 780,
+      "page": "27",
+      "title": "Paragraph 1. THE CHURCH IN GOD'S PLAN",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 130,
+      "from": 781,
+      "to": 786,
+      "page": "28",
+      "title": "Paragraph 2. THE CHURCH - PEOPLE OF GOD, BODY OF CHRIST, TEMPLE OF THE HOLY SPIRIT",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 131,
+      "from": 787,
+      "to": 792,
+      "page": "28",
+      "title": "Paragraph 2. THE CHURCH - PEOPLE OF GOD, BODY OF CHRIST, TEMPLE OF THE HOLY SPIRIT",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 132,
+      "from": 793,
+      "to": 798,
+      "page": "28",
+      "title": "Paragraph 2. THE CHURCH - PEOPLE OF GOD, BODY OF CHRIST, TEMPLE OF THE HOLY SPIRIT",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 133,
+      "from": 799,
+      "to": 804,
+      "page": "28",
+      "title": "Paragraph 2. THE CHURCH - PEOPLE OF GOD, BODY OF CHRIST, TEMPLE OF THE HOLY SPIRIT",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 134,
+      "from": 805,
+      "to": 810,
+      "page": "28",
+      "title": "Paragraph 2. THE CHURCH - PEOPLE OF GOD, BODY OF CHRIST, TEMPLE OF THE HOLY SPIRIT",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 135,
+      "from": 811,
+      "to": 816,
+      "page": "29",
+      "title": "Paragraph 3. THE CHURCH IS ONE, HOLY, CATHOLIC, AND APOSTOLIC",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 136,
+      "from": 817,
+      "to": 822,
+      "page": "29",
+      "title": "Paragraph 3. THE CHURCH IS ONE, HOLY, CATHOLIC, AND APOSTOLIC",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 137,
+      "from": 823,
+      "to": 828,
+      "page": "29",
+      "title": "Paragraph 3. THE CHURCH IS ONE, HOLY, CATHOLIC, AND APOSTOLIC",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 138,
+      "from": 829,
+      "to": 834,
+      "page": "29",
+      "title": "Paragraph 3. THE CHURCH IS ONE, HOLY, CATHOLIC, AND APOSTOLIC",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 139,
+      "from": 835,
+      "to": 840,
+      "page": "29",
+      "title": "Paragraph 3. THE CHURCH IS ONE, HOLY, CATHOLIC, AND APOSTOLIC",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 140,
+      "from": 841,
+      "to": 846,
+      "page": "29",
+      "title": "Paragraph 3. THE CHURCH IS ONE, HOLY, CATHOLIC, AND APOSTOLIC",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 141,
+      "from": 847,
+      "to": 852,
+      "page": "29",
+      "title": "Paragraph 3. THE CHURCH IS ONE, HOLY, CATHOLIC, AND APOSTOLIC",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 142,
+      "from": 853,
+      "to": 858,
+      "page": "29",
+      "title": "Paragraph 3. THE CHURCH IS ONE, HOLY, CATHOLIC, AND APOSTOLIC",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 143,
+      "from": 859,
+      "to": 864,
+      "page": "29",
+      "title": "Paragraph 3. THE CHURCH IS ONE, HOLY, CATHOLIC, AND APOSTOLIC",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 144,
+      "from": 865,
+      "to": 870,
+      "page": "29",
+      "title": "Paragraph 3. THE CHURCH IS ONE, HOLY, CATHOLIC, AND APOSTOLIC",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 145,
+      "from": 871,
+      "to": 876,
+      "page": "2A",
+      "title": "Paragraph 4. CHRIST'S FAITHFUL - HIERARCHY, LAITY, CONSECRATED LIFE",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 146,
+      "from": 877,
+      "to": 882,
+      "page": "2A",
+      "title": "Paragraph 4. CHRIST'S FAITHFUL - HIERARCHY, LAITY, CONSECRATED LIFE",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 147,
+      "from": 883,
+      "to": 888,
+      "page": "2A",
+      "title": "Paragraph 4. CHRIST'S FAITHFUL - HIERARCHY, LAITY, CONSECRATED LIFE",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 148,
+      "from": 889,
+      "to": 894,
+      "page": "2A",
+      "title": "Paragraph 4. CHRIST'S FAITHFUL - HIERARCHY, LAITY, CONSECRATED LIFE",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 149,
+      "from": 895,
+      "to": 900,
+      "page": "2A",
+      "title": "Paragraph 4. CHRIST'S FAITHFUL - HIERARCHY, LAITY, CONSECRATED LIFE",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 150,
+      "from": 901,
+      "to": 906,
+      "page": "2A",
+      "title": "Paragraph 4. CHRIST'S FAITHFUL - HIERARCHY, LAITY, CONSECRATED LIFE",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 151,
+      "from": 907,
+      "to": 912,
+      "page": "2A",
+      "title": "Paragraph 4. CHRIST'S FAITHFUL - HIERARCHY, LAITY, CONSECRATED LIFE",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 152,
+      "from": 913,
+      "to": 918,
+      "page": "2A",
+      "title": "Paragraph 4. CHRIST'S FAITHFUL - HIERARCHY, LAITY, CONSECRATED LIFE",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 153,
+      "from": 919,
+      "to": 924,
+      "page": "2A",
+      "title": "Paragraph 4. CHRIST'S FAITHFUL - HIERARCHY, LAITY, CONSECRATED LIFE",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 154,
+      "from": 925,
+      "to": 930,
+      "page": "2A",
+      "title": "Paragraph 4. CHRIST'S FAITHFUL - HIERARCHY, LAITY, CONSECRATED LIFE",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 155,
+      "from": 931,
+      "to": 936,
+      "page": "2A",
+      "title": "Paragraph 4. CHRIST'S FAITHFUL - HIERARCHY, LAITY, CONSECRATED LIFE",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 156,
+      "from": 937,
+      "to": 942,
+      "page": "2A",
+      "title": "Paragraph 4. CHRIST'S FAITHFUL - HIERARCHY, LAITY, CONSECRATED LIFE",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 157,
+      "from": 943,
+      "to": 951,
+      "page": "2A",
+      "title": "Paragraph 4. CHRIST'S FAITHFUL - HIERARCHY, LAITY, CONSECRATED LIFE",
+      "part": "Profession of Faith",
+      "paragraphCount": 9
+    },
+    {
+      "day": 158,
+      "from": 952,
+      "to": 957,
+      "page": "2B",
+      "title": "Paragraph 5. THE COMMUNION OF SAINTS",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 159,
+      "from": 958,
+      "to": 962,
+      "page": "2B",
+      "title": "Paragraph 5. THE COMMUNION OF SAINTS",
+      "part": "Profession of Faith",
+      "paragraphCount": 5
+    },
+    {
+      "day": 160,
+      "from": 963,
+      "to": 968,
+      "page": "2C",
+      "title": "Paragraph 6. MARY - MOTHER OF CHRIST, MOTHER OF THE CHURCH",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 161,
+      "from": 969,
+      "to": 975,
+      "page": "2C",
+      "title": "Paragraph 6. MARY - MOTHER OF CHRIST, MOTHER OF THE CHURCH",
+      "part": "Profession of Faith",
+      "paragraphCount": 7
+    },
+    {
+      "day": 162,
+      "from": 976,
+      "to": 980,
+      "page": "2D",
+      "title": "Article 10 \"I BELIEVE IN THE FORGIVENESS OF SINS\"",
+      "part": "Profession of Faith",
+      "paragraphCount": 5
+    },
+    {
+      "day": 163,
+      "from": 981,
+      "to": 987,
+      "page": "2F",
+      "title": "II. The Power of the Keys",
+      "part": "Profession of Faith",
+      "paragraphCount": 7
+    },
+    {
+      "day": 164,
+      "from": 988,
+      "to": 991,
+      "page": "2G",
+      "title": "Article 11 \"I BELIEVE IN THE RESURRECTION OF THE BODY\"",
+      "part": "Profession of Faith",
+      "paragraphCount": 4
+    },
+    {
+      "day": 165,
+      "from": 992,
+      "to": 997,
+      "page": "2H",
+      "title": "I. Christ's Resurrection and Ours",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 166,
+      "from": 998,
+      "to": 1004,
+      "page": "2H",
+      "title": "I. Christ's Resurrection and Ours",
+      "part": "Profession of Faith",
+      "paragraphCount": 7
+    },
+    {
+      "day": 167,
+      "from": 1005,
+      "to": 1010,
+      "page": "2I",
+      "title": "II. Dying in Christ Jesus",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 168,
+      "from": 1011,
+      "to": 1014,
+      "page": "2I",
+      "title": "II. Dying in Christ Jesus",
+      "part": "Profession of Faith",
+      "paragraphCount": 4
+    },
+    {
+      "day": 169,
+      "from": 1015,
+      "to": 1019,
+      "page": "2J",
+      "title": "IN BRIEF",
+      "part": "Profession of Faith",
+      "paragraphCount": 5
+    },
+    {
+      "day": 170,
+      "from": 1020,
+      "to": 1029,
+      "page": "2K",
+      "title": "Article 12 \"I BELIEVE IN LIFE EVERLASTING\"",
+      "part": "Profession of Faith",
+      "paragraphCount": 10
+    },
+    {
+      "day": 171,
+      "from": 1030,
+      "to": 1037,
+      "page": "2N",
+      "title": "III. The Final Purification, or Purgatory",
+      "part": "Profession of Faith",
+      "paragraphCount": 8
+    },
+    {
+      "day": 172,
+      "from": 1038,
+      "to": 1041,
+      "page": "2P",
+      "title": "V. The Last Judgment",
+      "part": "Profession of Faith",
+      "paragraphCount": 4
+    },
+    {
+      "day": 173,
+      "from": 1042,
+      "to": 1047,
+      "page": "2Q",
+      "title": "VI. Hope of the New Heaven and the New Earth",
+      "part": "Profession of Faith",
+      "paragraphCount": 6
+    },
+    {
+      "day": 174,
+      "from": 1048,
+      "to": 1056,
+      "page": "2Q",
+      "title": "VI. Hope of the New Heaven and the New Earth",
+      "part": "Profession of Faith",
+      "paragraphCount": 9
+    },
+    {
+      "day": 175,
+      "from": 1057,
+      "to": 1060,
+      "page": "2R",
+      "title": "IN BRIEF",
+      "part": "Profession of Faith",
+      "paragraphCount": 4
+    },
+    {
+      "day": 176,
+      "from": 1061,
+      "to": 1065,
+      "page": "2S",
+      "title": "\"Amen\"",
+      "part": "Profession of Faith",
+      "paragraphCount": 5
+    },
+    {
+      "day": 177,
+      "from": 1066,
+      "to": 1071,
+      "page": "2T",
+      "title": "PART TWO: THE CELEBRATION OF THE CHRISTIAN MYSTERY",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 178,
+      "from": 1072,
+      "to": 1075,
+      "page": "2T",
+      "title": "PART TWO: THE CELEBRATION OF THE CHRISTIAN MYSTERY",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 4
+    },
+    {
+      "day": 179,
+      "from": 1076,
+      "to": 1083,
+      "page": "2U",
+      "title": "SECTION ONE THE SACRAMENTAL ECONOMY",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 8
+    },
+    {
+      "day": 180,
+      "from": 1084,
+      "to": 1090,
+      "page": "2W",
+      "title": "II. Christ's Work in the Liturgy",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 7
+    },
+    {
+      "day": 181,
+      "from": 1091,
+      "to": 1096,
+      "page": "2X",
+      "title": "III. The Holy Spirit and the Church in the Liturgy",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 182,
+      "from": 1097,
+      "to": 1102,
+      "page": "2X",
+      "title": "III. The Holy Spirit and the Church in the Liturgy",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 183,
+      "from": 1103,
+      "to": 1109,
+      "page": "2X",
+      "title": "III. The Holy Spirit and the Church in the Liturgy",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 7
+    },
+    {
+      "day": 184,
+      "from": 1110,
+      "to": 1113,
+      "page": "2Y",
+      "title": "IN BRIEF",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 4
+    },
+    {
+      "day": 185,
+      "from": 1114,
+      "to": 1121,
+      "page": "30",
+      "title": "I. The Sacraments of Christ",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 8
+    },
+    {
+      "day": 186,
+      "from": 1122,
+      "to": 1126,
+      "page": "32",
+      "title": "III. The Sacraments of Faith",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 5
+    },
+    {
+      "day": 187,
+      "from": 1127,
+      "to": 1130,
+      "page": "33",
+      "title": "IV. The Sacraments of Salvation",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 4
+    },
+    {
+      "day": 188,
+      "from": 1131,
+      "to": 1134,
+      "page": "35",
+      "title": "IN BRIEF",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 4
+    },
+    {
+      "day": 189,
+      "from": 1135,
+      "to": 1141,
+      "page": "36",
+      "title": "CHAPTER TWO THE SACRAMENTAL CELEBRATION OF THE PASCHAL MYSTERY",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 7
+    },
+    {
+      "day": 190,
+      "from": 1142,
+      "to": 1150,
+      "page": "37",
+      "title": "I. Who Celebrates?",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 9
+    },
+    {
+      "day": 191,
+      "from": 1151,
+      "to": 1156,
+      "page": "38",
+      "title": "II. How is the Liturgy Celebrated?",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 192,
+      "from": 1157,
+      "to": 1162,
+      "page": "38",
+      "title": "II. How is the Liturgy Celebrated?",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 193,
+      "from": 1163,
+      "to": 1168,
+      "page": "39",
+      "title": "III. When is the Liturgy Celebrated?",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 194,
+      "from": 1169,
+      "to": 1174,
+      "page": "39",
+      "title": "III. When is the Liturgy Celebrated?",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 195,
+      "from": 1175,
+      "to": 1178,
+      "page": "39",
+      "title": "III. When is the Liturgy Celebrated?",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 4
+    },
+    {
+      "day": 196,
+      "from": 1179,
+      "to": 1186,
+      "page": "3A",
+      "title": "IV. Where is the Liturgy Celebrated?",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 8
+    },
+    {
+      "day": 197,
+      "from": 1187,
+      "to": 1192,
+      "page": "3B",
+      "title": "IN BRIEF",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 198,
+      "from": 1193,
+      "to": 1199,
+      "page": "3B",
+      "title": "IN BRIEF",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 7
+    },
+    {
+      "day": 199,
+      "from": 1200,
+      "to": 1206,
+      "page": "3C",
+      "title": "Article 2 LITURGICAL DIVERSITY AND THE UNITY OF THE MYSTERY",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 7
+    },
+    {
+      "day": 200,
+      "from": 1207,
+      "to": 1211,
+      "page": "3D",
+      "title": "IN BRIEF",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 5
+    },
+    {
+      "day": 201,
+      "from": 1212,
+      "to": 1216,
+      "page": "3F",
+      "title": "CHAPTER ONE THE SACRAMENTS OF CHRISTIAN INITIATION",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 5
+    },
+    {
+      "day": 202,
+      "from": 1217,
+      "to": 1222,
+      "page": "3I",
+      "title": "II. Baptism in the Economy of Salvation",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 203,
+      "from": 1223,
+      "to": 1228,
+      "page": "3I",
+      "title": "II. Baptism in the Economy of Salvation",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 204,
+      "from": 1229,
+      "to": 1234,
+      "page": "3J",
+      "title": "III. How is the Sacrament of Baptism Celebrated?",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 205,
+      "from": 1235,
+      "to": 1240,
+      "page": "3J",
+      "title": "III. How is the Sacrament of Baptism Celebrated?",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 206,
+      "from": 1241,
+      "to": 1245,
+      "page": "3J",
+      "title": "III. How is the Sacrament of Baptism Celebrated?",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 5
+    },
+    {
+      "day": 207,
+      "from": 1246,
+      "to": 1251,
+      "page": "3K",
+      "title": "IV. Who can Receive Baptism?",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 208,
+      "from": 1252,
+      "to": 1255,
+      "page": "3K",
+      "title": "IV. Who can Receive Baptism?",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 4
+    },
+    {
+      "day": 209,
+      "from": 1256,
+      "to": 1261,
+      "page": "3L",
+      "title": "V. Who can Baptize?",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 210,
+      "from": 1262,
+      "to": 1267,
+      "page": "3N",
+      "title": "VII. The Grace of Baptism",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 211,
+      "from": 1268,
+      "to": 1274,
+      "page": "3N",
+      "title": "VII. The Grace of Baptism",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 7
+    },
+    {
+      "day": 212,
+      "from": 1275,
+      "to": 1280,
+      "page": "3O",
+      "title": "IN BRIEF",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 213,
+      "from": 1281,
+      "to": 1284,
+      "page": "3O",
+      "title": "IN BRIEF",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 4
+    },
+    {
+      "day": 214,
+      "from": 1285,
+      "to": 1292,
+      "page": "3P",
+      "title": "Article 2 THE SACRAMENT OF CONFIRMATION",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 8
+    },
+    {
+      "day": 215,
+      "from": 1293,
+      "to": 1298,
+      "page": "3R",
+      "title": "II. The Signs and the Rite of Confirmation",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 216,
+      "from": 1299,
+      "to": 1305,
+      "page": "3R",
+      "title": "II. The Signs and the Rite of Confirmation",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 7
+    },
+    {
+      "day": 217,
+      "from": 1306,
+      "to": 1311,
+      "page": "3T",
+      "title": "IV. Who can Receive This Sacrament?",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 218,
+      "from": 1312,
+      "to": 1321,
+      "page": "3U",
+      "title": "V. The Minister of Confirmation",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 10
+    },
+    {
+      "day": 219,
+      "from": 1322,
+      "to": 1327,
+      "page": "3W",
+      "title": "Article 3 THE SACRAMENT OF THE EUCHARIST",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 220,
+      "from": 1328,
+      "to": 1332,
+      "page": "3Y",
+      "title": "II. What is This Sacrament Called?",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 5
+    },
+    {
+      "day": 221,
+      "from": 1333,
+      "to": 1338,
+      "page": "3Z",
+      "title": "III. The Eucharist in the Economy of Salvation",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 222,
+      "from": 1339,
+      "to": 1344,
+      "page": "3Z",
+      "title": "III. The Eucharist in the Economy of Salvation",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 223,
+      "from": 1345,
+      "to": 1350,
+      "page": "40",
+      "title": "IV. The Liturgical Celebration of the Eucharist",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 224,
+      "from": 1351,
+      "to": 1355,
+      "page": "40",
+      "title": "IV. The Liturgical Celebration of the Eucharist",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 5
+    },
+    {
+      "day": 225,
+      "from": 1356,
+      "to": 1361,
+      "page": "41",
+      "title": "V. The Sacramental Sacrifice Thanksgiving, Memorial, Presence",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 226,
+      "from": 1362,
+      "to": 1367,
+      "page": "41",
+      "title": "V. The Sacramental Sacrifice Thanksgiving, Memorial, Presence",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 227,
+      "from": 1368,
+      "to": 1373,
+      "page": "41",
+      "title": "V. The Sacramental Sacrifice Thanksgiving, Memorial, Presence",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 228,
+      "from": 1374,
+      "to": 1381,
+      "page": "41",
+      "title": "V. The Sacramental Sacrifice Thanksgiving, Memorial, Presence",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 8
+    },
+    {
+      "day": 229,
+      "from": 1382,
+      "to": 1387,
+      "page": "42",
+      "title": "VI. The Paschal Banquet",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 230,
+      "from": 1388,
+      "to": 1393,
+      "page": "42",
+      "title": "VI. The Paschal Banquet",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 231,
+      "from": 1394,
+      "to": 1401,
+      "page": "42",
+      "title": "VI. The Paschal Banquet",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 8
+    },
+    {
+      "day": 232,
+      "from": 1402,
+      "to": 1405,
+      "page": "43",
+      "title": "VII. The Eucharist - \"Pledge of the Glory To Come\"",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 4
+    },
+    {
+      "day": 233,
+      "from": 1406,
+      "to": 1411,
+      "page": "44",
+      "title": "IN BRIEF",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 234,
+      "from": 1412,
+      "to": 1419,
+      "page": "44",
+      "title": "IN BRIEF",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 8
+    },
+    {
+      "day": 235,
+      "from": 1420,
+      "to": 1424,
+      "page": "45",
+      "title": "CHAPTER TWO THE SACRAMENTS OF HEALING",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 5
+    },
+    {
+      "day": 236,
+      "from": 1425,
+      "to": 1429,
+      "page": "48",
+      "title": "II. Why a Sacrament of Reconciliation after Baptism?",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 5
+    },
+    {
+      "day": 237,
+      "from": 1430,
+      "to": 1433,
+      "page": "4A",
+      "title": "IV. Interior Penance",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 4
+    },
+    {
+      "day": 238,
+      "from": 1434,
+      "to": 1439,
+      "page": "4B",
+      "title": "V. The Many Forms of Penance in Christian Life",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 239,
+      "from": 1440,
+      "to": 1445,
+      "page": "4C",
+      "title": "VI. The Sacrament of Penance and Reconciliation",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 240,
+      "from": 1446,
+      "to": 1449,
+      "page": "4C",
+      "title": "VI. The Sacrament of Penance and Reconciliation",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 4
+    },
+    {
+      "day": 241,
+      "from": 1450,
+      "to": 1455,
+      "page": "4D",
+      "title": "VII. The Acts of the Penitent",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 242,
+      "from": 1456,
+      "to": 1460,
+      "page": "4D",
+      "title": "VII. The Acts of the Penitent",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 5
+    },
+    {
+      "day": 243,
+      "from": 1461,
+      "to": 1467,
+      "page": "4E",
+      "title": "VIII. The Minister of This Sacrament",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 7
+    },
+    {
+      "day": 244,
+      "from": 1468,
+      "to": 1476,
+      "page": "4F",
+      "title": "IX. The Effects of This Sacrament",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 9
+    },
+    {
+      "day": 245,
+      "from": 1477,
+      "to": 1484,
+      "page": "4G",
+      "title": "X. Indulgences",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 8
+    },
+    {
+      "day": 246,
+      "from": 1485,
+      "to": 1490,
+      "page": "4I",
+      "title": "IN BRIEF",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 247,
+      "from": 1491,
+      "to": 1498,
+      "page": "4I",
+      "title": "IN BRIEF",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 8
+    },
+    {
+      "day": 248,
+      "from": 1499,
+      "to": 1505,
+      "page": "4J",
+      "title": "Article 5 THE ANOINTING OF THE SICK",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 7
+    },
+    {
+      "day": 249,
+      "from": 1506,
+      "to": 1513,
+      "page": "4K",
+      "title": "I. Its Foundations in the Economy of Salvation",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 8
+    },
+    {
+      "day": 250,
+      "from": 1514,
+      "to": 1519,
+      "page": "4L",
+      "title": "II. Who Receives and Who Administers This Sacrament?",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 251,
+      "from": 1520,
+      "to": 1523,
+      "page": "4N",
+      "title": "IV. The Effects of the Celebration of This Sacrament",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 4
+    },
+    {
+      "day": 252,
+      "from": 1524,
+      "to": 1532,
+      "page": "4O",
+      "title": "V. Viaticum, the Last Sacrament of the Christian",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 9
+    },
+    {
+      "day": 253,
+      "from": 1533,
+      "to": 1536,
+      "page": "4Q",
+      "title": "CHAPTER THREE THE SACRAMENTS AT THE SERVICE OF COMMUNION",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 4
+    },
+    {
+      "day": 254,
+      "from": 1537,
+      "to": 1544,
+      "page": "4S",
+      "title": "I. Why Is This Sacrament Called \"Orders\"?",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 8
+    },
+    {
+      "day": 255,
+      "from": 1545,
+      "to": 1550,
+      "page": "4T",
+      "title": "II. The Sacrament of Holy Orders in the Economy of Salvation",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 256,
+      "from": 1551,
+      "to": 1559,
+      "page": "4T",
+      "title": "II. The Sacrament of Holy Orders in the Economy of Salvation",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 9
+    },
+    {
+      "day": 257,
+      "from": 1560,
+      "to": 1565,
+      "page": "4U",
+      "title": "III. The Three Degrees of the Sacrament of Holy Orders",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 258,
+      "from": 1566,
+      "to": 1571,
+      "page": "4U",
+      "title": "III. The Three Degrees of the Sacrament of Holy Orders",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 259,
+      "from": 1572,
+      "to": 1576,
+      "page": "4V",
+      "title": "IV. The Celebration of This Sacrament",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 5
+    },
+    {
+      "day": 260,
+      "from": 1577,
+      "to": 1580,
+      "page": "4X",
+      "title": "VI. Who Can Receive This Sacrament?",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 4
+    },
+    {
+      "day": 261,
+      "from": 1581,
+      "to": 1586,
+      "page": "4Y",
+      "title": "VII. The Effects of the Sacrament of Holy Orders",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 262,
+      "from": 1587,
+      "to": 1595,
+      "page": "4Y",
+      "title": "VII. The Effects of the Sacrament of Holy Orders",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 9
+    },
+    {
+      "day": 263,
+      "from": 1596,
+      "to": 1600,
+      "page": "4Z",
+      "title": "IN BRIEF",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 5
+    },
+    {
+      "day": 264,
+      "from": 1601,
+      "to": 1607,
+      "page": "50",
+      "title": "Article 7 THE SACRAMENT OF MATRIMONY",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 7
+    },
+    {
+      "day": 265,
+      "from": 1608,
+      "to": 1613,
+      "page": "51",
+      "title": "I. Marriage in God's Plan",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 266,
+      "from": 1614,
+      "to": 1620,
+      "page": "51",
+      "title": "I. Marriage in God's Plan",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 7
+    },
+    {
+      "day": 267,
+      "from": 1621,
+      "to": 1624,
+      "page": "52",
+      "title": "II. The Celebration of Marriage",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 4
+    },
+    {
+      "day": 268,
+      "from": 1625,
+      "to": 1630,
+      "page": "53",
+      "title": "III. Matrimonial Consent",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 269,
+      "from": 1631,
+      "to": 1637,
+      "page": "53",
+      "title": "III. Matrimonial Consent",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 7
+    },
+    {
+      "day": 270,
+      "from": 1638,
+      "to": 1642,
+      "page": "54",
+      "title": "IV. The Effects of the Sacrament of Matrimony",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 5
+    },
+    {
+      "day": 271,
+      "from": 1643,
+      "to": 1648,
+      "page": "55",
+      "title": "V. The Goods and Requirements of Conjugal Love",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 272,
+      "from": 1649,
+      "to": 1654,
+      "page": "55",
+      "title": "V. The Goods and Requirements of Conjugal Love",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 273,
+      "from": 1655,
+      "to": 1658,
+      "page": "56",
+      "title": "VI. The Domestic Church",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 4
+    },
+    {
+      "day": 274,
+      "from": 1659,
+      "to": 1666,
+      "page": "57",
+      "title": "IN BRIEF",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 8
+    },
+    {
+      "day": 275,
+      "from": 1667,
+      "to": 1672,
+      "page": "58",
+      "title": "Article 1 SACRAMENTALS",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 6
+    },
+    {
+      "day": 276,
+      "from": 1673,
+      "to": 1676,
+      "page": "58",
+      "title": "Article 1 SACRAMENTALS",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 4
+    },
+    {
+      "day": 277,
+      "from": 1677,
+      "to": 1680,
+      "page": "59",
+      "title": "IN BRIEF",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 4
+    },
+    {
+      "day": 278,
+      "from": 1681,
+      "to": 1690,
+      "page": "5B",
+      "title": "I. The Christian's Last Passover",
+      "part": "Celebration of the Mystery",
+      "paragraphCount": 10
+    },
+    {
+      "day": 279,
+      "from": 1691,
+      "to": 1698,
+      "page": "5D",
+      "title": "PART THREE: LIFE IN CHRIST",
+      "part": "Life in Christ",
+      "paragraphCount": 8
+    },
+    {
+      "day": 280,
+      "from": 1699,
+      "to": 1706,
+      "page": "5E",
+      "title": "SECTION ONE MAN'S VOCATION LIFE IN THE SPIRIT",
+      "part": "Life in Christ",
+      "paragraphCount": 8
+    },
+    {
+      "day": 281,
+      "from": 1707,
+      "to": 1715,
+      "page": "5G",
+      "title": "Article 1 MAN: THE IMAGE OF GOD",
+      "part": "Life in Christ",
+      "paragraphCount": 9
+    },
+    {
+      "day": 282,
+      "from": 1716,
+      "to": 1719,
+      "page": "5I",
+      "title": "I. The Beatitudes",
+      "part": "Life in Christ",
+      "paragraphCount": 4
+    },
+    {
+      "day": 283,
+      "from": 1720,
+      "to": 1724,
+      "page": "5K",
+      "title": "III. Christian Beatitude",
+      "part": "Life in Christ",
+      "paragraphCount": 5
+    },
+    {
+      "day": 284,
+      "from": 1725,
+      "to": 1729,
+      "page": "5L",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 5
+    },
+    {
+      "day": 285,
+      "from": 1730,
+      "to": 1738,
+      "page": "5M",
+      "title": "Article 3 MAN'S FREEDOM",
+      "part": "Life in Christ",
+      "paragraphCount": 9
+    },
+    {
+      "day": 286,
+      "from": 1739,
+      "to": 1742,
+      "page": "5O",
+      "title": "II. Human Freedom in the Economy of Salvation",
+      "part": "Life in Christ",
+      "paragraphCount": 4
+    },
+    {
+      "day": 287,
+      "from": 1743,
+      "to": 1748,
+      "page": "5P",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 288,
+      "from": 1749,
+      "to": 1754,
+      "page": "5Q",
+      "title": "Article 4 THE MORALITY OF HUMAN ACTS",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 289,
+      "from": 1755,
+      "to": 1761,
+      "page": "5S",
+      "title": "II. Good Acts and Evil Acts",
+      "part": "Life in Christ",
+      "paragraphCount": 7
+    },
+    {
+      "day": 290,
+      "from": 1762,
+      "to": 1766,
+      "page": "5U",
+      "title": "Article 5 THE MORALITY OF THE PASSIONS",
+      "part": "Life in Christ",
+      "paragraphCount": 5
+    },
+    {
+      "day": 291,
+      "from": 1767,
+      "to": 1770,
+      "page": "5W",
+      "title": "II. Passions and Moral Life",
+      "part": "Life in Christ",
+      "paragraphCount": 4
+    },
+    {
+      "day": 292,
+      "from": 1771,
+      "to": 1775,
+      "page": "5X",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 5
+    },
+    {
+      "day": 293,
+      "from": 1776,
+      "to": 1782,
+      "page": "5Y",
+      "title": "Article 6 MORAL CONSCIENCE",
+      "part": "Life in Christ",
+      "paragraphCount": 7
+    },
+    {
+      "day": 294,
+      "from": 1783,
+      "to": 1789,
+      "page": "60",
+      "title": "II. The Formation of Conscience",
+      "part": "Life in Christ",
+      "paragraphCount": 7
+    },
+    {
+      "day": 295,
+      "from": 1790,
+      "to": 1794,
+      "page": "62",
+      "title": "IV. Erroneous Judgment",
+      "part": "Life in Christ",
+      "paragraphCount": 5
+    },
+    {
+      "day": 296,
+      "from": 1795,
+      "to": 1802,
+      "page": "63",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 8
+    },
+    {
+      "day": 297,
+      "from": 1803,
+      "to": 1811,
+      "page": "64",
+      "title": "Article 7 THE VIRTUES",
+      "part": "Life in Christ",
+      "paragraphCount": 9
+    },
+    {
+      "day": 298,
+      "from": 1812,
+      "to": 1817,
+      "page": "66",
+      "title": "II. The Theological Virtues",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 299,
+      "from": 1818,
+      "to": 1823,
+      "page": "66",
+      "title": "II. The Theological Virtues",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 300,
+      "from": 1824,
+      "to": 1829,
+      "page": "66",
+      "title": "II. The Theological Virtues",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 301,
+      "from": 1830,
+      "to": 1838,
+      "page": "67",
+      "title": "III. The Gifts and Fruits of the Holy Spirit",
+      "part": "Life in Christ",
+      "paragraphCount": 9
+    },
+    {
+      "day": 302,
+      "from": 1839,
+      "to": 1845,
+      "page": "68",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 7
+    },
+    {
+      "day": 303,
+      "from": 1846,
+      "to": 1851,
+      "page": "69",
+      "title": "I. Mercy and Sin",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 304,
+      "from": 1852,
+      "to": 1859,
+      "page": "6B",
+      "title": "III. The Different Kinds of Sins",
+      "part": "Life in Christ",
+      "paragraphCount": 8
+    },
+    {
+      "day": 305,
+      "from": 1860,
+      "to": 1864,
+      "page": "6C",
+      "title": "IV. The Gravity of Sin: Mortal and Venial Sin",
+      "part": "Life in Christ",
+      "paragraphCount": 5
+    },
+    {
+      "day": 306,
+      "from": 1865,
+      "to": 1869,
+      "page": "6D",
+      "title": "V. The Proliferation of Sin",
+      "part": "Life in Christ",
+      "paragraphCount": 5
+    },
+    {
+      "day": 307,
+      "from": 1870,
+      "to": 1876,
+      "page": "6E",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 7
+    },
+    {
+      "day": 308,
+      "from": 1877,
+      "to": 1885,
+      "page": "6F",
+      "title": "CHAPTER TWO THE HUMAN COMMUNION",
+      "part": "Life in Christ",
+      "paragraphCount": 9
+    },
+    {
+      "day": 309,
+      "from": 1886,
+      "to": 1889,
+      "page": "6H",
+      "title": "II. Conversion and Society",
+      "part": "Life in Christ",
+      "paragraphCount": 4
+    },
+    {
+      "day": 310,
+      "from": 1890,
+      "to": 1896,
+      "page": "6I",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 7
+    },
+    {
+      "day": 311,
+      "from": 1897,
+      "to": 1904,
+      "page": "6J",
+      "title": "I. Authority",
+      "part": "Life in Christ",
+      "paragraphCount": 8
+    },
+    {
+      "day": 312,
+      "from": 1905,
+      "to": 1912,
+      "page": "6K",
+      "title": "II. The Common Good",
+      "part": "Life in Christ",
+      "paragraphCount": 8
+    },
+    {
+      "day": 313,
+      "from": 1913,
+      "to": 1917,
+      "page": "6L",
+      "title": "III. Responsibility and Participation",
+      "part": "Life in Christ",
+      "paragraphCount": 5
+    },
+    {
+      "day": 314,
+      "from": 1918,
+      "to": 1923,
+      "page": "6M",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 315,
+      "from": 1924,
+      "to": 1927,
+      "page": "6M",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 4
+    },
+    {
+      "day": 316,
+      "from": 1928,
+      "to": 1933,
+      "page": "6N",
+      "title": "Article 3 SOCIAL JUSTICE",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 317,
+      "from": 1934,
+      "to": 1938,
+      "page": "6P",
+      "title": "II. Equality and Differences Among Men",
+      "part": "Life in Christ",
+      "paragraphCount": 5
+    },
+    {
+      "day": 318,
+      "from": 1939,
+      "to": 1942,
+      "page": "6Q",
+      "title": "III. Human Solidarity",
+      "part": "Life in Christ",
+      "paragraphCount": 4
+    },
+    {
+      "day": 319,
+      "from": 1943,
+      "to": 1948,
+      "page": "6R",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 320,
+      "from": 1949,
+      "to": 1953,
+      "page": "6S",
+      "title": "CHAPTER THREE GOD'S SALVATION: LAW AND GRACE",
+      "part": "Life in Christ",
+      "paragraphCount": 5
+    },
+    {
+      "day": 321,
+      "from": 1954,
+      "to": 1960,
+      "page": "6U",
+      "title": "I. The Natural Moral Law",
+      "part": "Life in Christ",
+      "paragraphCount": 7
+    },
+    {
+      "day": 322,
+      "from": 1961,
+      "to": 1964,
+      "page": "6V",
+      "title": "II. The Old Law",
+      "part": "Life in Christ",
+      "paragraphCount": 4
+    },
+    {
+      "day": 323,
+      "from": 1965,
+      "to": 1970,
+      "page": "6W",
+      "title": "III. The New Law or the Law of the Gospel",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 324,
+      "from": 1971,
+      "to": 1974,
+      "page": "6W",
+      "title": "III. The New Law or the Law of the Gospel",
+      "part": "Life in Christ",
+      "paragraphCount": 4
+    },
+    {
+      "day": 325,
+      "from": 1975,
+      "to": 1980,
+      "page": "6X",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 326,
+      "from": 1981,
+      "to": 1986,
+      "page": "6X",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 327,
+      "from": 1987,
+      "to": 1992,
+      "page": "6Y",
+      "title": "I. Justification",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 328,
+      "from": 1993,
+      "to": 2001,
+      "page": "6Y",
+      "title": "I. Justification",
+      "part": "Life in Christ",
+      "paragraphCount": 9
+    },
+    {
+      "day": 329,
+      "from": 2002,
+      "to": 2005,
+      "page": "6Z",
+      "title": "II. Grace",
+      "part": "Life in Christ",
+      "paragraphCount": 4
+    },
+    {
+      "day": 330,
+      "from": 2006,
+      "to": 2011,
+      "page": "70",
+      "title": "III. Merit",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 331,
+      "from": 2012,
+      "to": 2016,
+      "page": "71",
+      "title": "IV. Christian Holiness",
+      "part": "Life in Christ",
+      "paragraphCount": 5
+    },
+    {
+      "day": 332,
+      "from": 2017,
+      "to": 2022,
+      "page": "72",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 333,
+      "from": 2023,
+      "to": 2029,
+      "page": "72",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 7
+    },
+    {
+      "day": 334,
+      "from": 2030,
+      "to": 2037,
+      "page": "73",
+      "title": "Article 3 THE CHURCH, MOTHER AND TEACHER",
+      "part": "Life in Christ",
+      "paragraphCount": 8
+    },
+    {
+      "day": 335,
+      "from": 2038,
+      "to": 2043,
+      "page": "74",
+      "title": "I. Moral Life and the Magisterium of the Church",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 336,
+      "from": 2044,
+      "to": 2051,
+      "page": "76",
+      "title": "III. Moral Life and Missionary Witness",
+      "part": "Life in Christ",
+      "paragraphCount": 8
+    },
+    {
+      "day": 337,
+      "from": 2052,
+      "to": 2057,
+      "page": "78",
+      "title": "SECTION TWO THE TEN COMMANDMENTS",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 338,
+      "from": 2058,
+      "to": 2063,
+      "page": "78",
+      "title": "SECTION TWO THE TEN COMMANDMENTS",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 339,
+      "from": 2064,
+      "to": 2069,
+      "page": "78",
+      "title": "SECTION TWO THE TEN COMMANDMENTS",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 340,
+      "from": 2070,
+      "to": 2074,
+      "page": "78",
+      "title": "SECTION TWO THE TEN COMMANDMENTS",
+      "part": "Life in Christ",
+      "paragraphCount": 5
+    },
+    {
+      "day": 341,
+      "from": 2075,
+      "to": 2082,
+      "page": "79",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 8
+    },
+    {
+      "day": 342,
+      "from": 2083,
+      "to": 2089,
+      "page": "7A",
+      "title": "CHAPTER ONE YOU SHALL LOVE THE LORD YOUR GOD WITH ALL YOUR HEART, AND WITH ALL YOUR SOUL, AND WITH ALL YOUR MIND",
+      "part": "Life in Christ",
+      "paragraphCount": 7
+    },
+    {
+      "day": 343,
+      "from": 2090,
+      "to": 2094,
+      "page": "7C",
+      "title": "I. \"You Shall Worship the Lord Your God and Him Only Shall You Serve\"",
+      "part": "Life in Christ",
+      "paragraphCount": 5
+    },
+    {
+      "day": 344,
+      "from": 2095,
+      "to": 2100,
+      "page": "7D",
+      "title": "II. \"Him Only Shall You Serve\"",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 345,
+      "from": 2101,
+      "to": 2106,
+      "page": "7D",
+      "title": "II. \"Him Only Shall You Serve\"",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 346,
+      "from": 2107,
+      "to": 2115,
+      "page": "7D",
+      "title": "II. \"Him Only Shall You Serve\"",
+      "part": "Life in Christ",
+      "paragraphCount": 9
+    },
+    {
+      "day": 347,
+      "from": 2116,
+      "to": 2121,
+      "page": "7E",
+      "title": "III. \"You Shall Have No Other Gods Before Me\"",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 348,
+      "from": 2122,
+      "to": 2128,
+      "page": "7E",
+      "title": "III. \"You Shall Have No Other Gods Before Me\"",
+      "part": "Life in Christ",
+      "paragraphCount": 7
+    },
+    {
+      "day": 349,
+      "from": 2129,
+      "to": 2132,
+      "page": "7F",
+      "title": "IV. \"You Shall Not Make For Yourself a Graven Image . . .\"",
+      "part": "Life in Christ",
+      "paragraphCount": 4
+    },
+    {
+      "day": 350,
+      "from": 2133,
+      "to": 2138,
+      "page": "7G",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 351,
+      "from": 2139,
+      "to": 2141,
+      "page": "7G",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 3
+    },
+    {
+      "day": 352,
+      "from": 2142,
+      "to": 2149,
+      "page": "7I",
+      "title": "I. The Name of the Lord is Holy",
+      "part": "Life in Christ",
+      "paragraphCount": 8
+    },
+    {
+      "day": 353,
+      "from": 2150,
+      "to": 2155,
+      "page": "7J",
+      "title": "II. Taking the Name of the Lord in Vain",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 354,
+      "from": 2156,
+      "to": 2159,
+      "page": "7K",
+      "title": "III. The Christian Name",
+      "part": "Life in Christ",
+      "paragraphCount": 4
+    },
+    {
+      "day": 355,
+      "from": 2160,
+      "to": 2167,
+      "page": "7L",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 8
+    },
+    {
+      "day": 356,
+      "from": 2168,
+      "to": 2173,
+      "page": "7N",
+      "title": "I. The Sabbath Day",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 357,
+      "from": 2174,
+      "to": 2179,
+      "page": "7O",
+      "title": "II. The Lord's Day",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 358,
+      "from": 2180,
+      "to": 2185,
+      "page": "7O",
+      "title": "II. The Lord's Day",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 359,
+      "from": 2186,
+      "to": 2195,
+      "page": "7O",
+      "title": "II. The Lord's Day",
+      "part": "Life in Christ",
+      "paragraphCount": 10
+    },
+    {
+      "day": 360,
+      "from": 2196,
+      "to": 2200,
+      "page": "7Q",
+      "title": "CHAPTER TWO YOU SHALL LOVE YOUR NEIGHBOR AS YOURSELF",
+      "part": "Life in Christ",
+      "paragraphCount": 5
+    },
+    {
+      "day": 361,
+      "from": 2201,
+      "to": 2206,
+      "page": "7S",
+      "title": "I. The Family in God's Plan",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 362,
+      "from": 2207,
+      "to": 2213,
+      "page": "7T",
+      "title": "II. The Family and Society",
+      "part": "Life in Christ",
+      "paragraphCount": 7
+    },
+    {
+      "day": 363,
+      "from": 2214,
+      "to": 2219,
+      "page": "7U",
+      "title": "III. The Duties of Family Members",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 364,
+      "from": 2220,
+      "to": 2225,
+      "page": "7U",
+      "title": "III. The Duties of Family Members",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 365,
+      "from": 2226,
+      "to": 2231,
+      "page": "7U",
+      "title": "III. The Duties of Family Members",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 366,
+      "from": 2232,
+      "to": 2239,
+      "page": "7V",
+      "title": "IV. The Family and the Kingdom",
+      "part": "Life in Christ",
+      "paragraphCount": 8
+    },
+    {
+      "day": 367,
+      "from": 2240,
+      "to": 2246,
+      "page": "7W",
+      "title": "V. The Authorities In Civil Society",
+      "part": "Life in Christ",
+      "paragraphCount": 7
+    },
+    {
+      "day": 368,
+      "from": 2247,
+      "to": 2252,
+      "page": "7X",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 369,
+      "from": 2253,
+      "to": 2257,
+      "page": "7X",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 5
+    },
+    {
+      "day": 370,
+      "from": 2258,
+      "to": 2264,
+      "page": "7Y",
+      "title": "Article 5 THE FIFTH COMMANDMENT",
+      "part": "Life in Christ",
+      "paragraphCount": 7
+    },
+    {
+      "day": 371,
+      "from": 2265,
+      "to": 2270,
+      "page": "7Z",
+      "title": "I. Respect for Human Life",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 372,
+      "from": 2271,
+      "to": 2276,
+      "page": "7Z",
+      "title": "I. Respect for Human Life",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 373,
+      "from": 2277,
+      "to": 2283,
+      "page": "7Z",
+      "title": "I. Respect for Human Life",
+      "part": "Life in Christ",
+      "paragraphCount": 7
+    },
+    {
+      "day": 374,
+      "from": 2284,
+      "to": 2289,
+      "page": "80",
+      "title": "II. Respect for the Dignity of Persons",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 375,
+      "from": 2290,
+      "to": 2295,
+      "page": "80",
+      "title": "II. Respect for the Dignity of Persons",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 376,
+      "from": 2296,
+      "to": 2301,
+      "page": "80",
+      "title": "II. Respect for the Dignity of Persons",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 377,
+      "from": 2302,
+      "to": 2307,
+      "page": "81",
+      "title": "III. Safeguarding Peace",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 378,
+      "from": 2308,
+      "to": 2313,
+      "page": "81",
+      "title": "III. Safeguarding Peace",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 379,
+      "from": 2314,
+      "to": 2317,
+      "page": "81",
+      "title": "III. Safeguarding Peace",
+      "part": "Life in Christ",
+      "paragraphCount": 4
+    },
+    {
+      "day": 380,
+      "from": 2318,
+      "to": 2323,
+      "page": "82",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 381,
+      "from": 2324,
+      "to": 2330,
+      "page": "82",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 7
+    },
+    {
+      "day": 382,
+      "from": 2331,
+      "to": 2336,
+      "page": "84",
+      "title": "I. \"Male and Female He Created Them . . .\"",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 383,
+      "from": 2337,
+      "to": 2342,
+      "page": "85",
+      "title": "II. The Vocation to Chastity",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 384,
+      "from": 2343,
+      "to": 2348,
+      "page": "85",
+      "title": "II. The Vocation to Chastity",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 385,
+      "from": 2349,
+      "to": 2354,
+      "page": "85",
+      "title": "II. The Vocation to Chastity",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 386,
+      "from": 2355,
+      "to": 2359,
+      "page": "85",
+      "title": "II. The Vocation to Chastity",
+      "part": "Life in Christ",
+      "paragraphCount": 5
+    },
+    {
+      "day": 387,
+      "from": 2360,
+      "to": 2365,
+      "page": "86",
+      "title": "III. The Love of Husband and Wife",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 388,
+      "from": 2366,
+      "to": 2371,
+      "page": "86",
+      "title": "III. The Love of Husband and Wife",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 389,
+      "from": 2372,
+      "to": 2379,
+      "page": "86",
+      "title": "III. The Love of Husband and Wife",
+      "part": "Life in Christ",
+      "paragraphCount": 8
+    },
+    {
+      "day": 390,
+      "from": 2380,
+      "to": 2385,
+      "page": "87",
+      "title": "IV. Offenses Against the Dignity of Marriage",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 391,
+      "from": 2386,
+      "to": 2391,
+      "page": "87",
+      "title": "IV. Offenses Against the Dignity of Marriage",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 392,
+      "from": 2392,
+      "to": 2397,
+      "page": "88",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 393,
+      "from": 2398,
+      "to": 2401,
+      "page": "88",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 4
+    },
+    {
+      "day": 394,
+      "from": 2402,
+      "to": 2406,
+      "page": "8A",
+      "title": "I. The Universal Destination and the Private Ownership of Goods",
+      "part": "Life in Christ",
+      "paragraphCount": 5
+    },
+    {
+      "day": 395,
+      "from": 2407,
+      "to": 2412,
+      "page": "8B",
+      "title": "II. Respect for Persons and Their Goods",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 396,
+      "from": 2413,
+      "to": 2418,
+      "page": "8B",
+      "title": "II. Respect for Persons and Their Goods",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 397,
+      "from": 2419,
+      "to": 2425,
+      "page": "8C",
+      "title": "III. The Social Doctrine of the Church",
+      "part": "Life in Christ",
+      "paragraphCount": 7
+    },
+    {
+      "day": 398,
+      "from": 2426,
+      "to": 2431,
+      "page": "8D",
+      "title": "IV. Economic Activity and Social Justice",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 399,
+      "from": 2432,
+      "to": 2435,
+      "page": "8D",
+      "title": "IV. Economic Activity and Social Justice",
+      "part": "Life in Christ",
+      "paragraphCount": 4
+    },
+    {
+      "day": 400,
+      "from": 2436,
+      "to": 2442,
+      "page": "8E",
+      "title": "V. Justice and Solidarity Among Nations",
+      "part": "Life in Christ",
+      "paragraphCount": 7
+    },
+    {
+      "day": 401,
+      "from": 2443,
+      "to": 2449,
+      "page": "8F",
+      "title": "VI. Love For the Poor",
+      "part": "Life in Christ",
+      "paragraphCount": 7
+    },
+    {
+      "day": 402,
+      "from": 2450,
+      "to": 2455,
+      "page": "8G",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 403,
+      "from": 2456,
+      "to": 2463,
+      "page": "8G",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 8
+    },
+    {
+      "day": 404,
+      "from": 2464,
+      "to": 2470,
+      "page": "8H",
+      "title": "Article 8 THE EIGHTH COMMANDMENT",
+      "part": "Life in Christ",
+      "paragraphCount": 7
+    },
+    {
+      "day": 405,
+      "from": 2471,
+      "to": 2474,
+      "page": "8J",
+      "title": "II. To Bear Witness to the Truth",
+      "part": "Life in Christ",
+      "paragraphCount": 4
+    },
+    {
+      "day": 406,
+      "from": 2475,
+      "to": 2480,
+      "page": "8K",
+      "title": "III. Offenses Against Truth",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 407,
+      "from": 2481,
+      "to": 2487,
+      "page": "8K",
+      "title": "III. Offenses Against Truth",
+      "part": "Life in Christ",
+      "paragraphCount": 7
+    },
+    {
+      "day": 408,
+      "from": 2488,
+      "to": 2492,
+      "page": "8L",
+      "title": "IV. Respect for the Truth",
+      "part": "Life in Christ",
+      "paragraphCount": 5
+    },
+    {
+      "day": 409,
+      "from": 2493,
+      "to": 2499,
+      "page": "8M",
+      "title": "V. The Use of the Social Communications Media",
+      "part": "Life in Christ",
+      "paragraphCount": 7
+    },
+    {
+      "day": 410,
+      "from": 2500,
+      "to": 2503,
+      "page": "8N",
+      "title": "VI. Truth, Beauty, and Sacred Art",
+      "part": "Life in Christ",
+      "paragraphCount": 4
+    },
+    {
+      "day": 411,
+      "from": 2504,
+      "to": 2509,
+      "page": "8O",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 412,
+      "from": 2510,
+      "to": 2513,
+      "page": "8O",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 4
+    },
+    {
+      "day": 413,
+      "from": 2514,
+      "to": 2519,
+      "page": "8P",
+      "title": "Article 9 THE NINTH COMMANDMENT",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 414,
+      "from": 2520,
+      "to": 2527,
+      "page": "8R",
+      "title": "II. The Battle for Purity",
+      "part": "Life in Christ",
+      "paragraphCount": 8
+    },
+    {
+      "day": 415,
+      "from": 2528,
+      "to": 2533,
+      "page": "8S",
+      "title": "IN BRIEF",
+      "part": "Life in Christ",
+      "paragraphCount": 6
+    },
+    {
+      "day": 416,
+      "from": 2534,
+      "to": 2540,
+      "page": "8T",
+      "title": "Article 10 THE TENTH COMMANDMENT",
+      "part": "Life in Christ",
+      "paragraphCount": 7
+    },
+    {
+      "day": 417,
+      "from": 2541,
+      "to": 2547,
+      "page": "8V",
+      "title": "II. The Desires of the Spirit",
+      "part": "Life in Christ",
+      "paragraphCount": 7
+    },
+    {
+      "day": 418,
+      "from": 2548,
+      "to": 2557,
+      "page": "8X",
+      "title": "IV. \"I Want to See God\"",
+      "part": "Life in Christ",
+      "paragraphCount": 10
+    },
+    {
+      "day": 419,
+      "from": 2558,
+      "to": 2565,
+      "page": "8Z",
+      "title": "SECTION ONE PRAYER IN THE CHRISTIAN LIFE",
+      "part": "Christian Prayer",
+      "paragraphCount": 8
+    },
+    {
+      "day": 420,
+      "from": 2566,
+      "to": 2573,
+      "page": "90",
+      "title": "CHAPTER ONE THE REVELATION OF PRAYER - THE UNIVERSAL CALL TO PRAYER",
+      "part": "Christian Prayer",
+      "paragraphCount": 8
+    },
+    {
+      "day": 421,
+      "from": 2574,
+      "to": 2579,
+      "page": "91",
+      "title": "Article 1 IN THE OLD TESTAMENT",
+      "part": "Christian Prayer",
+      "paragraphCount": 6
+    },
+    {
+      "day": 422,
+      "from": 2580,
+      "to": 2585,
+      "page": "91",
+      "title": "Article 1 IN THE OLD TESTAMENT",
+      "part": "Christian Prayer",
+      "paragraphCount": 6
+    },
+    {
+      "day": 423,
+      "from": 2586,
+      "to": 2589,
+      "page": "91",
+      "title": "Article 1 IN THE OLD TESTAMENT",
+      "part": "Christian Prayer",
+      "paragraphCount": 4
+    },
+    {
+      "day": 424,
+      "from": 2590,
+      "to": 2597,
+      "page": "92",
+      "title": "IN BRIEF",
+      "part": "Christian Prayer",
+      "paragraphCount": 8
+    },
+    {
+      "day": 425,
+      "from": 2598,
+      "to": 2603,
+      "page": "93",
+      "title": "Article 2 IN THE FULLNESS OF TIME",
+      "part": "Christian Prayer",
+      "paragraphCount": 6
+    },
+    {
+      "day": 426,
+      "from": 2604,
+      "to": 2609,
+      "page": "93",
+      "title": "Article 2 IN THE FULLNESS OF TIME",
+      "part": "Christian Prayer",
+      "paragraphCount": 6
+    },
+    {
+      "day": 427,
+      "from": 2610,
+      "to": 2615,
+      "page": "93",
+      "title": "Article 2 IN THE FULLNESS OF TIME",
+      "part": "Christian Prayer",
+      "paragraphCount": 6
+    },
+    {
+      "day": 428,
+      "from": 2616,
+      "to": 2619,
+      "page": "93",
+      "title": "Article 2 IN THE FULLNESS OF TIME",
+      "part": "Christian Prayer",
+      "paragraphCount": 4
+    },
+    {
+      "day": 429,
+      "from": 2620,
+      "to": 2625,
+      "page": "94",
+      "title": "IN BRIEF",
+      "part": "Christian Prayer",
+      "paragraphCount": 6
+    },
+    {
+      "day": 430,
+      "from": 2626,
+      "to": 2633,
+      "page": "96",
+      "title": "I. Blessing and Adoration",
+      "part": "Christian Prayer",
+      "paragraphCount": 8
+    },
+    {
+      "day": 431,
+      "from": 2634,
+      "to": 2638,
+      "page": "98",
+      "title": "III. Prayer of Intercession",
+      "part": "Christian Prayer",
+      "paragraphCount": 5
+    },
+    {
+      "day": 432,
+      "from": 2639,
+      "to": 2643,
+      "page": "9A",
+      "title": "V. Prayer of Praise",
+      "part": "Christian Prayer",
+      "paragraphCount": 5
+    },
+    {
+      "day": 433,
+      "from": 2644,
+      "to": 2649,
+      "page": "9B",
+      "title": "IN BRIEF",
+      "part": "Christian Prayer",
+      "paragraphCount": 6
+    },
+    {
+      "day": 434,
+      "from": 2650,
+      "to": 2657,
+      "page": "9C",
+      "title": "CHAPTER TWO THE TRADITION OF PRAYER",
+      "part": "Christian Prayer",
+      "paragraphCount": 8
+    },
+    {
+      "day": 435,
+      "from": 2658,
+      "to": 2662,
+      "page": "9D",
+      "title": "Article 1 AT THE WELLSPRINGS OF PRAYER",
+      "part": "Christian Prayer",
+      "paragraphCount": 5
+    },
+    {
+      "day": 436,
+      "from": 2663,
+      "to": 2668,
+      "page": "9F",
+      "title": "Article 2 THE WAY OF PRAYER",
+      "part": "Christian Prayer",
+      "paragraphCount": 6
+    },
+    {
+      "day": 437,
+      "from": 2669,
+      "to": 2674,
+      "page": "9F",
+      "title": "Article 2 THE WAY OF PRAYER",
+      "part": "Christian Prayer",
+      "paragraphCount": 6
+    },
+    {
+      "day": 438,
+      "from": 2675,
+      "to": 2679,
+      "page": "9F",
+      "title": "Article 2 THE WAY OF PRAYER",
+      "part": "Christian Prayer",
+      "paragraphCount": 5
+    },
+    {
+      "day": 439,
+      "from": 2680,
+      "to": 2688,
+      "page": "9G",
+      "title": "IN BRIEF",
+      "part": "Christian Prayer",
+      "paragraphCount": 9
+    },
+    {
+      "day": 440,
+      "from": 2689,
+      "to": 2696,
+      "page": "9H",
+      "title": "Article 3 GUIDES FOR PRAYER",
+      "part": "Christian Prayer",
+      "paragraphCount": 8
+    },
+    {
+      "day": 441,
+      "from": 2697,
+      "to": 2704,
+      "page": "9J",
+      "title": "CHAPTER THREE THE LIFE OF PRAYER",
+      "part": "Christian Prayer",
+      "paragraphCount": 8
+    },
+    {
+      "day": 442,
+      "from": 2705,
+      "to": 2708,
+      "page": "9L",
+      "title": "II. Meditation",
+      "part": "Christian Prayer",
+      "paragraphCount": 4
+    },
+    {
+      "day": 443,
+      "from": 2709,
+      "to": 2714,
+      "page": "9M",
+      "title": "III. Contemplative Prayer",
+      "part": "Christian Prayer",
+      "paragraphCount": 6
+    },
+    {
+      "day": 444,
+      "from": 2715,
+      "to": 2719,
+      "page": "9M",
+      "title": "III. Contemplative Prayer",
+      "part": "Christian Prayer",
+      "paragraphCount": 5
+    },
+    {
+      "day": 445,
+      "from": 2720,
+      "to": 2724,
+      "page": "9N",
+      "title": "IN BRIEF",
+      "part": "Christian Prayer",
+      "paragraphCount": 5
+    },
+    {
+      "day": 446,
+      "from": 2725,
+      "to": 2728,
+      "page": "9O",
+      "title": "Article 2 THE BATTLE OF PRAYER",
+      "part": "Christian Prayer",
+      "paragraphCount": 4
+    },
+    {
+      "day": 447,
+      "from": 2729,
+      "to": 2733,
+      "page": "9Q",
+      "title": "II. Humble Vigilance of Heart",
+      "part": "Christian Prayer",
+      "paragraphCount": 5
+    },
+    {
+      "day": 448,
+      "from": 2734,
+      "to": 2741,
+      "page": "9R",
+      "title": "III. Filial Trust",
+      "part": "Christian Prayer",
+      "paragraphCount": 8
+    },
+    {
+      "day": 449,
+      "from": 2742,
+      "to": 2745,
+      "page": "9S",
+      "title": "IV. Perservering in Love",
+      "part": "Christian Prayer",
+      "paragraphCount": 4
+    },
+    {
+      "day": 450,
+      "from": 2746,
+      "to": 2751,
+      "page": "9T",
+      "title": "Article 3 THE PRAYER OF THE HOUR OF JESUS",
+      "part": "Christian Prayer",
+      "paragraphCount": 6
+    },
+    {
+      "day": 451,
+      "from": 2752,
+      "to": 2758,
+      "page": "9U",
+      "title": "IN BRIEF",
+      "part": "Christian Prayer",
+      "paragraphCount": 7
+    },
+    {
+      "day": 452,
+      "from": 2759,
+      "to": 2764,
+      "page": "9V",
+      "title": "SECTION TWO THE LORD'S PRAYER",
+      "part": "Christian Prayer",
+      "paragraphCount": 6
+    },
+    {
+      "day": 453,
+      "from": 2765,
+      "to": 2772,
+      "page": "9Y",
+      "title": "II. The Lord's Prayer",
+      "part": "Christian Prayer",
+      "paragraphCount": 8
+    },
+    {
+      "day": 454,
+      "from": 2773,
+      "to": 2776,
+      "page": "A0",
+      "title": "IN BRIEF",
+      "part": "Christian Prayer",
+      "paragraphCount": 4
+    },
+    {
+      "day": 455,
+      "from": 2777,
+      "to": 2786,
+      "page": "A1",
+      "title": "I. \"We Dare To Say\"",
+      "part": "Christian Prayer",
+      "paragraphCount": 10
+    },
+    {
+      "day": 456,
+      "from": 2787,
+      "to": 2793,
+      "page": "A3",
+      "title": "III. \"Our\" Father",
+      "part": "Christian Prayer",
+      "paragraphCount": 7
+    },
+    {
+      "day": 457,
+      "from": 2794,
+      "to": 2802,
+      "page": "A4",
+      "title": "IV. \"Who Art in Heaven\"",
+      "part": "Christian Prayer",
+      "paragraphCount": 9
+    },
+    {
+      "day": 458,
+      "from": 2803,
+      "to": 2806,
+      "page": "A6",
+      "title": "Article 3 THE SEVEN PETITIONS",
+      "part": "Christian Prayer",
+      "paragraphCount": 4
+    },
+    {
+      "day": 459,
+      "from": 2807,
+      "to": 2812,
+      "page": "A7",
+      "title": "I. \"Hallowed be Thy Name\"",
+      "part": "Christian Prayer",
+      "paragraphCount": 6
+    },
+    {
+      "day": 460,
+      "from": 2813,
+      "to": 2821,
+      "page": "A7",
+      "title": "I. \"Hallowed be Thy Name\"",
+      "part": "Christian Prayer",
+      "paragraphCount": 9
+    },
+    {
+      "day": 461,
+      "from": 2822,
+      "to": 2827,
+      "page": "A9",
+      "title": "III. \"Thy Will Be Done on Earth as It is in Heaven\"",
+      "part": "Christian Prayer",
+      "paragraphCount": 6
+    },
+    {
+      "day": 462,
+      "from": 2828,
+      "to": 2833,
+      "page": "AA",
+      "title": "IV. \"Give Us This Day Our Daily Bread\"",
+      "part": "Christian Prayer",
+      "paragraphCount": 6
+    },
+    {
+      "day": 463,
+      "from": 2834,
+      "to": 2837,
+      "page": "AA",
+      "title": "IV. \"Give Us This Day Our Daily Bread\"",
+      "part": "Christian Prayer",
+      "paragraphCount": 4
+    },
+    {
+      "day": 464,
+      "from": 2838,
+      "to": 2845,
+      "page": "AB",
+      "title": "V. \"And Forgive Us Our Trespasses, as We Forgive Those Who Trespass AGAINST US\"",
+      "part": "Christian Prayer",
+      "paragraphCount": 8
+    },
+    {
+      "day": 465,
+      "from": 2846,
+      "to": 2851,
+      "page": "AC",
+      "title": "VI. \"And Lead Us not into Temptation\"",
+      "part": "Christian Prayer",
+      "paragraphCount": 6
+    },
+    {
+      "day": 466,
+      "from": 2852,
+      "to": 2856,
+      "page": "AC",
+      "title": "VI. \"And Lead Us not into Temptation\"",
+      "part": "Christian Prayer",
+      "paragraphCount": 5
+    },
+    {
+      "day": 467,
+      "from": 2857,
+      "to": 2862,
+      "page": "AE",
+      "title": "IN BRIEF",
+      "part": "Christian Prayer",
+      "paragraphCount": 6
+    },
+    {
+      "day": 468,
+      "from": 2863,
+      "to": 2865,
+      "page": "AE",
+      "title": "IN BRIEF",
+      "part": "Christian Prayer",
+      "paragraphCount": 3
+    }
+  ]
+}
