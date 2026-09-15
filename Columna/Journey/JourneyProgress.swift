@@ -33,4 +33,8 @@ enum JourneyProgress {
     static func markJourneyStartedIfNeeded(now: Date = .now) {
         _ = startDate(now: now)
     }
+
+    static func resetStartDate(in defaults: UserDefaults = .standard, now: Date = .now) {
+        defaults.set(now.timeIntervalSince1970, forKey: startDateKey)
+    }
 }

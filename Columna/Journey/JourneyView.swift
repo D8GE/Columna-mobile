@@ -12,10 +12,15 @@ import SwiftUI
 
 struct JourneyView: View {
     @State private var presentedLink: CatechismLink?
+    @State private var showingSettings = false
+    @AppStorage(JourneyProgress.startDateKey) private var startTimestamp: Double = 0
 
     private var currentDayNumber: Int {
-        JourneyProgress.currentDayNumber(
-            startDate: JourneyProgress.startDate(),
+        let start = startTimestamp == 0
+            ? Date.now
+            : Date(timeIntervalSince1970: startTimestamp)
+        return JourneyProgress.currentDayNumber(
+            startDate: start,
             totalDays: CatechismCatalog.days.count
         )
     }
@@ -39,7 +44,7 @@ struct JourneyView: View {
                 VStack(spacing: 0) {
                     header
                         .padding(.horizontal, 16)
-                        .padding(.top, 10)
+                        .padding(.top, 8)
                         .padding(.bottom, 36)
 
                     JourneyWindingPath(days: pathDays) { day in
@@ -50,17 +55,36 @@ struct JourneyView: View {
             }
             .scrollIndicators(.hidden)
             .background(ColumnaPalette.parchment.ignoresSafeArea())
-            .toolbar(.hidden, for: .navigationBar)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(ColumnaPalette.parchment, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        showingSettings = true
+                    } label: {
+                        Image(systemName: "gearshape")
+                    }
+                    .accessibilityLabel("Settings")
+                }
+            }
+        }
+        .sheet(isPresented: $showingSettings) {
+            SettingsView()
         }
         .sheet(item: $presentedLink) { link in
             SafariView(url: link.url)
                 .ignoresSafeArea()
         }
         .onAppear {
-            JourneyProgress.markJourneyStartedIfNeeded()
+            if startTimestamp == 0 {
+                JourneyProgress.markJourneyStartedIfNeeded()
+                startTimestamp = JourneyProgress.startDate().timeIntervalSince1970
+            }
         }
     }
 
+    /// Duo-style unit banner — the rounded hill at the top of the path.
     private var header: some View {
         HStack(alignment: .center, spacing: 14) {
             Capsule()
