@@ -2,6 +2,10 @@
 //  JourneyView.swift
 //  Columna
 //
+//  Visual target: Docs/references/journey-vibe-ref.jpeg (Duo Math path energy,
+//  Columna parchment/bronze — not Duo pink). Today is the frontier; no future
+//  nodes. Completed days stay on the lit accent path.
+//
 
 import SwiftUI
 
@@ -33,14 +37,14 @@ struct JourneyView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     header
-                        .padding(.horizontal, 20)
-                        .padding(.top, 8)
-                        .padding(.bottom, 28)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 10)
+                        .padding(.bottom, 36)
 
                     JourneyWindingPath(days: pathDays) { day in
                         presentedLink = CatechismLink(url: CatechismSource.url(forDay: day.number))
                     }
-                    .padding(.bottom, 56)
+                    .padding(.bottom, 80)
                 }
             }
             .scrollIndicators(.hidden)
@@ -61,11 +65,15 @@ struct JourneyView: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: 14) {
-            VStack(alignment: .leading, spacing: 4) {
+            Capsule()
+                .fill(ColumnaPalette.ink.opacity(0.18))
+                .frame(width: 2, height: 36)
+
+            VStack(alignment: .leading, spacing: 3) {
                 Text((today?.part ?? "Journey").uppercased())
                     .font(.caption.weight(.semibold))
-                    .tracking(1.4)
-                    .foregroundStyle(ColumnaPalette.ink.opacity(0.55))
+                    .tracking(1.6)
+                    .foregroundStyle(ColumnaPalette.ink.opacity(0.5))
                 Text(today.map { "Today · \($0.sectionRangeLabel)" } ?? "Journey")
                     .font(.title3.weight(.bold))
                     .foregroundStyle(ColumnaPalette.ink)
@@ -73,13 +81,13 @@ struct JourneyView: View {
             }
             Spacer(minLength: 8)
         }
-        .padding(.horizontal, 22)
-        .padding(.vertical, 16)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 14)
         .background(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
+            Capsule(style: .continuous)
                 .fill(ColumnaPalette.journeyHeader)
         )
-        .shadow(color: ColumnaPalette.bronze.opacity(0.28), radius: 16, y: 6)
+        .shadow(color: ColumnaPalette.bronze.opacity(0.22), radius: 14, y: 5)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(headerAccessibility)
     }
@@ -94,25 +102,27 @@ private struct JourneyWindingPath: View {
     let days: [JourneyDay]
     let action: (JourneyDay) -> Void
 
-    /// Airier than the Duo reference so the path can breathe.
-    private let spacing: CGFloat = 118
-    private let amplitude: CGFloat = 92
+    /// Duo Math packs nodes tightly; keep this airier.
+    private let spacing: CGFloat = 156
+    private let amplitude: CGFloat = 96
 
     var body: some View {
         GeometryReader { geo in
             let width = geo.size.width
             let positions = days.indices.map { index -> CGPoint in
-                let y = CGFloat(index) * spacing + 48
-                let wave = sin(CGFloat(index) * 0.82 + 0.4)
+                let y = CGFloat(index) * spacing + 56
+                let wave = sin(CGFloat(index) * 0.78 + 0.35)
                 let x = width / 2 + wave * amplitude
                 return CGPoint(x: x, y: y)
             }
 
             ZStack {
+                QuietPathDecor(width: width, height: pathHeight)
+
                 pathStroke(through: positions)
                     .stroke(
-                        ColumnaPalette.journeyPath,
-                        style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round)
+                        ColumnaPalette.journeyPath.opacity(0.55),
+                        style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round)
                     )
 
                 ForEach(Array(days.enumerated()), id: \.element.id) { index, day in
@@ -133,7 +143,7 @@ private struct JourneyWindingPath: View {
     }
 
     private var pathHeight: CGFloat {
-        max(CGFloat(days.count - 1) * spacing + 120, 180)
+        max(CGFloat(max(days.count - 1, 0)) * spacing + 160, 280)
     }
 
     private func pathStroke(through points: [CGPoint]) -> Path {
@@ -144,7 +154,7 @@ private struct JourneyWindingPath: View {
                 let previous = points[index - 1]
                 let current = points[index]
                 let mid = midpoint(previous, current)
-                let sway: CGFloat = index.isMultiple(of: 2) ? 36 : -36
+                let sway: CGFloat = index.isMultiple(of: 2) ? 40 : -40
                 path.addQuadCurve(
                     to: current,
                     control: CGPoint(x: mid.x + sway, y: mid.y)
@@ -158,17 +168,16 @@ private struct JourneyWindingPath: View {
     }
 
     private func tinyStars(around point: CGPoint, index: Int) -> some View {
-        let count = index.isMultiple(of: 3) ? 2 : 0
-        return ZStack {
-            if count > 0 {
-                Image(systemName: "sparkle")
-                    .font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(ColumnaPalette.bronze.opacity(0.35))
-                    .offset(x: -22, y: 6)
-                Image(systemName: "sparkle")
-                    .font(.system(size: 7, weight: .bold))
-                    .foregroundStyle(ColumnaPalette.parchment.opacity(0.22))
-                    .offset(x: 18, y: -8)
+        ZStack {
+            if index.isMultiple(of: 2) {
+                HStack(spacing: 10) {
+                    ForEach(0..<3, id: \.self) { _ in
+                        Image(systemName: "star.fill")
+                            .font(.system(size: 8, weight: .bold))
+                    }
+                }
+                .foregroundStyle(ColumnaPalette.parchment.opacity(0.16))
+                .offset(y: 18)
             }
         }
         .position(point)
@@ -183,34 +192,34 @@ private struct JourneyDayNode: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 10) {
+            VStack(spacing: 12) {
                 ZStack {
                     if day.isCurrent {
                         Circle()
-                            .stroke(ColumnaPalette.bronze, lineWidth: 3)
-                            .frame(width: 86, height: 86)
+                            .stroke(ColumnaPalette.bronze.opacity(0.4), lineWidth: 3)
+                            .frame(width: 122, height: 122)
                         Circle()
-                            .stroke(ColumnaPalette.bronze.opacity(0.45), lineWidth: 2)
-                            .frame(width: 98, height: 98)
+                            .stroke(ColumnaPalette.bronze, lineWidth: 5)
+                            .frame(width: 106, height: 106)
                     }
 
                     Circle()
                         .fill(fill)
-                        .frame(width: day.isCurrent ? 72 : 64, height: day.isCurrent ? 72 : 64)
+                        .frame(width: day.isCurrent ? 88 : 80, height: day.isCurrent ? 88 : 80)
                         .shadow(
-                            color: day.isCurrent ? ColumnaPalette.bronze.opacity(0.45) : .black.opacity(0.25),
-                            radius: day.isCurrent ? 12 : 5,
-                            y: 4
+                            color: day.isCurrent ? ColumnaPalette.bronze.opacity(0.5) : ColumnaPalette.bronze.opacity(0.22),
+                            radius: day.isCurrent ? 14 : 6,
+                            y: 5
                         )
 
-                    Image(systemName: day.isCurrent ? "star.fill" : (day.isCompleted ? "checkmark" : "star.fill"))
-                        .font(.system(size: day.isCurrent ? 26 : 18, weight: .bold))
+                    Image(systemName: "star.fill")
+                        .font(.system(size: day.isCurrent ? 32 : 26, weight: .bold))
                         .foregroundStyle(glyphColor)
                 }
 
                 Text(day.isCurrent ? "Today" : "Day \(day.number)")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(day.isCurrent ? ColumnaPalette.parchment : ColumnaPalette.parchment.opacity(0.42))
+                    .foregroundStyle(day.isCurrent ? ColumnaPalette.parchment : ColumnaPalette.parchment.opacity(0.55))
             }
         }
         .buttonStyle(.plain)
@@ -219,13 +228,12 @@ private struct JourneyDayNode: View {
 
     private var fill: Color {
         if day.isCurrent { return ColumnaPalette.bronze }
-        if day.isCompleted { return ColumnaPalette.journeyNodePast }
-        return ColumnaPalette.journeyNodePast
+        return ColumnaPalette.parchmentDeep
     }
 
     private var glyphColor: Color {
         if day.isCurrent { return ColumnaPalette.parchment }
-        return ColumnaPalette.parchment.opacity(0.35)
+        return ColumnaPalette.bronzeDeep
     }
 
     private var accessibility: String {
@@ -234,29 +242,106 @@ private struct JourneyDayNode: View {
     }
 }
 
+/// Sparse grey figures + a chest — quiet, not a product mascot.
+private struct QuietPathDecor: View {
+    let width: CGFloat
+    let height: CGFloat
+
+    var body: some View {
+        ZStack {
+            QuietSeatedFigure()
+                .frame(width: 140, height: 150)
+                .position(x: width * 0.78, y: min(210, height * 0.28))
+
+            QuietChest()
+                .frame(width: 72, height: 56)
+                .position(x: width * 0.58, y: min(height * 0.62, height - 80))
+
+            QuietWavingFigure()
+                .frame(width: 130, height: 140)
+                .position(x: width * 0.22, y: min(height * 0.78, height - 70))
+        }
+        .foregroundStyle(ColumnaPalette.journeyNodePast)
+        .opacity(0.55)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+private struct QuietSeatedFigure: View {
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(Color.white.opacity(0.07))
+                .frame(width: 108, height: 88)
+                .rotationEffect(.degrees(-18))
+                .offset(x: 10, y: 18)
+            VStack(spacing: 4) {
+                Circle()
+                    .fill(Color.white.opacity(0.14))
+                    .frame(width: 36, height: 36)
+                Capsule()
+                    .fill(Color.white.opacity(0.12))
+                    .frame(width: 44, height: 38)
+            }
+            .offset(y: -6)
+        }
+    }
+}
+
+private struct QuietWavingFigure: View {
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 8) {
+            VStack(spacing: 3) {
+                Circle()
+                    .fill(Color.white.opacity(0.14))
+                    .frame(width: 32, height: 32)
+                Capsule()
+                    .fill(Color.white.opacity(0.12))
+                    .frame(width: 40, height: 36)
+            }
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(Color.white.opacity(0.08))
+                .frame(width: 36, height: 32)
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(Color.white.opacity(0.06))
+                .frame(width: 28, height: 24)
+        }
+    }
+}
+
+private struct QuietChest: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .fill(Color.white.opacity(0.1))
+                .frame(height: 16)
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(Color.white.opacity(0.08))
+                .frame(height: 28)
+                .overlay {
+                    Circle()
+                        .fill(Color.white.opacity(0.14))
+                        .frame(width: 10, height: 10)
+                }
+        }
+    }
+}
+
 private struct JourneyBackdrop: View {
     var body: some View {
         ZStack {
             ColumnaPalette.journeyNight
             Circle()
-                .fill(ColumnaPalette.column.opacity(0.16))
-                .frame(width: 260, height: 260)
-                .offset(x: 130, y: 80)
-                .blur(radius: 10)
+                .fill(ColumnaPalette.column.opacity(0.12))
+                .frame(width: 280, height: 280)
+                .offset(x: 140, y: 60)
+                .blur(radius: 16)
             Circle()
-                .fill(ColumnaPalette.bronze.opacity(0.08))
-                .frame(width: 200, height: 200)
-                .offset(x: -140, y: 420)
-                .blur(radius: 8)
-            // Quiet column hint — not a mascot, not busy
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(ColumnaPalette.parchment.opacity(0.04))
-                .frame(width: 36, height: 120)
-                .offset(x: 148, y: 240)
-            Capsule()
-                .fill(ColumnaPalette.parchment.opacity(0.05))
-                .frame(width: 56, height: 10)
-                .offset(x: 148, y: 178)
+                .fill(ColumnaPalette.bronze.opacity(0.06))
+                .frame(width: 220, height: 220)
+                .offset(x: -150, y: 480)
+                .blur(radius: 12)
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)

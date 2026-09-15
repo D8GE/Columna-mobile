@@ -17,7 +17,7 @@ enum ColumnaPalette {
     static let completed = Color(red: 0.36, green: 0.52, blue: 0.38)
 
     // Journey path — dark field, parchment / column / bronze accents (not Duo pink)
-    static let journeyNight = Color(red: 0.09, green: 0.10, blue: 0.13)
+    static let journeyNight = Color(red: 0.11, green: 0.13, blue: 0.16)
     static let journeyNightLift = Color(red: 0.13, green: 0.14, blue: 0.18)
     static let bronze = Color(red: 0.78, green: 0.58, blue: 0.32)
     static let bronzeDeep = Color(red: 0.62, green: 0.42, blue: 0.20)
