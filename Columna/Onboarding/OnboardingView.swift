@@ -29,17 +29,7 @@ struct OnboardingView: View {
 
     var body: some View {
         ZStack {
-            ColumnaPalette.journeyNight.ignoresSafeArea()
-            Circle()
-                .fill(ColumnaPalette.bronze.opacity(0.12))
-                .frame(width: 280, height: 280)
-                .offset(x: 120, y: -220)
-                .blur(radius: 8)
-            Circle()
-                .fill(ColumnaPalette.column.opacity(0.18))
-                .frame(width: 220, height: 220)
-                .offset(x: -140, y: 280)
-                .blur(radius: 6)
+            ColumnaPalette.parchment.ignoresSafeArea()
 
             VStack(spacing: 0) {
                 Spacer(minLength: 24)
@@ -54,18 +44,18 @@ struct OnboardingView: View {
                         VStack(spacing: 22) {
                             Image(systemName: pages[index].symbol)
                                 .font(.system(size: 42, weight: .medium))
-                                .foregroundStyle(ColumnaPalette.journeyHeader)
+                                .foregroundStyle(ColumnaPalette.bronze)
                                 .padding(.top, 12)
 
                             Text(pages[index].title)
                                 .font(.largeTitle.weight(.semibold))
-                                .foregroundStyle(ColumnaPalette.parchment)
+                                .foregroundStyle(ColumnaPalette.ink)
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal, 8)
 
                             Text(pages[index].body)
                                 .font(.body)
-                                .foregroundStyle(ColumnaPalette.parchment.opacity(0.72))
+                                .foregroundStyle(ColumnaPalette.inkMuted)
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal, 12)
                         }
@@ -78,7 +68,7 @@ struct OnboardingView: View {
                 HStack(spacing: 8) {
                     ForEach(pages.indices, id: \.self) { index in
                         Capsule()
-                            .fill(index == page ? ColumnaPalette.bronze : ColumnaPalette.parchment.opacity(0.22))
+                            .fill(index == page ? ColumnaPalette.bronze : ColumnaPalette.stone)
                             .frame(width: index == page ? 22 : 7, height: 7)
                     }
                 }
@@ -96,7 +86,6 @@ struct OnboardingView: View {
                 .padding(.bottom, 36)
             }
         }
-        .preferredColorScheme(.dark)
     }
 
     private func advance() {
