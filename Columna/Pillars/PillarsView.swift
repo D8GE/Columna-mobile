@@ -53,7 +53,7 @@ private struct PillarCard: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: 16) {
-                PillarGlyph(tint: part.tint)
+                PillarArt()
                 Image(systemName: part.symbolName)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(part.tint)
@@ -70,7 +70,7 @@ private struct PillarCard: View {
             }
             .padding(.vertical, 22)
             .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, minHeight: 220)
+            .frame(maxWidth: .infinity, minHeight: 236)
             .background(
                 RoundedRectangle(cornerRadius: 28, style: .continuous)
                     .fill(Color.white.opacity(0.78))
@@ -82,23 +82,16 @@ private struct PillarCard: View {
     }
 }
 
-/// Simple column silhouette — a placeholder Jacob can replace later.
-private struct PillarGlyph: View {
-    let tint: Color
-
+/// Jacob's Ionic column art (original rendering, not a template tint).
+private struct PillarArt: View {
     var body: some View {
-        VStack(spacing: 3) {
-            Capsule()
-                .fill(tint.opacity(0.95))
-                .frame(width: 42, height: 8)
-            RoundedRectangle(cornerRadius: 3, style: .continuous)
-                .fill(tint)
-                .frame(width: 26, height: 72)
-            Capsule()
-                .fill(tint.opacity(0.85))
-                .frame(width: 48, height: 10)
-        }
-        .accessibilityHidden(true)
+        Image("PillarIonic")
+            .renderingMode(.original)
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(height: 118)
+            .accessibilityHidden(true)
     }
 }
 
