@@ -49,9 +49,7 @@ struct JourneyView: View {
                 }
             }
             .scrollIndicators(.hidden)
-            .background {
-                JourneyBackdrop()
-            }
+            .background(ColumnaPalette.parchment.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
         }
         .sheet(item: $presentedLink) { link in
@@ -61,7 +59,6 @@ struct JourneyView: View {
         .onAppear {
             JourneyProgress.markJourneyStartedIfNeeded()
         }
-        .preferredColorScheme(.dark)
     }
 
     private var header: some View {
@@ -74,7 +71,7 @@ struct JourneyView: View {
                 Text((today?.part ?? "Journey").uppercased())
                     .font(.caption.weight(.semibold))
                     .tracking(1.6)
-                    .foregroundStyle(ColumnaPalette.ink.opacity(0.5))
+                    .foregroundStyle(ColumnaPalette.inkMuted)
                 Text(today.map { "Today · \($0.sectionRangeLabel)" } ?? "Journey")
                     .font(.title3.weight(.bold))
                     .foregroundStyle(ColumnaPalette.ink)
@@ -122,7 +119,7 @@ private struct JourneyWindingPath: View {
 
                 pathStroke(through: positions)
                     .stroke(
-                        ColumnaPalette.journeyPath.opacity(0.55),
+                        ColumnaPalette.path,
                         style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round)
                     )
 
@@ -177,7 +174,7 @@ private struct JourneyWindingPath: View {
                             .font(.system(size: 8, weight: .bold))
                     }
                 }
-                .foregroundStyle(ColumnaPalette.parchment.opacity(0.16))
+                .foregroundStyle(ColumnaPalette.bronze.opacity(0.45))
                 .offset(y: 18)
             }
         }
@@ -220,7 +217,7 @@ private struct JourneyDayNode: View {
 
                 Text(day.isCurrent ? "Today" : "Day \(day.number)")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(day.isCurrent ? ColumnaPalette.parchment : ColumnaPalette.parchment.opacity(0.55))
+                    .foregroundStyle(day.isCurrent ? ColumnaPalette.ink : ColumnaPalette.inkMuted)
             }
         }
         .buttonStyle(.plain)
@@ -229,7 +226,7 @@ private struct JourneyDayNode: View {
 
     private var fill: Color {
         if day.isCurrent { return ColumnaPalette.bronze }
-        return ColumnaPalette.parchmentDeep
+        return Color.white.opacity(0.92)
     }
 
     private var glyphColor: Color {
@@ -262,8 +259,7 @@ private struct QuietPathDecor: View {
                 .frame(width: 130, height: 140)
                 .position(x: width * 0.22, y: min(height * 0.78, height - 70))
         }
-        .foregroundStyle(ColumnaPalette.journeyNodePast)
-        .opacity(0.55)
+        .foregroundStyle(ColumnaPalette.stone)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -273,16 +269,16 @@ private struct QuietSeatedFigure: View {
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(Color.white.opacity(0.07))
+                .fill(ColumnaPalette.stone.opacity(0.55))
                 .frame(width: 108, height: 88)
                 .rotationEffect(.degrees(-18))
                 .offset(x: 10, y: 18)
             VStack(spacing: 4) {
                 Circle()
-                    .fill(Color.white.opacity(0.14))
+                    .fill(ColumnaPalette.column.opacity(0.35))
                     .frame(width: 36, height: 36)
                 Capsule()
-                    .fill(Color.white.opacity(0.12))
+                    .fill(ColumnaPalette.column.opacity(0.28))
                     .frame(width: 44, height: 38)
             }
             .offset(y: -6)
@@ -295,17 +291,17 @@ private struct QuietWavingFigure: View {
         HStack(alignment: .bottom, spacing: 8) {
             VStack(spacing: 3) {
                 Circle()
-                    .fill(Color.white.opacity(0.14))
+                    .fill(ColumnaPalette.column.opacity(0.35))
                     .frame(width: 32, height: 32)
                 Capsule()
-                    .fill(Color.white.opacity(0.12))
+                    .fill(ColumnaPalette.column.opacity(0.28))
                     .frame(width: 40, height: 36)
             }
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color.white.opacity(0.08))
+                .fill(ColumnaPalette.stone.opacity(0.5))
                 .frame(width: 36, height: 32)
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color.white.opacity(0.06))
+                .fill(ColumnaPalette.stone.opacity(0.4))
                 .frame(width: 28, height: 24)
         }
     }
@@ -315,38 +311,17 @@ private struct QuietChest: View {
     var body: some View {
         VStack(spacing: 0) {
             RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(Color.white.opacity(0.1))
+                .fill(ColumnaPalette.stone.opacity(0.55))
                 .frame(height: 16)
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color.white.opacity(0.08))
+                .fill(ColumnaPalette.column.opacity(0.28))
                 .frame(height: 28)
                 .overlay {
                     Circle()
-                        .fill(Color.white.opacity(0.14))
+                        .fill(ColumnaPalette.bronze.opacity(0.45))
                         .frame(width: 10, height: 10)
                 }
         }
-    }
-}
-
-private struct JourneyBackdrop: View {
-    var body: some View {
-        ZStack {
-            ColumnaPalette.journeyNight
-            Circle()
-                .fill(ColumnaPalette.column.opacity(0.12))
-                .frame(width: 280, height: 280)
-                .offset(x: 140, y: 60)
-                .blur(radius: 16)
-            Circle()
-                .fill(ColumnaPalette.bronze.opacity(0.06))
-                .frame(width: 220, height: 220)
-                .offset(x: -150, y: 480)
-                .blur(radius: 12)
-        }
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 }
 
