@@ -1,5 +1,7 @@
 # Visual references
 
-`journey-vibe-ref.jpeg` is **not** checked in here as ground truth.
+`journey-vibe-ref.jpeg` is Jacob’s original Duo Math path screenshot.
 
-PR #3 may have carried a reconstructed Duo Math frame rather than Jacob’s original screenshot. Until a verified original lands on `main`, vibe-match Journey from the JPEG attached to the overnight Columna cloud-agent run (parchment/bronze path, Today as frontier, no future nodes).
+Verified: **137136 bytes**, MD5 `124449bf50466ec31645cf303a5d17cc`.
+
+Journey vibe-matches that energy with Columna parchment/bronze (not Duo pink). Today is the path frontier; future days are not shown.

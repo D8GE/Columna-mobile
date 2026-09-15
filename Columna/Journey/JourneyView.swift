@@ -2,8 +2,8 @@
 //  JourneyView.swift
 //  Columna
 //
-//  Visual target: Jacob’s original Duo Math screenshot attached to the overnight
-//  cloud-agent run — not the unverified Docs JPEG from PR #3. Columna
+//  Visual target: Docs/references/journey-vibe-ref.jpeg (Jacob’s original Duo
+//  Math screenshot; MD5 124449bf50466ec31645cf303a5d17cc). Columna
 //  parchment/bronze, not Duo pink. Today is the frontier; no future nodes.
 //  Completed days stay on the lit accent path.
 //
