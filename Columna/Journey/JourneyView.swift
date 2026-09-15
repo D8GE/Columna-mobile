@@ -2,9 +2,10 @@
 //  JourneyView.swift
 //  Columna
 //
-//  Visual target: Docs/references/journey-vibe-ref.jpeg (Duo Math path energy,
-//  Columna parchment/bronze — not Duo pink). Today is the frontier; no future
-//  nodes. Completed days stay on the lit accent path.
+//  Visual target: Jacob’s original Duo Math screenshot attached to the overnight
+//  cloud-agent run — not the unverified Docs JPEG from PR #3. Columna
+//  parchment/bronze, not Duo pink. Today is the frontier; no future nodes.
+//  Completed days stay on the lit accent path.
 //
 
 import SwiftUI
