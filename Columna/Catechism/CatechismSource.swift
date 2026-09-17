@@ -41,8 +41,10 @@ enum CatechismSource {
     }
 }
 
-/// Identifiable wrapper so SwiftUI can present Safari from a sheet.
+/// Identifiable wrapper so SwiftUI can present the in-app reader as a page.
 struct CatechismLink: Identifiable, Hashable {
     let id = UUID()
     let url: URL
+    var title: String? = nil
+    var dayNumber: Int? = nil
 }

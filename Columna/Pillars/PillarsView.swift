@@ -6,6 +6,7 @@
 //  Not the main progress spine in v1.
 //
 
+import SwiftData
 import SwiftUI
 
 struct PillarsView: View {
@@ -28,20 +29,24 @@ struct PillarsView: View {
                     LazyVGrid(columns: columns, spacing: 16) {
                         ForEach(CatechismPart.allCases) { part in
                             PillarCard(part: part) {
-                                presentedLink = CatechismLink(url: CatechismSource.url(for: part))
+                                presentedLink = CatechismLink(
+                                    url: CatechismSource.url(for: part),
+                                    title: part.title
+                                )
                             }
                         }
                     }
                 }
                 .padding(20)
             }
+            .scrollEdgeEffectStyle(.soft, for: .top)
             .background(ColumnaPalette.parchment.ignoresSafeArea())
             .navigationTitle("Pillars")
             .navigationBarTitleDisplayMode(.large)
         }
-        .sheet(item: $presentedLink) { link in
-            SafariView(url: link.url)
-                .ignoresSafeArea()
+        .fullScreenCover(item: $presentedLink) { link in
+            CatechismReaderView(url: link.url, readingTitle: link.title, dayNumber: link.dayNumber)
+                .presentationBackground(ColumnaPalette.parchment)
         }
     }
 }
@@ -73,12 +78,12 @@ private struct PillarCard: View {
             .frame(maxWidth: .infinity, minHeight: 220)
             .background(
                 RoundedRectangle(cornerRadius: 28, style: .continuous)
-                    .fill(Color.white.opacity(0.78))
-                    .shadow(color: part.tint.opacity(0.18), radius: 16, y: 8)
+                    .fill(ColumnaPalette.surface)
+                    .shadow(color: ColumnaPalette.ink.opacity(0.08), radius: 8, y: 3)
             )
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(part.title), \(part.subtitle). Opens Catechism in Safari.")
+        .accessibilityLabel("\(part.title), \(part.subtitle). Opens Catechism reader.")
     }
 }
 
@@ -104,4 +109,5 @@ private struct PillarGlyph: View {
 
 #Preview {
     PillarsView()
+        .modelContainer(for: [Reflection.self, ReaderPreferences.self], inMemory: true)
 }
