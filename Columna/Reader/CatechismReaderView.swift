@@ -15,6 +15,7 @@ struct CatechismReaderView: View {
     let url: URL
     var readingTitle: String? = nil
     var dayNumber: Int? = nil
+    var sitting: SittingFocus? = nil
 
     @Environment(\.dismiss) private var dismiss
     @Namespace private var completeTransition
@@ -75,7 +76,7 @@ struct CatechismReaderView: View {
             topBar
 
             ZStack {
-                CatechismWebView(url: url, isLoading: $isLoading)
+                CatechismWebView(url: url, sitting: sitting, isLoading: $isLoading)
 
                 if isLoading {
                     ProgressView()
@@ -93,27 +94,33 @@ struct CatechismReaderView: View {
     }
 
     private var topBar: some View {
-        HStack(spacing: 12) {
-            Button("Close") { dismiss() }
-                .font(.body.weight(.semibold))
-                .foregroundStyle(ColumnaPalette.bronzeDeep)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                Button("Close") { dismiss() }
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(ColumnaPalette.bronzeDeep)
 
-            Spacer(minLength: 8)
+                Spacer(minLength: 8)
 
-            VStack(alignment: .trailing, spacing: 2) {
-                if let dayNumber {
-                    Text("Day \(dayNumber)")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(ColumnaPalette.ink)
+                VStack(alignment: .trailing, spacing: 2) {
+                    if let dayNumber {
+                        Text(dayChromeTitle(dayNumber))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(ColumnaPalette.ink)
+                    }
+                    if let readingTitle, !readingTitle.isEmpty {
+                        Text(readingTitle)
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(ColumnaPalette.inkMuted)
+                            .lineLimit(1)
+                    }
                 }
-                if let readingTitle, !readingTitle.isEmpty {
-                    Text(readingTitle)
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(ColumnaPalette.inkMuted)
-                        .lineLimit(1)
-                }
+                .accessibilityElement(children: .combine)
             }
-            .accessibilityElement(children: .combine)
+
+            if let sitting, sitting.needsPageGuidance {
+                sittingGuidance(sitting)
+            }
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 10)
@@ -125,6 +132,35 @@ struct CatechismReaderView: View {
                 .ignoresSafeArea(edges: .top)
         }
         .contentShape(ReaderChromeInwardEdge(radius: Self.inwardRadius, edge: .bottom))
+    }
+
+    private func sittingGuidance(_ sitting: SittingFocus) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Read \(sitting.rangeLabel)")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(ColumnaPalette.ink)
+            if let pagePartLabel = sitting.pagePartLabel {
+                Text(pagePartLabel)
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(ColumnaPalette.inkMuted)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(ColumnaPalette.bronze.opacity(0.16))
+        )
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(sitting.instruction)
+    }
+
+    private func dayChromeTitle(_ dayNumber: Int) -> String {
+        if let sitting {
+            return "Day \(dayNumber) · \(sitting.rangeLabel)"
+        }
+        return "Day \(dayNumber)"
     }
 
     private var bottomBar: some View {
@@ -221,6 +257,7 @@ private struct ReaderChromeInwardEdge: Shape {
 /// Reading size always comes from the SwiftData `ReaderPreferences` row.
 struct CatechismWebView: View {
     let url: URL
+    var sitting: SittingFocus? = nil
     @Binding var isLoading: Bool
     @Query private var preferences: [ReaderPreferences]
 
@@ -229,17 +266,23 @@ struct CatechismWebView: View {
     }
 
     var body: some View {
-        CatechismWebViewRepresentable(url: url, readingSize: readingSize, isLoading: $isLoading)
+        CatechismWebViewRepresentable(
+            url: url,
+            sitting: sitting,
+            readingSize: readingSize,
+            isLoading: $isLoading
+        )
     }
 }
 
 private struct CatechismWebViewRepresentable: UIViewRepresentable {
     let url: URL
+    var sitting: SittingFocus?
     var readingSize: Double
     @Binding var isLoading: Bool
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(isLoading: $isLoading, readingSize: readingSize)
+        Coordinator(isLoading: $isLoading, readingSize: readingSize, sitting: sitting, pageURL: url)
     }
 
     func makeUIView(context: Context) -> WKWebView {
@@ -259,6 +302,8 @@ private struct CatechismWebViewRepresentable: UIViewRepresentable {
 
     func updateUIView(_ webView: WKWebView, context: Context) {
         context.coordinator.isLoading = $isLoading
+        context.coordinator.sitting = sitting
+        context.coordinator.pageURL = url
         if context.coordinator.readingSize != readingSize {
             context.coordinator.readingSize = readingSize
             context.coordinator.installTextSizeScript(in: webView.configuration.userContentController)
@@ -269,10 +314,14 @@ private struct CatechismWebViewRepresentable: UIViewRepresentable {
     final class Coordinator: NSObject, WKNavigationDelegate {
         var isLoading: Binding<Bool>
         var readingSize: Double
+        var sitting: SittingFocus?
+        var pageURL: URL
 
-        init(isLoading: Binding<Bool>, readingSize: Double) {
+        init(isLoading: Binding<Bool>, readingSize: Double, sitting: SittingFocus?, pageURL: URL) {
             self.isLoading = isLoading
             self.readingSize = readingSize
+            self.sitting = sitting
+            self.pageURL = pageURL
         }
 
         private var textSizeScript: String {
@@ -299,7 +348,25 @@ private struct CatechismWebViewRepresentable: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             applyTextSize(to: webView)
+            applySittingFocus(to: webView)
             isLoading.wrappedValue = false
+        }
+
+        /// Highlight this sitting only while still on the day's Vatican page.
+        /// Previous / Next in the archive leaves the range behind.
+        private func applySittingFocus(to webView: WKWebView) {
+            guard let sitting, sitting.needsPageGuidance else { return }
+            guard isSameVaticanPage(webView.url, as: pageURL) else { return }
+            webView.evaluateJavaScript(sitting.highlightScript)
+        }
+
+        private func isSameVaticanPage(_ loaded: URL?, as intended: URL) -> Bool {
+            guard let loaded else { return false }
+            return normalizedPagePath(loaded) == normalizedPagePath(intended)
+        }
+
+        private func normalizedPagePath(_ url: URL) -> String {
+            url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/")).lowercased()
         }
 
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
@@ -341,6 +408,11 @@ private struct CatechismWebViewRepresentable: UIViewRepresentable {
 }
 
 #Preview {
-    CatechismReaderView(url: CatechismSource.defaultPage, readingTitle: "The desire for God", dayNumber: 1)
-        .modelContainer(for: [Reflection.self, ReaderPreferences.self], inMemory: true)
+    CatechismReaderView(
+        url: CatechismSource.url(forDay: 421),
+        readingTitle: "Article 1 IN THE OLD TESTAMENT",
+        dayNumber: 421,
+        sitting: SittingFocus.forDay(421)
+    )
+    .modelContainer(for: [Reflection.self, ReaderPreferences.self], inMemory: true)
 }

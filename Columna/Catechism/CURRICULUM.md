@@ -8,7 +8,8 @@ Walk CCC **§§ 1–2865** in order, starting at the Prologue.
 
 - Aim for about **six numbered paragraphs per day** (~five minutes).
 - A Vatican HTML page with **eight or fewer** paragraphs stays as one day (one short article).
-- Longer Vatican pages are split into sequential ~6-paragraph sittings that **share the same page URL** (paragraphs still live on that page; we never invent per-paragraph URLs).
+- Longer Vatican pages are split into sequential ~6-paragraph sittings that **share the same page URL** (paragraphs still live on that page; we never invent per-paragraph URLs). IntraText has no fragment for a CCC paragraph, so a sitting cannot open “only” §§ 2574–2579 as its own HTML file.
+- The in-app reader tells the user the day’s range (for example **Read §§ 2574–2579**) and, on a shared page, dims the other numbered paragraphs and scrolls to the start of the sitting.
 - Leftover days of 1–3 paragraphs merge into the next sitting when the combined length is at most 10.
 - The landing URL is the Vatican page that contains the day’s **first** paragraph.
 

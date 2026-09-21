@@ -1,5 +1,5 @@
 {
-  "chunkingRule": "Walk CCC \u00a7\u00a71\u20132865 in order from the Prologue. Each day is about 6 numbered paragraphs (~5 minutes). Vatican HTML pages with 8 or fewer paragraphs stay as one day (a short article). Longer Vatican pages are split into sequential ~6-paragraph sittings that share the same page URL. Days of 1\u20133 paragraphs merge into the next sitting when the combined length is at most 10. The landing URL is the Vatican page that contains the day's first paragraph. The app never bundles Catechism body text.",
+  "chunkingRule": "Walk CCC \u00a7\u00a71\u20132865 in order from the Prologue. Each day is about 6 numbered paragraphs (~5 minutes). Vatican HTML pages with 8 or fewer paragraphs stay as one day (a short article). Longer Vatican pages are split into sequential ~6-paragraph sittings that share the same page URL. IntraText has no per-paragraph URL; the reader names the day's range and highlights those numbered paragraphs on the page. Days of 1\u20133 paragraphs merge into the next sitting when the combined length is at most 10. The landing URL is the Vatican page that contains the day's first paragraph. The app never bundles Catechism body text.",
   "days": [
     {
       "day": 1,

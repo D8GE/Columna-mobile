@@ -148,8 +148,13 @@ struct JourneyView: View {
             }
         }
         .fullScreenCover(item: $presentedLink) { link in
-            CatechismReaderView(url: link.url, readingTitle: link.title, dayNumber: link.dayNumber)
-                .presentationBackground(ColumnaPalette.parchment)
+            CatechismReaderView(
+                url: link.url,
+                readingTitle: link.title,
+                dayNumber: link.dayNumber,
+                sitting: link.sitting
+            )
+            .presentationBackground(ColumnaPalette.parchment)
         }
         .onAppear {
             if startTimestamp == 0 {
@@ -178,11 +183,7 @@ struct JourneyView: View {
     private func startAvailableReading() {
         guard let today else { return }
         selectedLessonDay = nil
-        presentedLink = CatechismLink(
-            url: CatechismSource.url(forDay: today.number),
-            title: today.title,
-            dayNumber: today.number
-        )
+        presentedLink = .reading(day: today.number, title: today.title)
     }
 
     /// Once per local day, after a single missed sitting.

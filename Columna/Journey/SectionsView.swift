@@ -60,8 +60,13 @@ struct SectionsView: View {
         .navigationTitle("Sections")
         .navigationBarTitleDisplayMode(.inline)
         .fullScreenCover(item: $presentedLink) { link in
-            CatechismReaderView(url: link.url, readingTitle: link.title, dayNumber: link.dayNumber)
-                .presentationBackground(ColumnaPalette.parchment)
+            CatechismReaderView(
+                url: link.url,
+                readingTitle: link.title,
+                dayNumber: link.dayNumber,
+                sitting: link.sitting
+            )
+            .presentationBackground(ColumnaPalette.parchment)
         }
     }
 
@@ -104,11 +109,7 @@ struct SectionsView: View {
         Button {
             guard !locked else { return }
             let landingDay = section.landingDay(availableDay: availableDay, completedDay: completedDay, totalDays: totalDays)
-            presentedLink = CatechismLink(
-                url: CatechismSource.url(forDay: landingDay),
-                title: section.title,
-                dayNumber: landingDay
-            )
+            presentedLink = .reading(day: landingDay, title: section.title)
         } label: {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: rowSymbol(locked: locked, current: current, section: section))

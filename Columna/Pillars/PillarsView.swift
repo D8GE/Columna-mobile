@@ -45,7 +45,12 @@ struct PillarsView: View {
             .navigationBarTitleDisplayMode(.large)
         }
         .fullScreenCover(item: $presentedLink) { link in
-            CatechismReaderView(url: link.url, readingTitle: link.title, dayNumber: link.dayNumber)
+            CatechismReaderView(
+                url: link.url,
+                readingTitle: link.title,
+                dayNumber: link.dayNumber,
+                sitting: link.sitting
+            )
                 .presentationBackground(ColumnaPalette.parchment)
         }
     }

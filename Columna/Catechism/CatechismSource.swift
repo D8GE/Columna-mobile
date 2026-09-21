@@ -47,4 +47,16 @@ struct CatechismLink: Identifiable, Hashable {
     let url: URL
     var title: String? = nil
     var dayNumber: Int? = nil
+    var sitting: SittingFocus? = nil
+
+    /// Journey / sections reader for a curriculum day, including the paragraph range.
+    static func reading(day number: Int, title: String? = nil) -> CatechismLink {
+        let chunk = CatechismCatalog.day(number)
+        return CatechismLink(
+            url: CatechismSource.url(forDay: number),
+            title: title ?? chunk?.title,
+            dayNumber: number,
+            sitting: SittingFocus.forDay(number)
+        )
+    }
 }
