@@ -57,8 +57,12 @@ enum JourneyProgress {
     static let onboardingKey = "hasSeenOnboarding"
     static let startDateKey = "journeyStartDate"
     static let readingMomentKey = "readingMoment"
-    /// Highest consecutive curriculum day the reader has finished. 0 means none.
+    /// Longest consecutive prefix of the *current* path that is finished. 0 means none.
     static let completedDayKey = "completedCurriculumDay"
+    /// Canonical sitting ids that have been marked complete, independent of path order.
+    static let completedCanonicalDaysKey = "completedCanonicalDays"
+    /// CCC part names that have already received the section-complete bonus.
+    static let completedPartsKey = "completedJourneyParts"
 
     /// Local calendar days since the journey start, 1-based, capped to the curriculum.
     static func calendarDayNumber(
@@ -73,9 +77,21 @@ enum JourneyProgress {
         return min(max(elapsed + 1, 1), max(totalDays, 1))
     }
 
+    static func completedCanonicalDays(in defaults: UserDefaults = .standard) -> Set<Int> {
+        migrateCompletedDayIfNeeded(in: defaults)
+        return parseCanonicalDays(defaults.string(forKey: completedCanonicalDaysKey) ?? "")
+    }
+
     static func completedDay(in defaults: UserDefaults = .standard) -> Int {
         migrateCompletedDayIfNeeded(in: defaults)
-        return defaults.integer(forKey: completedDayKey)
+        let count = consecutiveCompletedCount(
+            of: completedCanonicalDays(in: defaults),
+            along: CatechismCatalog.days
+        )
+        if defaults.integer(forKey: completedDayKey) != count {
+            defaults.set(count, forKey: completedDayKey)
+        }
+        return count
     }
 
     /// Next sitting on the path. Stays on the last day once the curriculum is finished.
@@ -95,9 +111,44 @@ enum JourneyProgress {
         defaults: UserDefaults = .standard
     ) {
         migrateCompletedDayIfNeeded(in: defaults)
-        let current = defaults.integer(forKey: completedDayKey)
-        guard day == current + 1, day <= totalDays else { return }
-        defaults.set(day, forKey: completedDayKey)
+        let path = CatechismCatalog.days
+        let total = min(totalDays, path.count)
+        guard day >= 1, day <= total else { return }
+        let done = completedCanonicalDays(in: defaults)
+        let current = consecutiveCompletedCount(of: done, along: path)
+        guard day == current + 1 else { return }
+        recordSittingCompletion(path[day - 1].canonicalDay, defaults: defaults)
+    }
+
+    /// Marks a sitting complete without skipping unread Journey days. If this
+    /// sitting is the next path node, the frontier advances; otherwise XP and
+    /// streak still count and the path catches up when earlier days are done.
+    static func recordSittingCompletion(
+        _ canonicalDay: Int,
+        defaults: UserDefaults = .standard
+    ) {
+        migrateCompletedDayIfNeeded(in: defaults)
+        guard CatechismCatalog.curriculum.days.contains(where: { $0.canonicalDay == canonicalDay }) else {
+            return
+        }
+        var done = completedCanonicalDays(in: defaults)
+        done.insert(canonicalDay)
+        saveCanonicalDays(done, in: defaults)
+        let count = consecutiveCompletedCount(of: done, along: CatechismCatalog.days)
+        defaults.set(count, forKey: completedDayKey)
+    }
+
+    /// Records a CCC part as celebrated. Returns false if the bonus was already given.
+    @discardableResult
+    static func recordPartCompletion(
+        _ partName: String,
+        defaults: UserDefaults = .standard
+    ) -> Bool {
+        var done = parsePartNames(defaults.string(forKey: completedPartsKey) ?? "")
+        if done.contains(partName) { return false }
+        done.insert(partName)
+        defaults.set(done.sorted().joined(separator: "\u{1e}"), forKey: completedPartsKey)
+        return true
     }
 
     static func startDate(in defaults: UserDefaults = .standard, now: Date = .now) -> Date {
@@ -121,20 +172,65 @@ enum JourneyProgress {
     static func resetStartDate(in defaults: UserDefaults = .standard, now: Date = .now) {
         defaults.set(now.timeIntervalSince1970, forKey: startDateKey)
         defaults.set(0, forKey: completedDayKey)
+        defaults.set("", forKey: completedCanonicalDaysKey)
+        defaults.set("", forKey: completedPartsKey)
+    }
+
+    /// Recompute the consecutive frontier after the path order changes.
+    static func syncCompletedDayWithCurrentOrder(in defaults: UserDefaults = .standard) {
+        _ = completedDay(in: defaults)
     }
 
     /// Existing installs used the calendar as the path frontier. Seed consecutive
     /// completions so “today” stays put; new journeys start at 0.
     private static func migrateCompletedDayIfNeeded(in defaults: UserDefaults = .standard) {
-        if defaults.object(forKey: completedDayKey) != nil { return }
-        guard defaults.object(forKey: startDateKey) != nil else {
-            defaults.set(0, forKey: completedDayKey)
-            return
+        if defaults.object(forKey: completedDayKey) == nil {
+            guard defaults.object(forKey: startDateKey) != nil else {
+                defaults.set(0, forKey: completedDayKey)
+                seedCanonicalDaysIfNeeded(in: defaults, completedCount: 0)
+                return
+            }
+            let calendarDay = calendarDayNumber(
+                startDate: startDate(in: defaults),
+                totalDays: CatechismCatalog.curriculum.days.count
+            )
+            defaults.set(max(0, calendarDay - 1), forKey: completedDayKey)
         }
-        let calendarDay = calendarDayNumber(
-            startDate: startDate(in: defaults),
-            totalDays: CatechismCatalog.days.count
+        seedCanonicalDaysIfNeeded(
+            in: defaults,
+            completedCount: defaults.integer(forKey: completedDayKey)
         )
-        defaults.set(max(0, calendarDay - 1), forKey: completedDayKey)
+    }
+
+    private static func seedCanonicalDaysIfNeeded(in defaults: UserDefaults, completedCount: Int) {
+        if defaults.object(forKey: completedCanonicalDaysKey) != nil { return }
+        let count = min(max(completedCount, 0), CatechismCatalog.curriculum.days.count)
+        let seeded = Set(CatechismCatalog.curriculum.days.prefix(count).map(\.canonicalDay))
+        saveCanonicalDays(seeded, in: defaults)
+    }
+
+    private static func consecutiveCompletedCount(
+        of done: Set<Int>,
+        along path: [CurriculumDay]
+    ) -> Int {
+        var count = 0
+        for sitting in path {
+            guard done.contains(sitting.canonicalDay) else { break }
+            count += 1
+        }
+        return count
+    }
+
+    private static func parseCanonicalDays(_ raw: String) -> Set<Int> {
+        Set(raw.split(separator: ",").compactMap { Int($0) })
+    }
+
+    private static func parsePartNames(_ raw: String) -> Set<String> {
+        Set(raw.split(separator: "\u{1e}").map(String.init).filter { !$0.isEmpty })
+    }
+
+    private static func saveCanonicalDays(_ days: Set<Int>, in defaults: UserDefaults) {
+        let raw = days.sorted().map(String.init).joined(separator: ",")
+        defaults.set(raw, forKey: completedCanonicalDaysKey)
     }
 }

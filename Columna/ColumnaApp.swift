@@ -28,7 +28,7 @@ struct ColumnaApp: App {
     var body: some Scene {
         WindowGroup {
             AppRootView(hasSeenOnboarding: $hasSeenOnboarding)
-                .preferredColorScheme(isDarkMode ? .dark : .light)
+                .appearancePreference(isDarkMode: isDarkMode)
                 .modifier(ReaderPreferencesBootstrap())
                 .task(id: hasSeenOnboarding) {
                     guard hasSeenOnboarding else { return }

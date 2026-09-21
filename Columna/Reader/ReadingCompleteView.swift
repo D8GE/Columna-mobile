@@ -13,6 +13,8 @@ struct ReadingCompleteView: View {
     let readingTitle: String?
     let dayNumber: Int?
     let sourceURL: URL
+    let earnedXP: Int
+    let elapsedTime: TimeInterval
     let onContinue: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -31,6 +33,35 @@ struct ReadingCompleteView: View {
             return "Day \(dayNumber)"
         }
         return "Today’s sitting"
+    }
+
+    private static func elapsedClock(_ interval: TimeInterval) -> String {
+        let total = max(0, Int(interval.rounded()))
+        let hours = total / 3600
+        let minutes = (total % 3600) / 60
+        let seconds = total % 60
+        if hours > 0 {
+            return String(format: "%d:%02d:%02d", hours, minutes, seconds)
+        }
+        return String(format: "%d:%02d", minutes, seconds)
+    }
+
+    private static func elapsedSpoken(_ interval: TimeInterval) -> String {
+        let total = max(0, Int(interval.rounded()))
+        let hours = total / 3600
+        let minutes = (total % 3600) / 60
+        let seconds = total % 60
+        var parts: [String] = []
+        if hours > 0 {
+            parts.append("\(hours) \(hours == 1 ? "hour" : "hours")")
+        }
+        if minutes > 0 {
+            parts.append("\(minutes) \(minutes == 1 ? "minute" : "minutes")")
+        }
+        if seconds > 0 || parts.isEmpty {
+            parts.append("\(seconds) \(seconds == 1 ? "second" : "seconds")")
+        }
+        return parts.joined(separator: " ") + " reading time"
     }
 
     var body: some View {
@@ -104,8 +135,13 @@ struct ReadingCompleteView: View {
             .offset(y: appeared ? 0 : 18)
 
             HStack(spacing: 10) {
-                CompleteStatChip(symbol: "checkmark.seal.fill", label: "Sitting", value: "Done")
-                CompleteStatChip(symbol: "book.closed.fill", label: "Catechism", value: "Read")
+                CompleteStatChip(symbol: "star.fill", label: "XP", value: "+\(earnedXP)")
+                CompleteStatChip(
+                    symbol: "clock.fill",
+                    label: "Time",
+                    value: Self.elapsedClock(elapsedTime),
+                    accessibilityLabel: Self.elapsedSpoken(elapsedTime)
+                )
             }
             .padding(.top, 28)
             .padding(.horizontal, 24)
@@ -164,10 +200,11 @@ struct ReadingCompleteView: View {
     }
 }
 
-private struct CompleteStatChip: View {
+struct CompleteStatChip: View {
     let symbol: String
     let label: String
     let value: String
+    var accessibilityLabel: String? = nil
 
     var body: some View {
         VStack(spacing: 8) {
@@ -177,6 +214,7 @@ private struct CompleteStatChip: View {
             Text(value)
                 .font(.headline.weight(.bold))
                 .foregroundStyle(ColumnaPalette.ink)
+                .monospacedDigit()
             Text(label.uppercased())
                 .font(.caption2.weight(.bold))
                 .tracking(0.8)
@@ -184,6 +222,8 @@ private struct CompleteStatChip: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 16)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(accessibilityLabel ?? "\(value) \(label)")
         .background(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .fill(ColumnaPalette.surface)
@@ -192,8 +232,9 @@ private struct CompleteStatChip: View {
     }
 }
 
-private struct CelebrationBurst: View {
+struct CelebrationBurst: View {
     let isActive: Bool
+    @State private var isFalling = false
 
     private let sparks: [(angle: Double, distance: CGFloat, symbol: String, color: Color, size: CGFloat)] = [
         (0, 92, "sparkle", ColumnaPalette.bronze, 14),
@@ -211,20 +252,36 @@ private struct CelebrationBurst: View {
     var body: some View {
         ZStack {
             ForEach(Array(sparks.enumerated()), id: \.offset) { index, spark in
+                let radians = spark.angle * .pi / 180
+                let drift = CGFloat((index % 2 == 0) ? 1 : -1) * (10 + CGFloat(index % 4) * 6)
+
                 Image(systemName: spark.symbol)
                     .font(.system(size: spark.size, weight: .bold))
                     .foregroundStyle(spark.color)
                     .offset(
-                        x: isActive ? cos(spark.angle * .pi / 180) * spark.distance : 0,
-                        y: isActive ? sin(spark.angle * .pi / 180) * spark.distance : 0
+                        x: (isActive ? cos(radians) * spark.distance : 0) + (isFalling ? drift : 0),
+                        y: (isActive ? sin(radians) * spark.distance : 0) + (isFalling ? 150 + CGFloat(index % 3) * 18 : 0)
                     )
-                    .scaleEffect(isActive ? 1 : 0.2)
-                    .opacity(isActive ? 1 : 0)
+                    .scaleEffect(isFalling ? 0.35 : (isActive ? 1 : 0.2))
+                    .opacity(isFalling ? 0 : (isActive ? 1 : 0))
+                    .rotationEffect(.degrees(isFalling ? Double(index) * 22 - 40 : 0))
                     .animation(
                         .spring(response: 0.55, dampingFraction: 0.62).delay(Double(index) * 0.03),
                         value: isActive
                     )
+                    .animation(
+                        .easeIn(duration: 0.62 + Double(index % 4) * 0.07).delay(Double(index) * 0.035),
+                        value: isFalling
+                    )
             }
+        }
+        .task(id: isActive) {
+            guard isActive else {
+                isFalling = false
+                return
+            }
+            try? await Task.sleep(for: .milliseconds(720))
+            isFalling = true
         }
     }
 }
@@ -234,6 +291,8 @@ private struct CelebrationBurst: View {
         readingTitle: "The desire for God",
         dayNumber: 1,
         sourceURL: CatechismSource.defaultPage,
+        earnedXP: 15,
+        elapsedTime: 192,
         onContinue: {}
     )
     .modelContainer(for: [Reflection.self, ReaderPreferences.self], inMemory: true)

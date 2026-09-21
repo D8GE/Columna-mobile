@@ -22,7 +22,28 @@ struct StreakIgnitionView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var phase: Phase = .idle
-    @State private var count = 0
+    /// Starts at yesterday's streak so the roll extends the existing count
+    /// instead of counting up from zero. Day 1 still begins at 0.
+    @State private var count: Int
+
+    init(
+        isLit: Bool,
+        streakCount: Int = 1,
+        completedDays: [Date] = [],
+        headline: String? = nil,
+        message: String? = nil,
+        buttonTitle: String = "Begin the journey",
+        onFinish: @escaping () -> Void
+    ) {
+        self.isLit = isLit
+        self.streakCount = streakCount
+        self.completedDays = completedDays
+        self.headline = headline
+        self.message = message
+        self.buttonTitle = buttonTitle
+        self.onFinish = onFinish
+        _count = State(initialValue: isLit ? max(streakCount - 1, 0) : 0)
+    }
 
     private enum Phase: Int, Comparable {
         case idle, ignited, counted, weekShown, ready

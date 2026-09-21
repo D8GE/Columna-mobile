@@ -156,7 +156,7 @@ private struct OnboardingWelcomeStep: View {
     @State private var revealed = false
 
     private let facts: [(symbol: String, title: String, detail: String)] = [
-        ("hourglass", "About five minutes", "A handful of paragraphs — a short article, not a lecture."),
+        ("hourglass", "About five minutes", "That's one sitting. Then you're done for the day."),
         ("point.bottomleft.forward.to.point.topright.scurvepath.fill", "One path, in order", "From the Prologue forward. Finish a sitting and the next one unlocks."),
         ("building.columns.fill", "The official text", "We open the Holy See's own pages and never keep a copy.")
     ]

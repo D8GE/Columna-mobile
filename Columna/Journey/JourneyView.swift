@@ -5,9 +5,10 @@
 //  Visual target: Docs/references/journey-vibe-ref.jpeg (Jacob’s original Duo
 //  Math screenshot; MD5 124449bf50466ec31645cf303a5d17cc). Columna
 //  parchment/bronze, not Duo pink. Tapping a sitting opens a lesson callout;
-//  the next unfinished day can start, and completing it unlocks the one after.
-//  A week of past days can sit greyed-out; upcoming nodes run through the rest
-//  of the current 10-day Course section.
+//  the next unfinished day can start, finished days can be reread, and
+//  completing a sitting unlocks the one after. Nodes on the path are every
+//  sitting in the current CCC part (four in the Prologue, then each sitting
+//  in Christian Prayer, and so on).
 //
 
 import SwiftData
@@ -18,13 +19,31 @@ struct JourneyView: View {
     @State private var selectedLessonDay: JourneyDay?
     @State private var showingSettings = false
     @State private var showingStreak = false
+    @State private var showingPillars = false
     @State private var showingGraceSheet = false
     @State private var startReadingAfterGrace = false
+    @Namespace private var pillarsZoom
+    /// Seeded from persisted progress so the path is already resting on today
+    /// the first time it is laid out — no scroll happens at launch.
+    @State private var scrollPosition: ScrollPosition
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(JourneyProgress.startDateKey) private var startTimestamp: Double = 0
     @AppStorage(JourneyProgress.completedDayKey) private var completedDay = 0
+    @AppStorage(JourneyPartOrder.prayerFirstKey) private var startsWithChristianPrayer = true
     @AppStorage(ReadingStreak.completionDaysKey) private var completionDaysRaw = ""
     @AppStorage(ReadingStreak.gracePromptDayKey) private var gracePromptDay = ""
+
+    /// Space above the winding path inside the scroll view.
+    private static let pathTopPadding: CGFloat = 12
+
+    /// How far below the visible top today’s node center rests. Leaves room
+    /// for the breathing focus ring and a little parchment above it.
+    private static let todayLead: CGFloat = 128
+
+    init() {
+        let offset = Self.restingOffset(completedDay: JourneyProgress.completedDay())
+        _scrollPosition = State(initialValue: ScrollPosition(y: offset))
+    }
 
     private var displayedStreak: Int {
         ReadingStreak.currentCount(stored: completionDaysRaw)
@@ -49,54 +68,55 @@ struct JourneyView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollViewReader { proxy in
-                ScrollView {
-                    JourneyWindingPath(
-                        days: pathDays,
-                        selectedDayNumber: selectedLessonDay?.number,
-                        onSelect: { day in
-                            withAnimation(.snappy(duration: 0.22)) {
-                                if selectedLessonDay?.number == day.number {
-                                    selectedLessonDay = nil
-                                } else {
-                                    selectedLessonDay = day
-                                }
-                            }
-                        },
-                        onDismiss: {
-                            withAnimation(.snappy(duration: 0.22)) {
+            ScrollView {
+                JourneyWindingPath(
+                    days: pathDays,
+                    selectedDayNumber: selectedLessonDay?.number,
+                    onSelect: { day in
+                        withAnimation(.snappy(duration: 0.22)) {
+                            if selectedLessonDay?.number == day.number {
                                 selectedLessonDay = nil
+                            } else {
+                                selectedLessonDay = day
                             }
-                        },
-                        onStart: { day in
-                            guard day.isCurrent else { return }
-                            startAvailableReading()
                         }
-                    )
-                    .padding(.top, 12)
-                    .padding(.bottom, 80)
-                }
-                .scrollIndicators(.hidden)
-                .scrollEdgeEffectStyle(.soft, for: .top)
-                .safeAreaBar(edge: .top, spacing: 0) {
-                    NavigationLink {
-                        SectionsView(completedDay: completedDay)
-                    } label: {
-                        header
+                    },
+                    onDismiss: {
+                        withAnimation(.snappy(duration: 0.22)) {
+                            selectedLessonDay = nil
+                        }
+                    },
+                    onStart: { day in
+                        guard day.isCurrent || day.isCompleted else { return }
+                        startReading(day)
                     }
-                    .buttonStyle(SectionPillButtonStyle(playsPressHaptic: true))
-                    .padding(.horizontal, 16)
-                    .padding(.top, 8)
-                    .padding(.bottom, 16)
-                    .frame(maxWidth: .infinity)
+                )
+                .padding(.top, Self.pathTopPadding)
+                .padding(.bottom, 80)
+            }
+            .scrollPosition($scrollPosition)
+            .scrollIndicators(.hidden)
+            .scrollEdgeEffectStyle(.soft, for: .top)
+            .safeAreaBar(edge: .top, spacing: 0) {
+                NavigationLink {
+                    SectionsView(completedDay: completedDay)
+                } label: {
+                    header
                 }
-                .onAppear {
-                    scrollToCurrentLesson(proxy)
-                }
-                .onChange(of: currentDayNumber) {
-                    selectedLessonDay = nil
-                    scrollToCurrentLesson(proxy)
-                }
+                .buttonStyle(SectionPillButtonStyle(playsPressHaptic: true))
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 16)
+                .frame(maxWidth: .infinity)
+            }
+            .onChange(of: currentDayNumber) {
+                selectedLessonDay = nil
+                scrollToCurrentLesson()
+            }
+            .onChange(of: startsWithChristianPrayer) {
+                completedDay = JourneyProgress.completedDay()
+                selectedLessonDay = nil
+                scrollToCurrentLesson()
             }
             .background(ColumnaPalette.parchment.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
@@ -128,6 +148,17 @@ struct JourneyView: View {
                     .labelStyle(.titleAndIcon)
                     .accessibilityLabel(streakAccessibility)
                 }
+
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showingPillars = true
+                    } label: {
+                        Image(systemName: "building.classical.columns.fill")
+                    }
+                    .matchedTransitionSource(id: "pillars", in: pillarsZoom)
+                    .accessibilityLabel("Pillars")
+                    .accessibilityHint("Opens the four parts of the Catechism.")
+                }
             }
         }
         .sheet(isPresented: $showingSettings) {
@@ -135,6 +166,12 @@ struct JourneyView: View {
         }
         .sheet(isPresented: $showingStreak) {
             StreakSheet()
+        }
+        .sheet(isPresented: $showingPillars) {
+            PillarsView()
+                .navigationTransition(.zoom(sourceID: "pillars", in: pillarsZoom))
+                .presentationDetents([.large])
+                .presentationBackground(ColumnaPalette.parchment)
         }
         .sheet(isPresented: $showingGraceSheet, onDismiss: {
             if startReadingAfterGrace {
@@ -148,7 +185,12 @@ struct JourneyView: View {
             }
         }
         .fullScreenCover(item: $presentedLink) { link in
-            CatechismReaderView(url: link.url, readingTitle: link.title, dayNumber: link.dayNumber)
+            CatechismReaderView(
+                url: link.url,
+                readingTitle: link.title,
+                dayNumber: link.dayNumber,
+                canonicalDay: link.canonicalDay
+            )
                 .presentationBackground(ColumnaPalette.parchment)
         }
         .onAppear {
@@ -170,6 +212,9 @@ struct JourneyView: View {
         .onChange(of: showingStreak) { _, shown in
             if !shown { considerGracePrompt() }
         }
+        .onChange(of: showingPillars) { _, shown in
+            if !shown { considerGracePrompt() }
+        }
         .onChange(of: presentedLink) { _, link in
             if link == nil { considerGracePrompt() }
         }
@@ -177,18 +222,23 @@ struct JourneyView: View {
 
     private func startAvailableReading() {
         guard let today else { return }
+        startReading(today)
+    }
+
+    private func startReading(_ day: JourneyDay) {
         selectedLessonDay = nil
         presentedLink = CatechismLink(
-            url: CatechismSource.url(forDay: today.number),
-            title: today.title,
-            dayNumber: today.number
+            url: CatechismSource.url(forDay: day.number),
+            title: day.title,
+            dayNumber: day.number,
+            canonicalDay: CatechismCatalog.day(day.number)?.canonicalDay
         )
     }
 
     /// Once per local day, after a single missed sitting.
     private func considerGracePrompt() {
         guard presentedLink == nil else { return }
-        guard !showingSettings, !showingStreak, !showingGraceSheet else { return }
+        guard !showingSettings, !showingStreak, !showingPillars, !showingGraceSheet else { return }
         let snapshot = ReadingStreak.snapshot(stored: completionDaysRaw)
         guard snapshot.isInGracePeriod else { return }
         let todayKey = ReadingStreak.dayKey(for: .now)
@@ -197,15 +247,24 @@ struct JourneyView: View {
         showingGraceSheet = true
     }
 
-    /// Pins today’s node just under the section pill. Near the end of the
-    /// path, `scrollTo` clamps at the maximum offset instead of overscrolling.
-    private func scrollToCurrentLesson(_ proxy: ScrollViewProxy) {
-        DispatchQueue.main.async {
-            var transaction = Transaction()
-            transaction.disablesAnimations = true
-            withTransaction(transaction) {
-                proxy.scrollTo(currentDayNumber, anchor: .top)
-            }
+    /// Content offset that rests today’s node just under the section pill.
+    /// Derived from the same layout constants the path draws with, so it is
+    /// correct before the first layout pass. Near the end of the path the
+    /// scroll view clamps to its maximum offset instead of overscrolling.
+    private static func restingOffset(completedDay: Int) -> CGFloat {
+        let days = JourneyDay.visiblePath(completedDay: completedDay)
+        let frontier = min(completedDay + 1, max(CatechismCatalog.days.count, 1))
+        guard let index = days.firstIndex(where: { $0.number == frontier }) else { return 0 }
+        let centerY = pathTopPadding + JourneyWindingPath.nodeCenterY(index: index)
+        return max(0, centerY - todayLead)
+    }
+
+    /// After a sitting is completed the path window shifts and the next day
+    /// glides into place.
+    private func scrollToCurrentLesson() {
+        let offset = Self.restingOffset(completedDay: completedDay)
+        withAnimation(.snappy(duration: 0.5)) {
+            scrollPosition.scrollTo(y: offset)
         }
     }
 
@@ -263,15 +322,20 @@ private struct JourneyWindingPath: View {
     let onStart: (JourneyDay) -> Void
 
     /// Duo Math packs nodes tightly; keep this airier.
-    private let spacing: CGFloat = 156
+    static let spacing: CGFloat = 156
+    private var spacing: CGFloat { Self.spacing }
     private let amplitude: CGFloat = 96
+
+    /// Vertical center of the node at `index`, in the path’s own coordinates.
+    static func nodeCenterY(index: Int) -> CGFloat {
+        CGFloat(index) * spacing + spacing / 2
+    }
 
     var body: some View {
         GeometryReader { geo in
             let width = geo.size.width
             let positions = days.indices.map { index -> CGPoint in
-                let y = CGFloat(index) * spacing + spacing / 2
-                return CGPoint(x: xPosition(index: CGFloat(index), width: width), y: y)
+                CGPoint(x: xPosition(index: CGFloat(index), width: width), y: Self.nodeCenterY(index: index))
             }
 
             ZStack(alignment: .topLeading) {
@@ -296,7 +360,6 @@ private struct JourneyWindingPath: View {
                         onSelect(day)
                     }
                     .position(positions[index])
-                    .id(day.number)
                     .zIndex(day.number == selectedDayNumber ? 1 : 0)
                     .animation(nil, value: width)
                 }
@@ -617,7 +680,7 @@ private struct JourneyDayNode: View {
         }
         if day.isOnCurriculum {
             if day.isCompleted {
-                return "Day \(day.number), completed, locked."
+                return "Day \(day.number), completed, \(day.sectionRangeLabel), \(day.title)."
             }
             return "Day \(day.number), upcoming, locked."
         }
@@ -625,15 +688,45 @@ private struct JourneyDayNode: View {
     }
 }
 
-/// Duo-style lesson bubble on the path. The next unfinished sitting can start;
-/// later sittings stay locked until the one before is done.
+/// Duo-style lesson bubble on the path. The next unfinished sitting can start,
+/// finished sittings can be reread, and later sittings stay locked.
 private struct LessonStartCallout: View {
     let day: JourneyDay
     let caretOffset: CGFloat
     let caretOnTop: Bool
     let onStart: () -> Void
 
-    private var available: Bool { day.isCurrent }
+    private enum Action {
+        case start
+        case read
+        case locked
+
+        var isOpenable: Bool { self != .locked }
+
+        var buttonTitle: String {
+            switch self {
+            case .start: "Start"
+            case .read: "Read"
+            case .locked: "Locked"
+            }
+        }
+
+        var accessibilityLabel: String {
+            switch self {
+            case .start: "Start this sitting"
+            case .read: "Read this sitting"
+            case .locked: "Locked"
+            }
+        }
+    }
+
+    private var action: Action {
+        if day.isCurrent { return .start }
+        if day.isCompleted { return .read }
+        return .locked
+    }
+
+    private var available: Bool { action.isOpenable }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -654,7 +747,7 @@ private struct LessonStartCallout: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(day.title)
                 .font(.headline.weight(.bold))
-                .foregroundStyle(available ? ColumnaPalette.onBronze : ColumnaPalette.inkOnStoneMuted)
+                .foregroundStyle(available ? ColumnaPalette.onBronze : ColumnaPalette.ink)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -663,20 +756,20 @@ private struct LessonStartCallout: View {
                 .foregroundStyle(
                     available
                         ? ColumnaPalette.onBronze.opacity(0.78)
-                        : ColumnaPalette.inkOnStoneMuted.opacity(0.8)
+                        : ColumnaPalette.inkMuted
                 )
 
             Button(action: onStart) {
-                Text(available ? "Start" : "Locked")
+                Text(action.buttonTitle)
                     .font(.headline.weight(.bold))
                     .foregroundStyle(
-                        available ? ColumnaPalette.bronzeDeep : ColumnaPalette.inkOnStoneMuted
+                        available ? ColumnaPalette.bronzeDeep : ColumnaPalette.ink
                     )
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
                     .background(
                         Capsule(style: .continuous)
-                            .fill(available ? ColumnaPalette.onBronze : ColumnaPalette.stoneMuted)
+                            .fill(available ? ColumnaPalette.onBronze : ColumnaPalette.parchmentDeep)
                     )
             }
             .buttonStyle(
@@ -685,7 +778,7 @@ private struct LessonStartCallout: View {
                 )
             )
             .disabled(!available)
-            .accessibilityLabel(available ? "Start this sitting" : "Locked")
+            .accessibilityLabel(action.accessibilityLabel)
         }
         .padding(.horizontal, 18)
         .padding(.top, 16)

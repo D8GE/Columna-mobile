@@ -36,6 +36,7 @@ struct OnboardingReadingDemo: View {
 
                 Button("Complete") {
                     ReadingStreak.recordCompletion()
+                    ReadingXP.awardCompletion()
                     JourneyProgress.recordDayCompletion(1)
                     onFinish(.completed)
                 }

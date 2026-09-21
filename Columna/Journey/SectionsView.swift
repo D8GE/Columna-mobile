@@ -11,6 +11,7 @@ import SwiftUI
 struct SectionsView: View {
     let completedDay: Int
 
+    @AppStorage(JourneyPartOrder.prayerFirstKey) private var startsWithChristianPrayer = true
     @State private var presentedLink: CatechismLink?
     @State private var expandedPartIDs: Set<String>
 
@@ -44,6 +45,7 @@ struct SectionsView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .id(startsWithChristianPrayer)
             .scrollEdgeEffectStyle(.soft, for: .top)
             .scrollContentBackground(.hidden)
             .background(ColumnaPalette.parchment.ignoresSafeArea())
@@ -60,7 +62,12 @@ struct SectionsView: View {
         .navigationTitle("Sections")
         .navigationBarTitleDisplayMode(.inline)
         .fullScreenCover(item: $presentedLink) { link in
-            CatechismReaderView(url: link.url, readingTitle: link.title, dayNumber: link.dayNumber)
+            CatechismReaderView(
+                url: link.url,
+                readingTitle: link.title,
+                dayNumber: link.dayNumber,
+                canonicalDay: link.canonicalDay
+            )
                 .presentationBackground(ColumnaPalette.parchment)
         }
     }
@@ -107,7 +114,8 @@ struct SectionsView: View {
             presentedLink = CatechismLink(
                 url: CatechismSource.url(forDay: landingDay),
                 title: section.title,
-                dayNumber: landingDay
+                dayNumber: landingDay,
+                canonicalDay: CatechismCatalog.day(landingDay)?.canonicalDay
             )
         } label: {
             HStack(alignment: .top, spacing: 12) {

@@ -15,57 +15,29 @@ struct CatechismReaderView: View {
     let url: URL
     var readingTitle: String? = nil
     var dayNumber: Int? = nil
+    var canonicalDay: Int? = nil
 
     @Environment(\.dismiss) private var dismiss
     @Namespace private var completeTransition
     @State private var isLoading = true
-    @State private var isComplete = false
-    @State private var showingStreakIgnition = false
-    @State private var didExtendStreak = false
-    @State private var streakCount = 0
-    @State private var streakDays: [Date] = []
+    @State private var sittingFinish: SittingFinish?
+    @State private var readingStartedAt = Date.now
 
     var body: some View {
         readingPage
             .background(ColumnaPalette.parchment.ignoresSafeArea())
-            .fullScreenCover(isPresented: $isComplete) {
-                postReadingCover
-                    .presentationBackground(ColumnaPalette.parchment)
-                    .interactiveDismissDisabled()
+            .fullScreenCover(item: $sittingFinish) { finish in
+                PostReadingCover(
+                    finish: finish,
+                    readingTitle: readingTitle,
+                    dayNumber: dayNumber,
+                    sourceURL: url,
+                    completeTransition: completeTransition,
+                    onDismissReader: { dismiss() }
+                )
+                .presentationBackground(ColumnaPalette.parchment)
+                .interactiveDismissDisabled()
             }
-    }
-
-    @ViewBuilder
-    private var postReadingCover: some View {
-        if showingStreakIgnition {
-            StreakIgnitionView(
-                isLit: true,
-                streakCount: streakCount,
-                completedDays: streakDays,
-                buttonTitle: "Continue",
-                onFinish: { dismiss() }
-            )
-            .id(streakCount)
-            .background(ColumnaPalette.parchment.ignoresSafeArea())
-        } else {
-            ReadingCompleteView(
-                readingTitle: readingTitle,
-                dayNumber: dayNumber,
-                sourceURL: url,
-                onContinue: continueAfterCompletion
-            )
-            .navigationTransition(.zoom(sourceID: "sittingComplete", in: completeTransition))
-        }
-    }
-
-    private func continueAfterCompletion() {
-        if didExtendStreak {
-            withAnimation(.easeInOut(duration: 0.28)) {
-                showingStreakIgnition = true
-            }
-        } else {
-            dismiss()
-        }
     }
 
     private static let inwardRadius: CGFloat = 24
@@ -127,20 +99,69 @@ struct CatechismReaderView: View {
         .contentShape(ReaderChromeInwardEdge(radius: Self.inwardRadius, edge: .bottom))
     }
 
+    private func considerSectionCompletion(canonicalDay: Int) -> (JourneySectionCompletion, Int)? {
+        guard let completion = CatechismCatalog.sectionCompletion(afterFinishingCanonicalDay: canonicalDay) else {
+            return nil
+        }
+        guard JourneyProgress.recordPartCompletion(completion.finishedPartName) else {
+            return nil
+        }
+        return (completion, ReadingXP.awardSectionBonus())
+    }
+
+    private var resolvedCanonicalDay: Int? {
+        canonicalDay ?? dayNumber.flatMap { CatechismCatalog.day($0)?.canonicalDay }
+    }
+
+    /// A sitting can be marked complete once. Rereads, including lookup from
+    /// Pillars, do not award XP or extend the streak again.
+    private var canMarkComplete: Bool {
+        guard let canonical = resolvedCanonicalDay else { return true }
+        return !JourneyProgress.completedCanonicalDays().contains(canonical)
+    }
+
     private var bottomBar: some View {
-        Button("Mark complete") {
-            didExtendStreak = !ReadingStreak.snapshot().completedToday
+        Button(canMarkComplete ? "Mark complete" : "Done") {
+            guard canMarkComplete else {
+                dismiss()
+                return
+            }
+            let elapsed = Date.now.timeIntervalSince(readingStartedAt)
+            let didExtendStreak = !ReadingStreak.snapshot().completedToday
             ReadingStreak.recordCompletion()
+            let earnedXP = ReadingXP.awardCompletion()
+            var streakCount = 0
+            var streakDays: [Date] = []
             if didExtendStreak {
                 let snapshot = ReadingStreak.snapshot()
                 streakCount = snapshot.count
                 streakDays = snapshot.completedDays
             }
-            if let dayNumber {
+            var sectionCompletion: JourneySectionCompletion?
+            var sectionBonusXP = 0
+            if let canonical = resolvedCanonicalDay {
+                JourneyProgress.recordSittingCompletion(canonical)
+                if let result = considerSectionCompletion(canonicalDay: canonical) {
+                    sectionCompletion = result.0
+                    sectionBonusXP = result.1
+                }
+            } else if let dayNumber {
                 JourneyProgress.recordDayCompletion(dayNumber)
+                if let canonical = CatechismCatalog.day(dayNumber)?.canonicalDay,
+                   let result = considerSectionCompletion(canonicalDay: canonical) {
+                    sectionCompletion = result.0
+                    sectionBonusXP = result.1
+                }
             }
-            showingStreakIgnition = false
-            isComplete = true
+            sittingFinish = SittingFinish(
+                earnedXP: earnedXP,
+                elapsedTime: elapsed,
+                sectionBonusXP: sectionBonusXP,
+                sectionCompletion: sectionCompletion,
+                didExtendStreak: didExtendStreak,
+                streakCount: streakCount,
+                streakDays: streakDays
+            )
         }
         .buttonStyle(ColumnaPrimaryButtonStyle())
         .matchedTransitionSource(id: "sittingComplete", in: completeTransition)
@@ -148,7 +169,11 @@ struct CatechismReaderView: View {
         .padding(.top, 8)
         .padding(.bottom, 12)
         .padding(.top, Self.inwardRadius)
-        .accessibilityHint("Shows a confirmation that this reading is finished.")
+        .accessibilityHint(
+            canMarkComplete
+                ? "Shows a confirmation that this reading is finished."
+                : "Closes this reading."
+        )
         .background {
             ReaderChromeInwardEdge(radius: Self.inwardRadius, edge: .top)
                 .fill(ColumnaPalette.parchment)
@@ -156,6 +181,91 @@ struct CatechismReaderView: View {
                 .ignoresSafeArea(edges: .bottom)
         }
         .contentShape(ReaderChromeInwardEdge(radius: Self.inwardRadius, edge: .top))
+    }
+}
+
+/// Awards captured at Mark complete, presented as the cover item so the
+/// celebration is not built from the previous render’s zeros.
+private struct SittingFinish: Identifiable {
+    let id = UUID()
+    let earnedXP: Int
+    let elapsedTime: TimeInterval
+    let sectionBonusXP: Int
+    let sectionCompletion: JourneySectionCompletion?
+    let didExtendStreak: Bool
+    let streakCount: Int
+    let streakDays: [Date]
+}
+
+private struct PostReadingCover: View {
+    let finish: SittingFinish
+    let readingTitle: String?
+    let dayNumber: Int?
+    let sourceURL: URL
+    let completeTransition: Namespace.ID
+    let onDismissReader: () -> Void
+
+    @State private var phase = Phase.sitting
+
+    private enum Phase {
+        case sitting
+        case section
+        case streak
+    }
+
+    var body: some View {
+        Group {
+            switch phase {
+            case .sitting:
+                ReadingCompleteView(
+                    readingTitle: readingTitle,
+                    dayNumber: dayNumber,
+                    sourceURL: sourceURL,
+                    earnedXP: finish.earnedXP,
+                    elapsedTime: finish.elapsedTime,
+                    onContinue: continueAfterSitting
+                )
+                .navigationTransition(.zoom(sourceID: "sittingComplete", in: completeTransition))
+            case .section:
+                if let completion = finish.sectionCompletion {
+                    SectionCompleteView(
+                        completion: completion,
+                        earnedXP: finish.sectionBonusXP,
+                        onContinue: continueAfterSection
+                    )
+                }
+            case .streak:
+                StreakIgnitionView(
+                    isLit: true,
+                    streakCount: finish.streakCount,
+                    completedDays: finish.streakDays,
+                    buttonTitle: "Continue",
+                    onFinish: onDismissReader
+                )
+                .id(finish.streakCount)
+                .background(ColumnaPalette.parchment.ignoresSafeArea())
+            }
+        }
+    }
+
+    private func continueAfterSitting() {
+        if finish.sectionCompletion != nil {
+            withAnimation(.easeInOut(duration: 0.28)) {
+                phase = .section
+            }
+        } else {
+            continueAfterSection()
+        }
+    }
+
+    private func continueAfterSection() {
+        if finish.didExtendStreak {
+            withAnimation(.easeInOut(duration: 0.28)) {
+                phase = .streak
+            }
+        } else {
+            onDismissReader()
+        }
     }
 }
 

@@ -6,7 +6,7 @@
 //  Never scrape or bundle Catechism body text.
 //
 //  Journey days use vatican-page-map.json (Wikipedia CCC TOC lookup:
-//  paragraph → ENG0015 `__P{page}.HTM`). Pillars still use the index stub.
+//  paragraph → ENG0015 `__P{page}.HTM`).
 //
 
 import Foundation
@@ -31,11 +31,6 @@ enum CatechismSource {
         return defaultPage
     }
 
-    /// Pillars remain on the index until a topical map lands.
-    static func url(for _: CatechismPart) -> URL {
-        defaultPage
-    }
-
     static func vaticanPage(code: String) -> URL {
         URL(string: "https://www.vatican.va/archive/ENG0015/__P\(code).HTM") ?? defaultPage
     }
@@ -47,4 +42,5 @@ struct CatechismLink: Identifiable, Hashable {
     let url: URL
     var title: String? = nil
     var dayNumber: Int? = nil
+    var canonicalDay: Int? = nil
 }

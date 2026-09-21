@@ -4,6 +4,7 @@
 //
 //  Loads paragraph → Vatican page ranges and the day curriculum.
 //  Body text of the CCC is never stored — only numbers, titles, and page codes.
+//  The path can place Christian Prayer immediately after the Prologue.
 //
 
 import Foundation
@@ -26,6 +27,8 @@ struct JourneyCurriculumFile: Decodable {
 
 struct CurriculumDay: Decodable, Identifiable, Hashable {
     let day: Int
+    /// Stable sitting id from the bundled curriculum, independent of path order.
+    let canonicalDay: Int
     let from: Int
     let to: Int
     let page: String
@@ -38,6 +41,56 @@ struct CurriculumDay: Decodable, Identifiable, Hashable {
     var sectionRangeLabel: String {
         if from == to { return "§ \(from)" }
         return "§§ \(from)–\(to)"
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case day, from, to, page, title, part, paragraphCount
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let jsonDay = try container.decode(Int.self, forKey: .day)
+        day = jsonDay
+        canonicalDay = jsonDay
+        from = try container.decode(Int.self, forKey: .from)
+        to = try container.decode(Int.self, forKey: .to)
+        page = try container.decode(String.self, forKey: .page)
+        title = try container.decode(String.self, forKey: .title)
+        part = try container.decode(String.self, forKey: .part)
+        paragraphCount = try container.decode(Int.self, forKey: .paragraphCount)
+    }
+
+    init(
+        day: Int,
+        canonicalDay: Int,
+        from: Int,
+        to: Int,
+        page: String,
+        title: String,
+        part: String,
+        paragraphCount: Int
+    ) {
+        self.day = day
+        self.canonicalDay = canonicalDay
+        self.from = from
+        self.to = to
+        self.page = page
+        self.title = title
+        self.part = part
+        self.paragraphCount = paragraphCount
+    }
+
+    func remapped(to sequentialDay: Int) -> CurriculumDay {
+        CurriculumDay(
+            day: sequentialDay,
+            canonicalDay: canonicalDay,
+            from: from,
+            to: to,
+            page: page,
+            title: title,
+            part: part,
+            paragraphCount: paragraphCount
+        )
     }
 }
 
@@ -67,11 +120,12 @@ struct CatechismSection: Identifiable, Hashable {
 
     func isLocked(relativeTo availableDay: Int, completedDay: Int, totalDays: Int) -> Bool {
         if completedDay >= totalDays { return false }
-        return startDay > availableDay
+        if startDay <= availableDay { return false }
+        return !CatechismCatalog.hasCompletedSitting(in: self)
     }
 
     func isCompleted(relativeTo completedDay: Int) -> Bool {
-        endDay <= completedDay
+        endDay <= completedDay || CatechismCatalog.isSectionFullyCompleted(self)
     }
 
     func containsCurrent(availableDay: Int, completedDay: Int, totalDays: Int) -> Bool {
@@ -90,21 +144,121 @@ struct CatechismPartOutline: Identifiable, Hashable {
     let name: String
     var id: String { name }
     let sections: [CatechismSection]
+
+    var startDay: Int { sections.first?.startDay ?? 1 }
+    var endDay: Int { sections.last?.endDay ?? startDay }
+
+    func contains(day: Int) -> Bool {
+        (startDay...endDay).contains(day)
+    }
+}
+
+/// Celebration payload after the last sitting of a CCC part (Prologue, Christian Prayer, …).
+struct JourneySectionCompletion: Hashable {
+    let finishedPartName: String
+    let nextPartName: String?
+    let nextSectionTitle: String?
+}
+
+enum JourneyPartOrder {
+    static let prayerFirstKey = "startsWithChristianPrayer"
+
+    /// After the Prologue, Part Four comes first unless the reader opts into printed CCC order.
+    static func startsWithChristianPrayer(in defaults: UserDefaults = .standard) -> Bool {
+        guard defaults.object(forKey: prayerFirstKey) != nil else { return true }
+        return defaults.bool(forKey: prayerFirstKey)
+    }
 }
 
 enum CatechismCatalog {
+    static let prologuePartName = "Prologue"
+    static let christianPrayerPartName = "Christian Prayer"
+
     static let pageMap: VaticanPageMapFile = load("vatican-page-map")
     static let curriculum: JourneyCurriculumFile = load("journey-curriculum")
 
-    static var days: [CurriculumDay] { curriculum.days }
+    static var days: [CurriculumDay] {
+        orderedDays(prayerFirst: JourneyPartOrder.startsWithChristianPrayer())
+    }
 
-    static let sections: [CatechismSection] = groupedSections(from: days)
+    static var sections: [CatechismSection] { groupedSections(from: days) }
 
-    static let partsOutline: [CatechismPartOutline] = groupedParts(from: sections)
+    static var partsOutline: [CatechismPartOutline] { groupedParts(from: sections) }
+
+    /// Printed-order sittings for a CCC pillar. Independent of Journey path order.
+    static func sittings(in part: CatechismPart) -> [CurriculumDay] {
+        curriculum.days.filter { $0.part == part.catalogName }
+    }
 
     static func day(_ number: Int) -> CurriculumDay? {
-        guard number >= 1, number <= days.count else { return nil }
-        return days[number - 1]
+        let path = days
+        guard number >= 1, number <= path.count else { return nil }
+        return path[number - 1]
+    }
+
+    static func part(containingDay day: Int) -> CatechismPartOutline? {
+        partsOutline.first { $0.contains(day: day) }
+    }
+
+    /// Non-nil when every sitting in the part that contains `canonicalDay` is finished.
+    static func sectionCompletion(afterFinishingCanonicalDay canonicalDay: Int) -> JourneySectionCompletion? {
+        guard let sitting = days.first(where: { $0.canonicalDay == canonicalDay }) else { return nil }
+        guard let finished = part(containingDay: sitting.day) else { return nil }
+        let range = finished.startDay...finished.endDay
+        let sittings = days.filter { range.contains($0.day) }
+        let done = JourneyProgress.completedCanonicalDays()
+        guard !sittings.isEmpty, sittings.allSatisfy({ done.contains($0.canonicalDay) }) else { return nil }
+        let next = partsOutline.drop(while: { $0.id != finished.id }).dropFirst().first
+        return JourneySectionCompletion(
+            finishedPartName: finished.name,
+            nextPartName: next?.name,
+            nextSectionTitle: next?.sections.first?.title
+        )
+    }
+
+    static func orderedDays(
+        prayerFirst: Bool,
+        source: [CurriculumDay] = curriculum.days
+    ) -> [CurriculumDay] {
+        let sequence: [CurriculumDay]
+        if prayerFirst {
+            var prologue: [CurriculumDay] = []
+            var prayer: [CurriculumDay] = []
+            var remainder: [CurriculumDay] = []
+            for sitting in source {
+                switch sitting.part {
+                case prologuePartName: prologue.append(sitting)
+                case christianPrayerPartName: prayer.append(sitting)
+                default: remainder.append(sitting)
+                }
+            }
+            sequence = prologue + prayer + remainder
+        } else {
+            sequence = source
+        }
+        return sequence.enumerated().map { index, sitting in
+            sitting.remapped(to: index + 1)
+        }
+    }
+
+    static func hasCompletedSitting(in section: CatechismSection) -> Bool {
+        let done = JourneyProgress.completedCanonicalDays()
+        return sittings(in: section).contains { done.contains($0.canonicalDay) }
+    }
+
+    static func isSectionFullyCompleted(_ section: CatechismSection) -> Bool {
+        let sittings = sittings(in: section)
+        guard !sittings.isEmpty else { return false }
+        let done = JourneyProgress.completedCanonicalDays()
+        return sittings.allSatisfy { done.contains($0.canonicalDay) }
+    }
+
+    private static func sittings(in section: CatechismSection) -> ArraySlice<CurriculumDay> {
+        let path = days
+        let lower = max(section.startDay - 1, 0)
+        let upper = min(section.endDay, path.count)
+        guard lower < upper else { return [] }
+        return path[lower..<upper]
     }
 
     /// Binary search of compact Wikipedia TOC ranges.

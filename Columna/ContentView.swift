@@ -8,7 +8,6 @@ import SwiftUI
 
 private enum AppTab: Hashable {
     case journey
-    case pillars
     case reflections
 }
 
@@ -22,12 +21,6 @@ struct ContentView: View {
                     Label("Journey", systemImage: "map")
                 }
                 .tag(AppTab.journey)
-
-            PillarsView()
-                .tabItem {
-                    Label("Pillars", systemImage: "building.columns")
-                }
-                .tag(AppTab.pillars)
 
             ReflectionsView()
                 .tabItem {

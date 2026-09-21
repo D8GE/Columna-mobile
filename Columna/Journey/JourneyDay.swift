@@ -22,49 +22,44 @@ struct JourneyDay: Identifiable, Hashable {
     /// Real curriculum sitting, versus a decorative node outside the catalog.
     let isOnCurriculum: Bool
 
-    /// Current and upcoming sittings open the lesson callout; past days stay still.
-    var isInteractive: Bool { isOnCurriculum && !isCompleted }
+    /// Curriculum sittings open the lesson callout. Past days can be reread;
+    /// upcoming days stay locked until the sitting before is finished.
+    var isInteractive: Bool { isOnCurriculum }
 
     var sectionRangeLabel: String {
         if startParagraph == endParagraph { return "§ \(startParagraph)" }
         return "§§ \(startParagraph)–\(endParagraph)"
     }
 
-    /// About a week behind today when the previous Course section is still close.
-    static let adjacentDayCount = 7
-
-    /// Each Course section is ten sittings (Prologue is days 1–10).
+    /// Quote pockets still group by ten sittings so the bundled lines stay stable.
     static let courseSectionLength = 10
 
+    /// Nodes for every sitting in the CCC part that contains the next unfinished day.
     static func visiblePath(
         completedDay: Int,
-        catalog: [CurriculumDay] = CatechismCatalog.days,
-        adjacentDays: Int = adjacentDayCount
+        catalog: [CurriculumDay] = CatechismCatalog.days
     ) -> [JourneyDay] {
         let total = max(catalog.count, 1)
         let finished = min(max(completedDay, 0), total)
         let allDone = finished >= total
         let frontier = allDone ? total : min(finished + 1, total)
-        let sectionStart = ((frontier - 1) / courseSectionLength) * courseSectionLength + 1
-        let sectionEnd = min(sectionStart + courseSectionLength - 1, catalog.count)
-        let start = max(1, min(sectionStart, frontier - adjacentDays))
-        let end = sectionEnd
+        let part = CatechismCatalog.part(containingDay: frontier)
+        let start = part?.startDay ?? 1
+        let end = min(part?.endDay ?? total, catalog.count)
+        guard start <= end else { return [] }
         return (start...end).map { dayNumber in
-            if dayNumber >= 1, dayNumber <= catalog.count {
-                let chunk = catalog[dayNumber - 1]
-                return JourneyDay(
-                    number: chunk.day,
-                    startParagraph: chunk.from,
-                    endParagraph: chunk.to,
-                    pageCode: chunk.page,
-                    title: chunk.title,
-                    part: chunk.part,
-                    isCompleted: chunk.day <= finished,
-                    isCurrent: !allDone && chunk.day == frontier,
-                    isOnCurriculum: true
-                )
-            }
-            return placeholder(number: dayNumber, isCompleted: dayNumber <= finished)
+            let chunk = catalog[dayNumber - 1]
+            return JourneyDay(
+                number: chunk.day,
+                startParagraph: chunk.from,
+                endParagraph: chunk.to,
+                pageCode: chunk.page,
+                title: chunk.title,
+                part: chunk.part,
+                isCompleted: chunk.day <= finished,
+                isCurrent: !allDone && chunk.day == frontier,
+                isOnCurriculum: true
+            )
         }
     }
 
