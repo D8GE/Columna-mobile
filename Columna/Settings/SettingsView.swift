@@ -15,15 +15,13 @@ struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var preferences: [ReaderPreferences]
     @AppStorage(AppearancePreference.darkModeKey) private var isDarkMode = false
-    @AppStorage(JourneyPartOrder.prayerFirstKey) private var startsWithChristianPrayer = true
-    @AppStorage(JourneyProgress.onboardingKey) private var hasSeenOnboarding = true
+    @AppStorage(JourneyPartOrder.prayerFirstKey) private var startsWithChristianPrayer = false
     @AppStorage(ReadingStreak.completionDaysKey) private var completionDaysRaw = ""
     @AppStorage(ReadingStreak.gracePromptDayKey) private var gracePromptDay = ""
     @AppStorage(ReadingXP.totalKey) private var totalXP = 0
     @AppStorage(JourneyProgress.completedDayKey) private var completedCurriculumDay = 0
     @AppStorage(DailyReadingNotification.minutesKey) private var reminderMinutes =
         ReadingMoment.morning.defaultReminderMinutes
-    @State private var showingSectionCompletePreview = false
     @State private var showingRestartConfirmation = false
     @State private var restartConfirmationText = ""
 
@@ -89,22 +87,20 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Button("Replay introduction") {
-                        hasSeenOnboarding = false
-                    }
-                    Button("Preview part celebration") {
-                        showingSectionCompletePreview = true
-                    }
-                } header: {
-                    Text("Revisit")
-                }
-
-                Section {
                     Link("Read the Catechism on vatican.va", destination: CatechismSource.defaultPage)
                 } header: {
                     Text("Source")
                 } footer: {
                     Text("Columna reads the official Holy See text, unaltered.")
+                }
+
+                Section {
+                    Link("Support", destination: AppVersion.support)
+                    Link(AppVersion.supportEmailAddress, destination: AppVersion.supportEmail)
+                } header: {
+                    Text("Support")
+                } footer: {
+                    Text("Questions and bug reports go to \(AppVersion.supportEmailAddress).")
                 }
 
                 Section {
@@ -123,7 +119,7 @@ struct SettingsView: View {
                         .listRowSeparator(.hidden)
                 }
             }
-            .scrollEdgeEffectStyle(.soft, for: .top)
+            .softTopScrollEdge()
             .scrollContentBackground(.hidden)
             .background(ColumnaPalette.parchment.ignoresSafeArea())
             .navigationTitle("Settings")
@@ -147,15 +143,6 @@ struct SettingsView: View {
                     }
                 )
             }
-            .fullScreenCover(isPresented: $showingSectionCompletePreview) {
-                SectionCompleteView(
-                    completion: previewSectionCompletion,
-                    earnedXP: ReadingXP.sectionBonus,
-                    onContinue: { showingSectionCompletePreview = false }
-                )
-                .presentationBackground(ColumnaPalette.parchment)
-                .interactiveDismissDisabled()
-            }
         }
         .tint(ColumnaPalette.bronze)
         .appearancePreference(isDarkMode: isDarkMode)
@@ -170,16 +157,6 @@ struct SettingsView: View {
         gracePromptDay = ""
         completedCurriculumDay = 0
         totalXP = 0
-    }
-
-    private var previewSectionCompletion: JourneySectionCompletion {
-        let parts = CatechismCatalog.partsOutline
-        let next = parts.dropFirst().first
-        return JourneySectionCompletion(
-            finishedPartName: parts.first?.name ?? CatechismCatalog.prologuePartName,
-            nextPartName: next?.name,
-            nextSectionTitle: next?.sections.first?.title
-        )
     }
 }
 
@@ -381,21 +358,30 @@ private struct SettingsHero: View {
 private struct SettingsFooter: View {
     var body: some View {
         VStack(spacing: 10) {
-            ColumnaLogoGlyph(size: 44, tint: ColumnaPalette.stone)
+            VStack(spacing: 10) {
+                ColumnaLogoGlyph(size: 44, tint: ColumnaPalette.stone)
 
-            Text("Columna")
-                .font(.system(.subheadline, design: .rounded).weight(.bold))
-                .tracking(1.6)
-                .foregroundStyle(ColumnaPalette.inkMuted)
+                Text("Columna")
+                    .font(.system(.subheadline, design: .rounded).weight(.bold))
+                    .tracking(1.6)
+                    .foregroundStyle(ColumnaPalette.inkMuted)
 
-            Text(AppVersion.display)
-                .font(.caption)
-                .monospacedDigit()
-                .foregroundStyle(ColumnaPalette.inkMuted.opacity(0.8))
+                Text(AppVersion.display)
+                    .font(.caption)
+                    .monospacedDigit()
+                    .foregroundStyle(ColumnaPalette.inkMuted.opacity(0.8))
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Columna, \(AppVersion.display)")
+
+            HStack(spacing: 16) {
+                Link("Support", destination: AppVersion.support)
+                Link("Privacy Policy", destination: AppVersion.privacyPolicy)
+            }
+            .font(.caption)
+            .padding(.top, 4)
         }
         .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Columna, \(AppVersion.display)")
     }
 }
 
@@ -419,6 +405,11 @@ private struct ColumnaLogoGlyph: View {
 }
 
 private enum AppVersion {
+    static let support = URL(string: "https://www.readcolumna.com/support")!
+    static let supportEmailAddress = "readcolumna@gmail.com"
+    static let supportEmail = URL(string: "mailto:readcolumna@gmail.com")!
+    static let privacyPolicy = URL(string: "https://www.readcolumna.com/privacy")!
+
     static var display: String {
         let info = Bundle.main.infoDictionary
         let short = info?["CFBundleShortVersionString"] as? String ?? "1.0"

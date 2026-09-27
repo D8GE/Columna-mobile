@@ -61,7 +61,7 @@ enum DailyReadingNotification {
         case .authorized, .provisional, .ephemeral:
             await addRequest(minutes: minutes)
         default:
-            break
+            await StreakNightNotification.removePending()
         }
     }
 
@@ -82,9 +82,83 @@ enum DailyReadingNotification {
         let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
         let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
         try? await center.add(request)
+        await StreakNightNotification.sync()
     }
 
     private static func clamped(_ minutes: Int) -> Int {
         min(max(minutes, 0), (24 * 60) - 1)
+    }
+}
+
+/// A one-shot 10 PM nudge for a day that still has no completed sitting.
+/// Separate from the repeating reminder the user picks in onboarding or Settings.
+enum StreakNightNotification {
+    static let identifier = "columna.streak-night"
+    static let hour = 22
+    static let minute = 0
+
+    static func sync(
+        now: Date = .now,
+        calendar: Calendar = .current,
+        defaults: UserDefaults = .standard
+    ) async {
+        let center = UNUserNotificationCenter.current()
+        let status = await center.notificationSettings()
+        switch status.authorizationStatus {
+        case .authorized, .provisional, .ephemeral:
+            break
+        default:
+            return
+        }
+
+        let completedToday = ReadingStreak.snapshot(
+            now: now,
+            calendar: calendar,
+            defaults: defaults
+        ).completedToday
+        guard let fire = nextFireDate(completedToday: completedToday, now: now, calendar: calendar) else {
+            return
+        }
+        await schedule(at: fire, center: center, calendar: calendar)
+    }
+
+    static func removePending() async {
+        UNUserNotificationCenter.current()
+            .removePendingNotificationRequests(withIdentifiers: [identifier])
+    }
+
+    /// Tonight at 10 if today’s sitting is still open and 10 has not passed.
+    /// Otherwise tomorrow at 10, which replaces a nudge the user already beat.
+    static func nextFireDate(completedToday: Bool, now: Date, calendar: Calendar) -> Date? {
+        guard let tonight = fireDate(daysFromToday: 0, now: now, calendar: calendar) else { return nil }
+        if !completedToday, now < tonight {
+            return tonight
+        }
+        return fireDate(daysFromToday: 1, now: now, calendar: calendar)
+    }
+
+    private static func fireDate(daysFromToday: Int, now: Date, calendar: Calendar) -> Date? {
+        guard let day = calendar.date(byAdding: .day, value: daysFromToday, to: calendar.startOfDay(for: now)) else {
+            return nil
+        }
+        var components = calendar.dateComponents([.year, .month, .day], from: day)
+        components.hour = hour
+        components.minute = minute
+        components.second = 0
+        return calendar.date(from: components)
+    }
+
+    private static func schedule(at fire: Date, center: UNUserNotificationCenter, calendar: Calendar) async {
+        center.removePendingNotificationRequests(withIdentifiers: [identifier])
+
+        let content = UNMutableNotificationContent()
+        content.title = "The flame is waiting"
+        content.body = "You haven’t finished today’s reading. A few minutes keeps your streak going."
+        content.sound = .default
+
+        let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
+        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+        let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
+        try? await center.add(request)
     }
 }

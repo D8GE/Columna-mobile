@@ -13,7 +13,7 @@ import SwiftUI
 struct OnboardingReadingDemo: View {
     let onFinish: (ReadingOutcome) -> Void
 
-    @State private var isLoading = true
+    @State private var pageLoad: CatechismPageLoad = .loading
 
     private let day = CatechismCatalog.day(1)
     private var url: URL { CatechismSource.url(forDay: 1) }
@@ -29,18 +29,24 @@ struct OnboardingReadingDemo: View {
                 .padding(.horizontal, 16)
 
             HStack(spacing: 12) {
-                Button("Skip") { onFinish(.skipped) }
-                    .buttonStyle(ColumnaSecondaryButtonStyle())
+                Button("Skip") {
+                    ColumnaSound.tap.play()
+                    onFinish(.skipped)
+                }
+                    .buttonStyle(ColumnaSecondaryButtonStyle.onboarding)
                     .frame(maxWidth: 140)
                     .accessibilityHint("Moves on without finishing today's reading.")
 
                 Button("Complete") {
+                    guard pageLoad == .ready else { return }
+                    ColumnaSound.complete.play()
                     ReadingStreak.recordCompletion()
                     ReadingXP.awardCompletion()
                     JourneyProgress.recordDayCompletion(1)
                     onFinish(.completed)
                 }
-                .buttonStyle(ColumnaPrimaryButtonStyle())
+                .buttonStyle(ColumnaPrimaryButtonStyle(pressHaptic: .success))
+                .disabled(pageLoad != .ready)
                 .accessibilityHint("Marks Day 1 read and lights your streak.")
             }
             .padding(.horizontal, 24)
@@ -91,9 +97,9 @@ struct OnboardingReadingDemo: View {
 
     private var readerCard: some View {
         ZStack {
-            CatechismWebView(url: url, isLoading: $isLoading)
+            CatechismWebView(url: url, pageLoad: $pageLoad)
 
-            if isLoading {
+            if pageLoad == .loading {
                 VStack(spacing: 10) {
                     ProgressView()
                         .tint(ColumnaPalette.bronzeDeep)
@@ -105,7 +111,7 @@ struct OnboardingReadingDemo: View {
                 .transition(.opacity)
             }
         }
-        .animation(.easeInOut(duration: 0.25), value: isLoading)
+        .animation(.easeInOut(duration: 0.25), value: pageLoad)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(ColumnaPalette.surface)
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))

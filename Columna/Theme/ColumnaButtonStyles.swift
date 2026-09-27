@@ -9,6 +9,7 @@
 import SwiftUI
 
 struct ColumnaPrimaryButtonStyle: ButtonStyle {
+    var pressHaptic: SensoryFeedback? = nil
     @Environment(\.isEnabled) private var isEnabled
     private let lipDepth: CGFloat = 4
 
@@ -25,10 +26,14 @@ struct ColumnaPrimaryButtonStyle: ButtonStyle {
             .contentShape(Capsule(style: .continuous))
             .opacity(isEnabled ? 1 : 0.45)
             .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
+            .sensoryFeedback(trigger: configuration.isPressed) { _, pressed in
+                pressed ? pressHaptic : nil
+            }
     }
 }
 
 struct ColumnaSecondaryButtonStyle: ButtonStyle {
+    var pressHaptic: SensoryFeedback? = nil
     @Environment(\.isEnabled) private var isEnabled
     private let lipDepth: CGFloat = 4
 
@@ -46,6 +51,9 @@ struct ColumnaSecondaryButtonStyle: ButtonStyle {
             .contentShape(Capsule(style: .continuous))
             .opacity(isEnabled ? 1 : 0.45)
             .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
+            .sensoryFeedback(trigger: configuration.isPressed) { _, pressed in
+                pressed ? pressHaptic : nil
+            }
     }
 }
 
@@ -69,6 +77,33 @@ struct ColumnaDestructiveButtonStyle: ButtonStyle {
             .opacity(isEnabled ? 1 : 0.45)
             .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
     }
+}
+
+/// Plain control that ticks on finger-down. Used for onboarding buttons that are not pills.
+struct ColumnaTapHapticStyle: ButtonStyle {
+    var feedback: SensoryFeedback = .impact(weight: .light, intensity: 0.85)
+    var dimsOnPress = true
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(dimsOnPress && configuration.isPressed ? 0.55 : 1)
+            .sensoryFeedback(trigger: configuration.isPressed) { _, pressed in
+                pressed ? feedback : nil
+            }
+    }
+}
+
+extension ColumnaPrimaryButtonStyle {
+    /// Commit buttons in onboarding: a firm tap as the finger goes down.
+    static let onboarding = ColumnaPrimaryButtonStyle(
+        pressHaptic: .impact(weight: .medium, intensity: 1)
+    )
+}
+
+extension ColumnaSecondaryButtonStyle {
+    static let onboarding = ColumnaSecondaryButtonStyle(
+        pressHaptic: .impact(weight: .light, intensity: 0.9)
+    )
 }
 
 /// Face of a capsule sits on a darker lip. Pressing slides the face down into it.

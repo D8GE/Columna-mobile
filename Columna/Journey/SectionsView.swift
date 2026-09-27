@@ -11,7 +11,7 @@ import SwiftUI
 struct SectionsView: View {
     let completedDay: Int
 
-    @AppStorage(JourneyPartOrder.prayerFirstKey) private var startsWithChristianPrayer = true
+    @AppStorage(JourneyPartOrder.prayerFirstKey) private var startsWithChristianPrayer = false
     @State private var presentedLink: CatechismLink?
     @State private var expandedPartIDs: Set<String>
 
@@ -46,7 +46,7 @@ struct SectionsView: View {
             }
             .listStyle(.insetGrouped)
             .id(startsWithChristianPrayer)
-            .scrollEdgeEffectStyle(.soft, for: .top)
+            .softTopScrollEdge()
             .scrollContentBackground(.hidden)
             .background(ColumnaPalette.parchment.ignoresSafeArea())
             .onAppear {

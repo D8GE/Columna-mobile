@@ -20,19 +20,32 @@ final class ReaderPreferences {
 
 enum ReaderPreferencesStore {
     private static let legacyAppStorageKey = "catechismReadingSize"
+    /// One-time snap so an already-saved size picks up the Comfortable midpoint.
+    /// After this, sliding smaller (or larger) sticks.
+    private static let comfortableDefaultKey = "readingSizeComfortableDefault"
 
     @MainActor
     static func current(in context: ModelContext) -> ReaderPreferences {
         var descriptor = FetchDescriptor<ReaderPreferences>()
         descriptor.fetchLimit = 1
+        let prefs: ReaderPreferences
         if let existing = try? context.fetch(descriptor).first {
-            return existing
+            prefs = existing
+        } else {
+            let created = ReaderPreferences(readingSize: migratedSize())
+            context.insert(created)
+            prefs = created
         }
+        anchorAtComfortableDefault(prefs, in: context)
+        return prefs
+    }
 
-        let created = ReaderPreferences(readingSize: migratedSize())
-        context.insert(created)
+    @MainActor
+    private static func anchorAtComfortableDefault(_ prefs: ReaderPreferences, in context: ModelContext) {
+        guard !UserDefaults.standard.bool(forKey: comfortableDefaultKey) else { return }
+        prefs.readingSize = ReaderZoom.defaultValue
+        UserDefaults.standard.set(true, forKey: comfortableDefaultKey)
         try? context.save()
-        return created
     }
 
     @MainActor

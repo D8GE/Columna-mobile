@@ -63,7 +63,13 @@ struct OnboardingView: View {
                             move(to: .streak)
                         }
                     case .streak:
-                        StreakIgnitionView(isLit: readingOutcome == .completed, onFinish: finish)
+                        StreakIgnitionView(
+                            isLit: readingOutcome == .completed,
+                            playsButtonHaptic: true
+                        ) {
+                            ColumnaSound.tap.play()
+                            finish()
+                        }
                     }
                 }
                 .id(step)
@@ -79,6 +85,7 @@ struct OnboardingView: View {
     private var topBar: some View {
         HStack(spacing: 14) {
             Button {
+                ColumnaSound.tap.play()
                 goBack()
             } label: {
                 Image(systemName: "chevron.left")
@@ -87,6 +94,7 @@ struct OnboardingView: View {
                     .frame(width: 32, height: 32)
                     .contentShape(Rectangle())
             }
+            .buttonStyle(ColumnaTapHapticStyle())
             .accessibilityLabel("Back")
             .opacity(canGoBack ? 1 : 0)
             .disabled(!canGoBack)
@@ -200,8 +208,11 @@ private struct OnboardingWelcomeStep: View {
 
             Spacer(minLength: 16)
 
-            Button("Get started", action: onContinue)
-                .buttonStyle(ColumnaPrimaryButtonStyle())
+            Button("Get started") {
+                ColumnaSound.tap.play()
+                onContinue()
+            }
+                .buttonStyle(ColumnaPrimaryButtonStyle.onboarding)
                 .padding(.horizontal, 24)
                 .padding(.bottom, 24)
         }
@@ -307,6 +318,7 @@ private struct OnboardingMomentStep: View {
                         moment: moment,
                         isSelected: selection == moment.rawValue
                     ) {
+                        ColumnaSound.tap.play()
                         if selection != moment.rawValue {
                             reminderMinutes = moment.defaultReminderMinutes
                         }
@@ -316,7 +328,6 @@ private struct OnboardingMomentStep: View {
             }
             .padding(.horizontal, 24)
             .padding(.top, 28)
-            .sensoryFeedback(.selection, trigger: selection)
 
             if ReadingMoment(rawValue: selection) != nil {
                 reminderCaption
@@ -328,6 +339,7 @@ private struct OnboardingMomentStep: View {
             Spacer(minLength: 16)
 
             Button("Continue") {
+                ColumnaSound.tap.play()
                 isContinuing = true
                 Task {
                     await DailyReadingNotification.requestAndSchedule(minutes: reminderMinutes)
@@ -335,7 +347,7 @@ private struct OnboardingMomentStep: View {
                     onContinue()
                 }
             }
-            .buttonStyle(ColumnaPrimaryButtonStyle())
+            .buttonStyle(ColumnaPrimaryButtonStyle.onboarding)
             .disabled(ReadingMoment(rawValue: selection) == nil || isContinuing)
             .padding(.horizontal, 24)
             .padding(.bottom, 24)
@@ -351,9 +363,10 @@ private struct OnboardingMomentStep: View {
             Text("We'll notify you at \(DailyReadingNotification.formattedTime(reminderMinutes))")
                 .foregroundStyle(ColumnaPalette.inkMuted)
             Button("Edit") {
+                ColumnaSound.tap.play()
                 showingTimeEditor = true
             }
-            .buttonStyle(.plain)
+            .buttonStyle(ColumnaTapHapticStyle())
             .fontWeight(.semibold)
             .foregroundStyle(ColumnaPalette.bronzeDeep)
         }
@@ -411,7 +424,7 @@ private struct MomentOption: View {
             .scaleEffect(isSelected ? 1.0 : 0.985)
             .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isSelected)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ColumnaTapHapticStyle(feedback: .selection, dimsOnPress: false))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }

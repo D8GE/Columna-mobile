@@ -25,11 +25,20 @@ struct JourneyView: View {
     @Namespace private var pillarsZoom
     /// Seeded from persisted progress so the path is already resting on today
     /// the first time it is laid out — no scroll happens at launch.
-    @State private var scrollPosition: ScrollPosition
+    @State private var pathScroll: PathScrollRequest
+    /// What the path is actually drawing. Lags `completedDay` until the
+    /// completion cover dismisses, so the checkmark and path can play then.
+    @State private var displayedCompletedDay: Int
+    @State private var ceremony: PathCeremony = .idle
+    @State private var ceremonyToken = 0
+    @State private var ceremonyGeneration = 0
+    @State private var pathHaptic = PathHaptic()
+    @State private var showingSections = false
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(JourneyProgress.startDateKey) private var startTimestamp: Double = 0
     @AppStorage(JourneyProgress.completedDayKey) private var completedDay = 0
-    @AppStorage(JourneyPartOrder.prayerFirstKey) private var startsWithChristianPrayer = true
+    @AppStorage(JourneyPartOrder.prayerFirstKey) private var startsWithChristianPrayer = false
     @AppStorage(ReadingStreak.completionDaysKey) private var completionDaysRaw = ""
     @AppStorage(ReadingStreak.gracePromptDayKey) private var gracePromptDay = ""
 
@@ -41,38 +50,56 @@ struct JourneyView: View {
     private static let todayLead: CGFloat = 128
 
     init() {
-        let offset = Self.restingOffset(completedDay: JourneyProgress.completedDay())
-        _scrollPosition = State(initialValue: ScrollPosition(y: offset))
+        let completed = JourneyProgress.completedDay()
+        _displayedCompletedDay = State(initialValue: completed)
+        let offset = Self.restingOffset(completedDay: completed)
+        _pathScroll = State(initialValue: PathScrollRequest(offset: offset))
     }
 
     private var displayedStreak: Int {
         ReadingStreak.currentCount(stored: completionDaysRaw)
     }
 
-    private var currentDayNumber: Int {
-        min(completedDay + 1, max(CatechismCatalog.days.count, 1))
-    }
-
-    private var chronologicalDays: [JourneyDay] {
-        JourneyDay.visiblePath(completedDay: completedDay)
+    private var streakExtendedToday: Bool {
+        ReadingStreak.snapshot(stored: completionDaysRaw).completedToday
     }
 
     /// Past week at the top, today in the middle, remaining section below.
-    private var pathDays: [JourneyDay] {
-        chronologicalDays
+    private var pathLook: JourneyPathLook {
+        switch ceremony {
+        case .idle:
+            JourneyPathLook.resting(completedDay: displayedCompletedDay)
+        case .check(let finished):
+            JourneyPathLook.sealing(finishedDay: finished, drawProgress: nil)
+        case .draw(let finished, let progress):
+            JourneyPathLook.sealing(finishedDay: finished, drawProgress: progress)
+        case .awaken(let finished):
+            JourneyPathLook.resting(
+                completedDay: finished,
+                awakeningDay: finished < CatechismCatalog.days.count ? finished + 1 : nil
+            )
+        }
     }
 
-    private var today: JourneyDay? {
-        chronologicalDays.first(where: \.isCurrent)
+    /// The day the section pill names. Stays on the sitting just finished
+    /// while its checkmark and path play, then moves on with the scroll.
+    private var featuredDay: JourneyDay? {
+        switch ceremony {
+        case .check(let finished), .draw(let finished, _):
+            pathLook.days.first { $0.number == finished }
+        case .idle, .awaken:
+            pathLook.days.first(where: \.isCurrent) ?? pathLook.days.last(where: \.isCompleted)
+        }
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 JourneyWindingPath(
-                    days: pathDays,
+                    look: pathLook,
                     selectedDayNumber: selectedLessonDay?.number,
                     onSelect: { day in
+                        ColumnaSound.tap.play()
                         withAnimation(.snappy(duration: 0.22)) {
                             if selectedLessonDay?.number == day.number {
                                 selectedLessonDay = nil
@@ -93,13 +120,15 @@ struct JourneyView: View {
                 )
                 .padding(.top, Self.pathTopPadding)
                 .padding(.bottom, 80)
+                .legacyRestingOffset(pathScroll)
             }
-            .scrollPosition($scrollPosition)
+            .modernRestingOffset(pathScroll)
             .scrollIndicators(.hidden)
-            .scrollEdgeEffectStyle(.soft, for: .top)
-            .safeAreaBar(edge: .top, spacing: 0) {
-                NavigationLink {
-                    SectionsView(completedDay: completedDay)
+            .softTopScrollEdge()
+            .pinnedTopBar(spacing: 0) {
+                Button {
+                    ColumnaSound.tap.play()
+                    showingSections = true
                 } label: {
                     header
                 }
@@ -109,14 +138,37 @@ struct JourneyView: View {
                 .padding(.bottom, 16)
                 .frame(maxWidth: .infinity)
             }
-            .onChange(of: currentDayNumber) {
+            .onChange(of: startsWithChristianPrayer) {
+                ceremonyGeneration += 1
+                completedDay = JourneyProgress.completedDay()
+                displayedCompletedDay = completedDay
+                ceremony = .idle
                 selectedLessonDay = nil
                 scrollToCurrentLesson()
             }
-            .onChange(of: startsWithChristianPrayer) {
-                completedDay = JourneyProgress.completedDay()
-                selectedLessonDay = nil
-                scrollToCurrentLesson()
+            .navigationDestination(isPresented: $showingSections) {
+                SectionsView(completedDay: completedDay)
+            }
+            .onChange(of: showingSections) { _, showing in
+                if !showing { noteCoverEnded() }
+            }
+            .onChange(of: showingPillars) { _, shown in
+                if !shown { noteCoverEnded() }
+            }
+            .sensoryFeedback(trigger: pathHaptic) { _, cue in
+                guard cue.token > 0 else { return nil }
+                switch cue.kind {
+                case .seal:
+                    return .impact(weight: .medium, intensity: 0.55)
+                case .step(let intensity):
+                    return .impact(weight: .light, intensity: intensity)
+                case .arrive:
+                    return .impact(flexibility: .soft, intensity: 0.7)
+                }
+            }
+            .task(id: ceremonyToken) {
+                guard ceremonyToken > 0 else { return }
+                await runCeremony()
             }
             .background(ColumnaPalette.parchment.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
@@ -130,7 +182,9 @@ struct JourneyView: View {
                     .accessibilityLabel("Settings")
                 }
 
-                ToolbarSpacer(.fixed, placement: .topBarLeading)
+                if #available(iOS 26, *) {
+                    ToolbarSpacer(.fixed, placement: .topBarLeading)
+                }
 
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
@@ -138,6 +192,7 @@ struct JourneyView: View {
                     } label: {
                         HStack(spacing: 6) {
                             Text(Image(systemName: "flame.fill"))
+                                .foregroundStyle(streakExtendedToday ? AnyShapeStyle(ColumnaPalette.bronze) : AnyShapeStyle(.secondary))
                             Text("\(displayedStreak)")
                                 .monospacedDigit()
                                 .contentTransition(.numericText(value: Double(displayedStreak)))
@@ -153,9 +208,9 @@ struct JourneyView: View {
                     Button {
                         showingPillars = true
                     } label: {
-                        Image(systemName: "building.classical.columns.fill")
+                        Image(systemName: ColumnaSymbol.pillars)
                     }
-                    .matchedTransitionSource(id: "pillars", in: pillarsZoom)
+                    .zoomTransitionSource(id: "pillars", in: pillarsZoom)
                     .accessibilityLabel("Pillars")
                     .accessibilityHint("Opens the four parts of the Catechism.")
                 }
@@ -169,7 +224,7 @@ struct JourneyView: View {
         }
         .sheet(isPresented: $showingPillars) {
             PillarsView()
-                .navigationTransition(.zoom(sourceID: "pillars", in: pillarsZoom))
+                .zoomNavigationTransition(sourceID: "pillars", in: pillarsZoom)
                 .presentationDetents([.large])
                 .presentationBackground(ColumnaPalette.parchment)
         }
@@ -216,13 +271,23 @@ struct JourneyView: View {
             if !shown { considerGracePrompt() }
         }
         .onChange(of: presentedLink) { _, link in
-            if link == nil { considerGracePrompt() }
+            if link == nil {
+                noteCoverEnded()
+                considerGracePrompt()
+            }
+        }
+        .onDisappear {
+            guard ceremony != .idle else { return }
+            ceremonyGeneration += 1
+            displayedCompletedDay = completedDay
+            ceremony = .idle
         }
     }
 
     private func startAvailableReading() {
-        guard let today else { return }
-        startReading(today)
+        let days = JourneyDay.visiblePath(completedDay: completedDay)
+        guard let day = days.first(where: \.isCurrent) else { return }
+        startReading(day)
     }
 
     private func startReading(_ day: JourneyDay) {
@@ -262,26 +327,108 @@ struct JourneyView: View {
     /// After a sitting is completed the path window shifts and the next day
     /// glides into place.
     private func scrollToCurrentLesson() {
-        let offset = Self.restingOffset(completedDay: completedDay)
-        withAnimation(.snappy(duration: 0.5)) {
-            scrollPosition.scrollTo(y: offset)
+        let offset = Self.restingOffset(completedDay: displayedCompletedDay)
+        pathScroll = PathScrollRequest(offset: offset, generation: pathScroll.generation + 1)
+    }
+
+    /// The journey path is uncovered again. If a sitting was finished while
+    /// a reader, the sections list, or Pillars was up, play it now.
+    private func noteCoverEnded() {
+        guard presentedLink == nil, !showingSections, !showingPillars else { return }
+        guard completedDay > displayedCompletedDay else { return }
+        ceremonyGeneration += 1
+        ceremonyToken += 1
+    }
+
+    private func runCeremony() async {
+        let generation = ceremonyGeneration
+        let target = completedDay
+        guard target > displayedCompletedDay else { return }
+
+        func active() -> Bool {
+            generation == ceremonyGeneration && !Task.isCancelled
+        }
+
+        if displayedCompletedDay < target - 1 {
+            displayedCompletedDay = target - 1
+        }
+
+        guard await pause(340), active() else { return }
+
+        if reduceMotion {
+            displayedCompletedDay = target
+            ceremony = .idle
+            pulseHaptic(.seal)
+            scrollToCurrentLesson()
+            return
+        }
+
+        withAnimation(.spring(response: 0.52, dampingFraction: 0.64)) {
+            ceremony = .check(finishedDay: target)
+        }
+        pulseHaptic(.seal)
+
+        guard await pause(480), active() else { return }
+
+        let nextOnPath = target < CatechismCatalog.days.count
+            && JourneyDay.visiblePath(completedDay: target - 1).contains { $0.number == target + 1 }
+        if nextOnPath {
+            ceremony = .draw(finishedDay: target, progress: 0)
+            guard await pause(40), active() else { return }
+            ceremony = .draw(finishedDay: target, progress: 1)
+            for (delay, intensity) in [(250, 0.32), (280, 0.46), (290, 0.6)] {
+                guard await pause(delay), active() else { return }
+                pulseHaptic(.step(intensity))
+            }
+            guard await pause(60), active() else { return }
+        } else {
+            guard await pause(280), active() else { return }
+        }
+
+        guard active() else { return }
+        displayedCompletedDay = target
+        withAnimation(.spring(response: 0.48, dampingFraction: 0.68)) {
+            ceremony = .awaken(finishedDay: target)
+        }
+        pulseHaptic(.arrive)
+
+        guard await pause(150), active() else { return }
+        scrollToCurrentLesson()
+
+        guard await pause(560), active() else { return }
+        if active() {
+            ceremony = .idle
+        }
+    }
+
+    private func pulseHaptic(_ kind: PathHaptic.Kind) {
+        pathHaptic = PathHaptic(token: pathHaptic.token + 1, kind: kind)
+    }
+
+    private func pause(_ milliseconds: Int) async -> Bool {
+        do {
+            try await Task.sleep(for: .milliseconds(milliseconds))
+            return true
+        } catch {
+            return false
         }
     }
 
     private var streakAccessibility: String {
         let unit = displayedStreak == 1 ? "day" : "days"
-        return "\(displayedStreak) \(unit) streak. Opens streak details."
+        let today = streakExtendedToday ? "Extended today." : "Not extended today."
+        return "\(displayedStreak) \(unit) streak. \(today) Opens streak details."
     }
 
     /// Duo-style unit banner — the rounded hill at the top of the path.
     private var header: some View {
         HStack(alignment: .center, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
-                Text((today?.part ?? "Journey").uppercased())
+                Text((featuredDay?.part ?? "Journey").uppercased())
                     .font(.caption.weight(.bold))
                     .tracking(1.4)
                     .foregroundStyle(ColumnaPalette.onBronze.opacity(0.82))
-                Text(today.map { "Day \($0.number) · \($0.sectionRangeLabel)" } ?? "Journey")
+                Text(featuredDay.map { "Day \($0.number) · \($0.sectionRangeLabel)" } ?? "Journey")
                     .font(.title3.weight(.bold))
                     .foregroundStyle(ColumnaPalette.onBronze)
                     .lineLimit(1)
@@ -309,14 +456,16 @@ struct JourneyView: View {
     }
 
     private var headerAccessibility: String {
-        guard let today else { return "Catechism sections" }
-        return "\(today.part). Day \(today.number), \(today.sectionRangeLabel), \(today.title)."
+        guard let featuredDay else { return "Catechism sections" }
+        return "\(featuredDay.part). Day \(featuredDay.number), \(featuredDay.sectionRangeLabel), \(featuredDay.title)."
     }
 }
 
 private struct JourneyWindingPath: View {
-    let days: [JourneyDay]
+    let look: JourneyPathLook
     let selectedDayNumber: Int?
+
+    private var days: [JourneyDay] { look.days }
     let onSelect: (JourneyDay) -> Void
     let onDismiss: () -> Void
     let onStart: (JourneyDay) -> Void
@@ -325,6 +474,13 @@ private struct JourneyWindingPath: View {
     static let spacing: CGFloat = 156
     private var spacing: CGFloat { Self.spacing }
     private let amplitude: CGFloat = 96
+    private let calloutWidth: CGFloat = 252
+
+    /// Days whose callout is still dismissing. Dropping z-order immediately
+    /// lets the bubble slide under the next node while it fades.
+    @State private var elevatedDays: Set<Int> = []
+    @State private var elevationToken = 0
+    @State private var pendingElevationRemoval: (day: Int, token: Int)?
 
     /// Vertical center of the node at `index`, in the path’s own coordinates.
     static func nodeCenterY(index: Int) -> CGFloat {
@@ -345,6 +501,8 @@ private struct JourneyWindingPath: View {
                         style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round)
                     )
 
+                bronzePath(width: width, positions: positions)
+
                 quoteLayer(positions: positions, width: width)
 
                 if selectedDayNumber != nil {
@@ -356,15 +514,49 @@ private struct JourneyWindingPath: View {
                 }
 
                 ForEach(Array(days.enumerated()), id: \.element.id) { index, day in
-                    JourneyDayNode(day: day) {
+                    let node = positions[index]
+                    let placeBelow = shouldPlaceCalloutBelow(index: index, nodeY: node.y)
+                    JourneyDayNode(
+                        day: day,
+                        playsSeal: look.sealingDay == day.number,
+                        playsAwaken: look.awakeningDay == day.number
+                    ) {
                         onSelect(day)
                     }
-                    .position(positions[index])
-                    .zIndex(day.number == selectedDayNumber ? 1 : 0)
+                    .overlay(alignment: placeBelow ? .top : .bottom) {
+                        if day.number == selectedDayNumber {
+                            anchoredCallout(
+                                day: day,
+                                node: node,
+                                placeBelow: placeBelow,
+                                width: width
+                            )
+                        }
+                    }
+                    // Keep the bubble’s scale transition in the node’s geometry.
+                    // Without this, insertion inherits the path position and the
+                    // bubble flies in from the top of the page.
+                    .geometryGroup()
+                    .position(node)
+                    .zIndex(elevatedDays.contains(day.number) || day.number == selectedDayNumber ? 2 : 0)
                     .animation(nil, value: width)
                 }
-
-                calloutLayer(positions: positions, width: width)
+            }
+            .onChange(of: selectedDayNumber) { oldValue, newValue in
+                if let newValue {
+                    elevatedDays.insert(newValue)
+                }
+                let removed = oldValue.flatMap { $0 == newValue ? nil : $0 }
+                elevationToken += 1
+                pendingElevationRemoval = removed.map { ($0, elevationToken) }
+            }
+            .task(id: elevationToken) {
+                guard let pendingElevationRemoval else { return }
+                try? await Task.sleep(for: .milliseconds(350))
+                guard !Task.isCancelled else { return }
+                if selectedDayNumber != pendingElevationRemoval.day {
+                    elevatedDays.remove(pendingElevationRemoval.day)
+                }
             }
         }
         .frame(height: pathHeight)
@@ -374,6 +566,29 @@ private struct JourneyWindingPath: View {
     private var pathHeight: CGFloat {
         // Room for today’s focus rings past the last node’s center.
         max(CGFloat(days.count) * spacing, 280) + 20
+    }
+
+    private static let progressStyle = StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round)
+
+    @ViewBuilder
+    private func bronzePath(width: CGFloat, positions: [CGPoint]) -> some View {
+        let last = max(positions.count - 1, 0)
+        let settled = min(max(look.fillIndex, 0), last)
+        Group {
+            if settled > 0, let start = positions.first {
+                pathStroke(width: width, from: start.y, to: positions[settled].y)
+                    .stroke(ColumnaPalette.bronze, style: Self.progressStyle)
+            }
+            if let target = look.drawingToIndex,
+               positions.indices.contains(target),
+               target > settled {
+                pathStroke(width: width, from: positions[settled].y, to: positions[target].y)
+                    .trim(from: 0, to: look.drawProgress)
+                    .stroke(ColumnaPalette.bronze, style: Self.progressStyle)
+                    .animation(.easeInOut(duration: 0.86), value: look.drawProgress)
+            }
+        }
+        .allowsHitTesting(false)
     }
 
     private func pathStroke(width: CGFloat, from startY: CGFloat, to endY: CGFloat) -> Path {
@@ -467,28 +682,56 @@ private struct JourneyWindingPath: View {
         }
     }
 
+    /// The bubble is an overlay of its node, not an offset from the top of the
+    /// path. A spacer reserves the node’s height so the caret clears the day
+    /// instead of the card sitting on top of it. Offset from the path origin
+    /// animates from zero, which is what made the pop fly in from the top.
     @ViewBuilder
-    private func calloutLayer(positions: [CGPoint], width: CGFloat) -> some View {
-        if let selected = days.first(where: { $0.number == selectedDayNumber }),
-           let index = days.firstIndex(of: selected) {
-            let node = positions[index]
-            let calloutWidth: CGFloat = 252
-            let halfCallout: CGFloat = 86
-            let placeBelow = shouldPlaceCalloutBelow(index: index, nodeY: node.y)
-            let calloutX = clampedCalloutX(nodeX: node.x, width: width, calloutWidth: calloutWidth)
-            let calloutY = calloutCenterY(nodeY: node.y, day: selected, placeBelow: placeBelow)
+    private func anchoredCallout(day: JourneyDay, node: CGPoint, placeBelow: Bool, width: CGFloat) -> some View {
+        let calloutX = clampedCalloutX(nodeX: node.x, width: width, calloutWidth: calloutWidth)
+        let xShift = calloutX - node.x
+        let drop = calloutFrameHeight(for: day) / 2 + calloutCenterClearance(for: day)
+        let bubble = LessonStartCallout(
+            day: day,
+            caretOffset: -xShift,
+            caretOnTop: placeBelow,
+            onStart: { onStart(day) }
+        )
+        .frame(width: calloutWidth)
 
-            LessonStartCallout(
-                day: selected,
-                caretOffset: node.x - calloutX,
-                caretOnTop: placeBelow,
-                onStart: { onStart(selected) }
-            )
-            .frame(width: calloutWidth)
-            .offset(x: calloutX - calloutWidth / 2, y: calloutY - halfCallout)
-            .zIndex(2)
-            .transition(.scale(scale: 0.86, anchor: placeBelow ? .top : .bottom).combined(with: .opacity))
+        VStack(spacing: 0) {
+            if placeBelow {
+                calloutSpacer(height: drop)
+                bubble
+            } else {
+                bubble
+                calloutSpacer(height: drop)
+            }
         }
+        .fixedSize()
+        .transition(.scale(scale: 0.86, anchor: placeBelow ? .top : .bottom).combined(with: .opacity))
+        .alignmentGuide(HorizontalAlignment.center) { dimensions in
+            dimensions[HorizontalAlignment.center] - xShift
+        }
+    }
+
+    private func calloutSpacer(height: CGFloat) -> some View {
+        Color.clear
+            .frame(width: calloutWidth, height: height)
+            .accessibilityHidden(true)
+            .allowsHitTesting(false)
+    }
+
+    /// Layout height of the node, including the lip above and below the face.
+    private func calloutFrameHeight(for day: JourneyDay) -> CGFloat {
+        let diameter: CGFloat = (day.isCurrent || (day.isCompleted && day.isOnCurriculum)) ? 88 : 80
+        return diameter + JourneyDayNode.lipDepth * 2
+    }
+
+    /// Distance from the face center to the near edge of the bubble.
+    private func calloutCenterClearance(for day: JourneyDay) -> CGFloat {
+        let radius: CGFloat = day.isCurrent ? 61 : 40 + JourneyDayNode.lipDepth
+        return radius + 10
     }
 
     private func xPosition(index: CGFloat, width: CGFloat) -> CGFloat {
@@ -507,22 +750,47 @@ private struct JourneyWindingPath: View {
         let margin: CGFloat = 16
         return min(max(nodeX, half + margin), width - half - margin)
     }
-
-    private func calloutCenterY(nodeY: CGFloat, day: JourneyDay, placeBelow: Bool) -> CGFloat {
-        let nodeRadius: CGFloat = day.isCurrent ? 61 : 40
-        let halfCallout: CGFloat = 86
-        let gap: CGFloat = 10
-        let delta = nodeRadius + gap + halfCallout
-        return nodeY + (placeBelow ? delta : -delta)
-    }
 }
 
+/// Circle face sitting on a darker lip, the same press as `ColumnaPrimaryButtonStyle`.
 private struct JourneyDayButtonStyle: ButtonStyle {
+    var lip: Color
+    var diameter: CGFloat
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
+            .modifier(
+                JourneyDayLip(
+                    lip: lip,
+                    diameter: diameter,
+                    pressed: configuration.isPressed
+                )
+            )
             .sensoryFeedback(trigger: configuration.isPressed) { _, pressed in
                 pressed ? .selection : nil
             }
+    }
+}
+
+private struct JourneyDayLip: ViewModifier {
+    var lip: Color
+    var diameter: CGFloat
+    var pressed: Bool
+
+    func body(content: Content) -> some View {
+        let depth = JourneyDayNode.lipDepth
+        ZStack(alignment: .top) {
+            Circle()
+                .fill(lip)
+                .frame(width: diameter, height: diameter)
+                .padding(.top, depth * 2)
+
+            content
+                .padding(.top, depth)
+                .offset(y: pressed ? depth : 0)
+        }
+        .frame(width: diameter, height: diameter + depth * 2, alignment: .top)
+        .animation(.easeOut(duration: 0.08), value: pressed)
     }
 }
 
@@ -572,18 +840,49 @@ private struct JourneyPathQuote: View {
 
 private struct JourneyDayNode: View {
     let day: JourneyDay
+    var playsSeal = false
+    var playsAwaken = false
     let action: () -> Void
 
+    /// How far the face sits above its darker lip. Same construction as the
+    /// onboarding Continue button, a little deeper so it reads on a circle.
+    static let lipDepth: CGFloat = 6
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var sealRipple = false
+    @State private var wakeScale: CGFloat = 1
 
     var body: some View {
         Group {
             if day.isInteractive {
                 Button(action: action) { node }
-                    .buttonStyle(JourneyDayButtonStyle())
+                    .buttonStyle(JourneyDayButtonStyle(lip: lip, diameter: glyphDiameter))
             } else {
                 node
+                    .modifier(JourneyDayLip(lip: lip, diameter: glyphDiameter, pressed: false))
                     .allowsHitTesting(false)
+            }
+        }
+        .scaleEffect(wakeScale)
+        .animation(reduceMotion ? nil : .spring(response: 0.48, dampingFraction: 0.72), value: isAccented)
+        .overlay { sealRippleRing }
+        .onChange(of: playsSeal) { _, play in
+            guard play, !reduceMotion else {
+                sealRipple = false
+                return
+            }
+            sealRipple = false
+            withAnimation(.easeOut(duration: 0.72)) {
+                sealRipple = true
+            }
+        }
+        .onChange(of: playsAwaken) { _, play in
+            guard play, !reduceMotion else { return }
+            wakeScale = 1.06
+            Task { @MainActor in
+                withAnimation(.spring(response: 0.46, dampingFraction: 0.58)) {
+                    wakeScale = 1
+                }
             }
         }
         .accessibilityElement(children: .ignore)
@@ -598,30 +897,56 @@ private struct JourneyDayNode: View {
             Circle()
                 .fill(fill)
                 .frame(width: glyphDiameter, height: glyphDiameter)
-                .shadow(
-                    color: isAccented ? ColumnaPalette.bronze.opacity(0.5) : .clear,
-                    radius: isAccented ? 14 : 0,
-                    y: 5
-                )
 
             if showsCompletionCheck {
                 Image(systemName: "checkmark")
                     .font(.system(size: isAccented ? 34 : 28, weight: .bold, design: .rounded))
                     .foregroundStyle(glyphColor)
+                    .symbolEffect(.bounce, value: playsSeal)
+                    .transition(sealTransition)
                     .accessibilityHidden(true)
             } else {
                 Text("\(day.number)")
                     .font(.system(size: isAccented ? 34 : 28, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(glyphColor)
+                    .transition(.scale(scale: 0.72).combined(with: .opacity))
             }
         }
+        .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.64), value: showsCompletionCheck)
+        .animation(reduceMotion ? nil : .spring(response: 0.48, dampingFraction: 0.72), value: day.isCurrent)
         .overlay {
             if day.isCurrent {
                 currentFocusRing
+                    .offset(y: focusRingOffset)
+                    .transition(.opacity)
             }
         }
     }
+
+    private var sealTransition: AnyTransition {
+        .modifier(
+            active: SealGlyphMotion(progress: 1),
+            identity: SealGlyphMotion(progress: 0)
+        )
+    }
+
+    @ViewBuilder
+    private var sealRippleRing: some View {
+        if playsSeal || sealRipple {
+            Circle()
+                .stroke(ColumnaPalette.bronze.opacity(0.55), lineWidth: 3)
+                .frame(width: 96, height: 96)
+                .scaleEffect(sealRipple ? 1.62 : 0.84)
+                .opacity(sealRipple ? 0 : 0.75)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// The lip hangs below the face, so a ring centered on the face sits high
+    /// of the button. Half the lip depth centers it on the face and its shadow.
+    private var focusRingOffset: CGFloat { Self.lipDepth / 2 }
 
     /// Outer ring that breathes in place. Drawn on a timeline so layout
     /// position is never part of an animation transaction.
@@ -667,6 +992,11 @@ private struct JourneyDayNode: View {
     private var fill: Color {
         if isAccented { return ColumnaPalette.bronze }
         return ColumnaPalette.stoneMuted
+    }
+
+    private var lip: Color {
+        if isAccented { return ColumnaPalette.bronzeEdge }
+        return ColumnaPalette.stoneEdge
     }
 
     private var glyphColor: Color {
@@ -820,4 +1150,87 @@ private struct LessonCalloutCaret: Shape {
 #Preview {
     JourneyView()
         .modelContainer(for: [Reflection.self, ReaderPreferences.self], inMemory: true)
+}
+
+/// How far the journey path has drawn the latest completion.
+private enum PathCeremony: Equatable {
+    case idle
+    case check(finishedDay: Int)
+    case draw(finishedDay: Int, progress: CGFloat)
+    case awaken(finishedDay: Int)
+}
+
+private struct PathHaptic: Equatable {
+    enum Kind: Equatable {
+        case seal
+        case step(Double)
+        case arrive
+    }
+
+    var token = 0
+    var kind: Kind = .arrive
+}
+
+private struct JourneyPathLook {
+    var days: [JourneyDay]
+    /// Node index the settled bronze stroke reaches, inclusive.
+    var fillIndex: Int
+    /// While set, bronze trim grows from `fillIndex` to this index.
+    var drawingToIndex: Int?
+    var drawProgress: CGFloat
+    var sealingDay: Int?
+    var awakeningDay: Int?
+
+    static func resting(completedDay: Int, awakeningDay: Int? = nil) -> JourneyPathLook {
+        let days = JourneyDay.visiblePath(completedDay: completedDay)
+        let fill = days.firstIndex(where: \.isCurrent)
+            ?? days.lastIndex(where: \.isCompleted)
+            ?? 0
+        return JourneyPathLook(
+            days: days,
+            fillIndex: fill,
+            drawingToIndex: nil,
+            drawProgress: 1,
+            sealingDay: nil,
+            awakeningDay: awakeningDay
+        )
+    }
+
+    /// The sitting that just finished shows its check. The next day stays
+    /// unlit until the path between them has drawn.
+    static func sealing(finishedDay: Int, drawProgress: CGFloat?) -> JourneyPathLook {
+        let base = JourneyDay.visiblePath(completedDay: max(finishedDay - 1, 0))
+        let days = base.map { day in
+            day.number == finishedDay
+                ? day.presented(isCompleted: true, isCurrent: false)
+                : day
+        }
+        let fill = days.firstIndex { $0.number == finishedDay } ?? 0
+        let nextIndex = days.firstIndex { $0.number == finishedDay + 1 }
+        return JourneyPathLook(
+            days: days,
+            fillIndex: fill,
+            drawingToIndex: drawProgress == nil ? nil : nextIndex,
+            drawProgress: drawProgress ?? 0,
+            sealingDay: finishedDay,
+            awakeningDay: nil
+        )
+    }
+}
+
+/// Checkmark entrance: a small turn and rise, then it settles.
+private struct SealGlyphMotion: ViewModifier, Animatable {
+    var progress: CGFloat
+
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(0.4 + 0.6 * (1 - progress))
+            .rotationEffect(.degrees(-16 * progress))
+            .opacity(1 - progress)
+    }
 }

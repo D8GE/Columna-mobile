@@ -14,7 +14,7 @@ struct OnboardingZoomStep: View {
 
     @Environment(\.modelContext) private var modelContext
     @Query private var preferences: [ReaderPreferences]
-    @State private var isLoading = true
+    @State private var pageLoad: CatechismPageLoad = .loading
 
     private var url: URL { CatechismSource.url(forDay: 1) }
 
@@ -38,7 +38,7 @@ struct OnboardingZoomStep: View {
                 .padding(.horizontal, 16)
 
             VStack(spacing: 10) {
-                ReadingSizeControl(zoom: sizeBinding)
+                ReadingSizeControl(zoom: sizeBinding, playsTapSound: true)
                 Text(sizeCaption)
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(ColumnaPalette.inkMuted)
@@ -47,8 +47,11 @@ struct OnboardingZoomStep: View {
             .padding(.horizontal, 24)
             .padding(.top, 16)
 
-            Button("Looks good", action: onContinue)
-                .buttonStyle(ColumnaPrimaryButtonStyle())
+            Button("Looks good") {
+                ColumnaSound.tap.play()
+                onContinue()
+            }
+                .buttonStyle(ColumnaPrimaryButtonStyle.onboarding)
                 .padding(.horizontal, 24)
                 .padding(.top, 14)
                 .padding(.bottom, 24)
@@ -60,9 +63,9 @@ struct OnboardingZoomStep: View {
 
     private var preview: some View {
         ZStack {
-            CatechismWebView(url: url, isLoading: $isLoading)
+            CatechismWebView(url: url, pageLoad: $pageLoad)
 
-            if isLoading {
+            if pageLoad == .loading {
                 VStack(spacing: 10) {
                     ProgressView()
                         .tint(ColumnaPalette.bronzeDeep)
@@ -74,7 +77,7 @@ struct OnboardingZoomStep: View {
                 .transition(.opacity)
             }
         }
-        .animation(.easeInOut(duration: 0.25), value: isLoading)
+        .animation(.easeInOut(duration: 0.25), value: pageLoad)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(ColumnaPalette.surface)
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))

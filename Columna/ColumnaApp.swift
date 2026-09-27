@@ -44,6 +44,7 @@ struct ColumnaApp: App {
 private struct AppRootView: View {
     @Binding var hasSeenOnboarding: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     @State private var showMainApp: Bool
     @State private var veilOpacity = 0.0
@@ -66,6 +67,10 @@ private struct AppRootView: View {
                 .ignoresSafeArea()
                 .opacity(veilOpacity)
                 .allowsHitTesting(veilOpacity > 0.05)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active, hasSeenOnboarding else { return }
+            Task { await StreakNightNotification.sync() }
         }
         .onChange(of: hasSeenOnboarding) { _, seen in
             if seen {

@@ -26,6 +26,20 @@ struct JourneyDay: Identifiable, Hashable {
     /// upcoming days stay locked until the sitting before is finished.
     var isInteractive: Bool { isOnCurriculum }
 
+    func presented(isCompleted: Bool, isCurrent: Bool) -> JourneyDay {
+        JourneyDay(
+            number: number,
+            startParagraph: startParagraph,
+            endParagraph: endParagraph,
+            pageCode: pageCode,
+            title: title,
+            part: part,
+            isCompleted: isCompleted,
+            isCurrent: isCurrent,
+            isOnCurriculum: isOnCurriculum
+        )
+    }
+
     var sectionRangeLabel: String {
         if startParagraph == endParagraph { return "§ \(startParagraph)" }
         return "§§ \(startParagraph)–\(endParagraph)"

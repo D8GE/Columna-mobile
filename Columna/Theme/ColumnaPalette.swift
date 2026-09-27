@@ -37,6 +37,11 @@ enum ColumnaPalette {
         light: UIColor(red: 0.90, green: 0.86, blue: 0.78, alpha: 1),
         dark: UIColor(red: 0.21, green: 0.18, blue: 0.14, alpha: 1)
     ))
+    /// Darker lip under locked Journey nodes, the same step the bronze pills use.
+    static let stoneEdge = Color(uiColor: .columnaAdaptive(
+        light: UIColor(red: 0.74, green: 0.66, blue: 0.54, alpha: 1),
+        dark: UIColor(red: 0.14, green: 0.12, blue: 0.10, alpha: 1)
+    ))
     /// Opaque stand-in for inkMuted at 35% over stoneMuted (locked Journey stars).
     static let inkOnStoneMuted = Color(uiColor: .columnaAdaptive(
         light: UIColor(red: 0.74, green: 0.69, blue: 0.62, alpha: 1),

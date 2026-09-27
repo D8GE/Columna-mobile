@@ -85,6 +85,7 @@ struct SectionCompleteView: View {
             Spacer(minLength: 20)
 
             Button("Continue") {
+                ColumnaSound.tap.play()
                 onContinue()
             }
             .buttonStyle(ColumnaPrimaryButtonStyle())

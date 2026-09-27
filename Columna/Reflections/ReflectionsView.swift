@@ -65,7 +65,7 @@ struct ReflectionsView: View {
             .onDelete(perform: deleteNotes)
         }
         .listStyle(.plain)
-        .scrollEdgeEffectStyle(.soft, for: .top)
+        .softTopScrollEdge()
         .scrollContentBackground(.hidden)
     }
 

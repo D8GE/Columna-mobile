@@ -25,9 +25,12 @@ struct ReminderTimeEditorSheet: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {
+                        ColumnaSound.tap.play()
                         minutes = DailyReadingNotification.minutes(from: date)
                         dismiss()
                     }
+                    .fontWeight(.semibold)
+                    .buttonStyle(ColumnaTapHapticStyle())
                 }
             }
         }

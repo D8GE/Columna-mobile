@@ -159,6 +159,7 @@ struct ReadingCompleteView: View {
 
             VStack(spacing: 12) {
                 Button("Continue") {
+                    ColumnaSound.tap.play()
                     onContinue()
                 }
                 .buttonStyle(ColumnaPrimaryButtonStyle())

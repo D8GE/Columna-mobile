@@ -19,7 +19,7 @@ struct CatechismReaderView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Namespace private var completeTransition
-    @State private var isLoading = true
+    @State private var pageLoad: CatechismPageLoad = .loading
     @State private var sittingFinish: SittingFinish?
     @State private var readingStartedAt = Date.now
 
@@ -47,9 +47,9 @@ struct CatechismReaderView: View {
             topBar
 
             ZStack {
-                CatechismWebView(url: url, isLoading: $isLoading)
+                CatechismWebView(url: url, pageLoad: $pageLoad)
 
-                if isLoading {
+                if pageLoad == .loading {
                     ProgressView()
                         .tint(ColumnaPalette.bronzeDeep)
                         .controlSize(.large)
@@ -126,6 +126,8 @@ struct CatechismReaderView: View {
                 dismiss()
                 return
             }
+            guard pageLoad == .ready else { return }
+            ColumnaSound.complete.play()
             let elapsed = Date.now.timeIntervalSince(readingStartedAt)
             let didExtendStreak = !ReadingStreak.snapshot().completedToday
             ReadingStreak.recordCompletion()
@@ -164,7 +166,8 @@ struct CatechismReaderView: View {
             )
         }
         .buttonStyle(ColumnaPrimaryButtonStyle())
-        .matchedTransitionSource(id: "sittingComplete", in: completeTransition)
+        .disabled(canMarkComplete && pageLoad != .ready)
+        .zoomTransitionSource(id: "sittingComplete", in: completeTransition)
         .padding(.horizontal, 20)
         .padding(.top, 8)
         .padding(.bottom, 12)
@@ -225,7 +228,7 @@ private struct PostReadingCover: View {
                     elapsedTime: finish.elapsedTime,
                     onContinue: continueAfterSitting
                 )
-                .navigationTransition(.zoom(sourceID: "sittingComplete", in: completeTransition))
+                .zoomNavigationTransition(sourceID: "sittingComplete", in: completeTransition)
             case .section:
                 if let completion = finish.sectionCompletion {
                     SectionCompleteView(
@@ -240,7 +243,10 @@ private struct PostReadingCover: View {
                     streakCount: finish.streakCount,
                     completedDays: finish.streakDays,
                     buttonTitle: "Continue",
-                    onFinish: onDismissReader
+                    onFinish: {
+                        ColumnaSound.tap.play()
+                        onDismissReader()
+                    }
                 )
                 .id(finish.streakCount)
                 .background(ColumnaPalette.parchment.ignoresSafeArea())
@@ -327,29 +333,75 @@ private struct ReaderChromeInwardEdge: Shape {
     }
 }
 
+enum CatechismPageLoad: Equatable {
+    case loading
+    case ready
+    case unavailable
+}
+
 /// Shared vatican.va frame. Also embedded in onboarding for the Day 1 demo.
 /// Reading size always comes from the SwiftData `ReaderPreferences` row.
 struct CatechismWebView: View {
     let url: URL
-    @Binding var isLoading: Bool
+    @Binding var pageLoad: CatechismPageLoad
     @Query private var preferences: [ReaderPreferences]
+    @State private var retryID = UUID()
 
     private var readingSize: Double {
         ReaderZoom.clamp(preferences.first?.readingSize ?? ReaderZoom.defaultValue)
     }
 
     var body: some View {
-        CatechismWebViewRepresentable(url: url, readingSize: readingSize, isLoading: $isLoading)
+        ZStack {
+            CatechismWebViewRepresentable(
+                url: url,
+                readingSize: readingSize,
+                retryID: retryID,
+                pageLoad: $pageLoad
+            )
+            .accessibilityHidden(pageLoad == .unavailable)
+
+            if pageLoad == .unavailable {
+                connectionFailure
+            }
+        }
+    }
+
+    private var connectionFailure: some View {
+        VStack(spacing: 14) {
+            Image(systemName: "wifi.slash")
+                .font(.title2)
+                .foregroundStyle(ColumnaPalette.inkMuted)
+            Text("Could not connect")
+                .font(.headline)
+                .foregroundStyle(ColumnaPalette.ink)
+            Text("The Holy See's page didn't respond. Check your connection and try again.")
+                .font(.footnote)
+                .foregroundStyle(ColumnaPalette.inkMuted)
+                .multilineTextAlignment(.center)
+            Button("Try again") {
+                ColumnaSound.tap.play()
+                pageLoad = .loading
+                retryID = UUID()
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(ColumnaPalette.bronzeDeep)
+            .padding(.top, 4)
+        }
+        .padding(.horizontal, 32)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(ColumnaPalette.parchment)
     }
 }
 
 private struct CatechismWebViewRepresentable: UIViewRepresentable {
     let url: URL
     var readingSize: Double
-    @Binding var isLoading: Bool
+    var retryID: UUID
+    @Binding var pageLoad: CatechismPageLoad
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(isLoading: $isLoading, readingSize: readingSize)
+        Coordinator(url: url, pageLoad: $pageLoad, readingSize: readingSize, retryID: retryID)
     }
 
     func makeUIView(context: Context) -> WKWebView {
@@ -363,12 +415,17 @@ private struct CatechismWebViewRepresentable: UIViewRepresentable {
         webView.isOpaque = true
         webView.backgroundColor = UIColor(ColumnaPalette.parchment)
         webView.scrollView.backgroundColor = UIColor(ColumnaPalette.parchment)
-        webView.load(URLRequest(url: url))
+        context.coordinator.beginLoad(in: webView)
         return webView
     }
 
     func updateUIView(_ webView: WKWebView, context: Context) {
-        context.coordinator.isLoading = $isLoading
+        context.coordinator.pageLoad = $pageLoad
+        context.coordinator.url = url
+        if context.coordinator.retryID != retryID {
+            context.coordinator.retryID = retryID
+            context.coordinator.beginLoad(in: webView)
+        }
         if context.coordinator.readingSize != readingSize {
             context.coordinator.readingSize = readingSize
             context.coordinator.installTextSizeScript(in: webView.configuration.userContentController)
@@ -377,12 +434,36 @@ private struct CatechismWebViewRepresentable: UIViewRepresentable {
     }
 
     final class Coordinator: NSObject, WKNavigationDelegate {
-        var isLoading: Binding<Bool>
-        var readingSize: Double
+        /// A hung vatican.va request never fails on its own. Stop waiting and
+        /// surface the connection state instead of a blank page.
+        static let connectionTimeout: TimeInterval = 20
 
-        init(isLoading: Binding<Bool>, readingSize: Double) {
-            self.isLoading = isLoading
+        var url: URL
+        var pageLoad: Binding<CatechismPageLoad>
+        var readingSize: Double
+        var retryID: UUID
+        private var gaveUp = false
+        private var hasDisplayedPage = false
+        private var timeoutItem: DispatchWorkItem?
+
+        init(url: URL, pageLoad: Binding<CatechismPageLoad>, readingSize: Double, retryID: UUID) {
+            self.url = url
+            self.pageLoad = pageLoad
             self.readingSize = readingSize
+            self.retryID = retryID
+        }
+
+        deinit {
+            timeoutItem?.cancel()
+        }
+
+        func beginLoad(in webView: WKWebView) {
+            gaveUp = false
+            pageLoad.wrappedValue = .loading
+            armConnectionTimeout(for: webView)
+            var request = URLRequest(url: url)
+            request.timeoutInterval = Self.connectionTimeout
+            webView.load(request)
         }
 
         private var textSizeScript: String {
@@ -404,20 +485,61 @@ private struct CatechismWebViewRepresentable: UIViewRepresentable {
         }
 
         func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
-            isLoading.wrappedValue = true
+            guard !gaveUp else { return }
+            pageLoad.wrappedValue = .loading
+            armConnectionTimeout(for: webView)
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            guard !gaveUp else { return }
+            timeoutItem?.cancel()
+            hasDisplayedPage = true
             applyTextSize(to: webView)
-            isLoading.wrappedValue = false
+            pageLoad.wrappedValue = .ready
         }
 
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-            isLoading.wrappedValue = false
+            handleLoadFailure(error)
         }
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-            isLoading.wrappedValue = false
+            handleLoadFailure(error)
+        }
+
+        private func armConnectionTimeout(for webView: WKWebView) {
+            timeoutItem?.cancel()
+            let item = DispatchWorkItem { [weak self, weak webView] in
+                guard let self else { return }
+                webView?.stopLoading()
+                if self.hasDisplayedPage {
+                    self.pageLoad.wrappedValue = .ready
+                    return
+                }
+                self.markUnavailable()
+            }
+            timeoutItem = item
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.connectionTimeout, execute: item)
+        }
+
+        private func handleLoadFailure(_ error: Error) {
+            timeoutItem?.cancel()
+            if gaveUp || isCancellation(error) { return }
+            if hasDisplayedPage {
+                pageLoad.wrappedValue = .ready
+                return
+            }
+            markUnavailable()
+        }
+
+        private func markUnavailable() {
+            gaveUp = true
+            timeoutItem?.cancel()
+            pageLoad.wrappedValue = .unavailable
+        }
+
+        private func isCancellation(_ error: Error) -> Bool {
+            let nsError = error as NSError
+            return nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled
         }
 
         func webView(

@@ -163,9 +163,9 @@ struct JourneySectionCompletion: Hashable {
 enum JourneyPartOrder {
     static let prayerFirstKey = "startsWithChristianPrayer"
 
-    /// After the Prologue, Part Four comes first unless the reader opts into printed CCC order.
+    /// Printed CCC order unless the reader opts to place Christian Prayer after the Prologue.
     static func startsWithChristianPrayer(in defaults: UserDefaults = .standard) -> Bool {
-        guard defaults.object(forKey: prayerFirstKey) != nil else { return true }
+        guard defaults.object(forKey: prayerFirstKey) != nil else { return false }
         return defaults.bool(forKey: prayerFirstKey)
     }
 }

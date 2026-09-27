@@ -18,6 +18,7 @@ struct StreakIgnitionView: View {
     var headline: String? = nil
     var message: String? = nil
     var buttonTitle: String = "Begin the journey"
+    var playsButtonHaptic = false
     let onFinish: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -33,6 +34,7 @@ struct StreakIgnitionView: View {
         headline: String? = nil,
         message: String? = nil,
         buttonTitle: String = "Begin the journey",
+        playsButtonHaptic: Bool = false,
         onFinish: @escaping () -> Void
     ) {
         self.isLit = isLit
@@ -41,6 +43,7 @@ struct StreakIgnitionView: View {
         self.headline = headline
         self.message = message
         self.buttonTitle = buttonTitle
+        self.playsButtonHaptic = playsButtonHaptic
         self.onFinish = onFinish
         _count = State(initialValue: isLit ? max(streakCount - 1, 0) : 0)
     }
@@ -89,7 +92,11 @@ struct StreakIgnitionView: View {
             Spacer(minLength: 16)
 
             Button(buttonTitle, action: onFinish)
-                .buttonStyle(ColumnaPrimaryButtonStyle())
+                .buttonStyle(
+                    ColumnaPrimaryButtonStyle(
+                        pressHaptic: playsButtonHaptic ? .impact(weight: .medium, intensity: 1) : nil
+                    )
+                )
                 .padding(.horizontal, 24)
                 .padding(.bottom, 24)
                 .opacity(phase >= .ready ? 1 : 0)

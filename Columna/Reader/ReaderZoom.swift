@@ -9,7 +9,9 @@
 import SwiftUI
 
 enum ReaderZoom {
-    /// Slider position: 0 is smallest type, 1 is largest. Midpoint is default.
+    /// Slider position: 0 is smallest type, 1 is largest.
+    /// 0.5 is the middle of the track (labeled Comfortable) and the default.
+    /// Positions below it stay available.
     static let defaultValue = 0.5
     static let range: ClosedRange<Double> = 0...1
     static let step = 0.05
@@ -21,8 +23,10 @@ enum ReaderZoom {
     /// load than on a live change. Text-size-adjust only scales the type, so
     /// the preview and every later reader page look the same.
     /// 100% is the raw desktop rendering; WebKit's own autosizing lands near 150%.
-    private static let smallestTextPercent = 100.0
-    private static let largestTextPercent = 300.0
+    /// The slider maps 0…1 onto this band, so the low, the default midpoint, and
+    /// the peak all sit above that raw size.
+    private static let smallestTextPercent = 150.0
+    private static let largestTextPercent = 450.0
 
     static func clamp(_ value: Double) -> Double {
         min(max(value, range.lowerBound), range.upperBound)
@@ -51,6 +55,7 @@ enum ReaderZoom {
 /// live preview and the later adjustment stay the same control.
 struct ReadingSizeControl: View {
     @Binding var zoom: Double
+    var playsTapSound = false
 
     var body: some View {
         HStack(spacing: 14) {
@@ -87,6 +92,9 @@ struct ReadingSizeControl: View {
     }
 
     private func nudge(_ delta: Double) {
+        if playsTapSound {
+            ColumnaSound.tap.play()
+        }
         zoom = ReaderZoom.clamp((zoom + delta).rounded(toNearest: ReaderZoom.step))
     }
 }

@@ -222,7 +222,7 @@ private struct PillarSearchSheet: View {
             }
         }
         .listStyle(.plain)
-        .scrollEdgeEffectStyle(.soft, for: .top)
+        .softTopScrollEdge()
         .scrollContentBackground(.hidden)
         .background(ColumnaPalette.parchment.ignoresSafeArea())
         .navigationTitle(part.title)
