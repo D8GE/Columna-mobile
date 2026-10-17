@@ -38,6 +38,9 @@ struct JourneyView: View {
     @State private var ceremonyGeneration = 0
     @State private var pathHaptic = PathHaptic()
     @State private var showingSections = false
+    /// Live scroll position for the return arrow. The path does not read this,
+    /// so tracking a drag does not rebuild the winding path.
+    @StateObject private var scrollSample = JourneyScrollSample()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(JourneyProgress.startDateKey) private var startTimestamp: Double = 0
@@ -144,11 +147,29 @@ struct JourneyView: View {
                 )
                 .padding(.top, Self.pathTopPadding)
                 .padding(.bottom, 80)
+                .background(alignment: .top) {
+                    JourneyScrollProbe(sample: scrollSample)
+                        .frame(width: 1, height: 1)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
                 .legacyRestingOffset(pathScroll)
             }
             .modernRestingOffset(pathScroll)
             .scrollIndicators(.hidden)
             .softTopScrollEdge()
+            .overlay(alignment: .bottom) {
+                ReturnToPlaceArrow(
+                    sample: scrollSample,
+                    nodeY: pathScroll.offset + Self.todayLead,
+                    reduceMotion: reduceMotion
+                ) {
+                    ColumnaSound.tap.play()
+                    scrollToCurrentLesson()
+                }
+                .padding(.bottom, 8)
+                .fixedSize()
+            }
             .pinnedTopBar(spacing: 0) {
                 Button {
                     ColumnaSound.tap.play()
@@ -1304,6 +1325,230 @@ private struct JourneyPathLook {
             sealingDay: finishedDay,
             awakeningDay: nil
         )
+    }
+}
+
+/// Where the journey scroll view currently sits, in the path’s layout space.
+/// Updated from UIKit so a drag does not invalidate the path.
+private final class JourneyScrollSample: ObservableObject {
+    @Published private(set) var offsetY: CGFloat = 0
+    @Published private(set) var viewportHeight: CGFloat = 0
+    /// Set once the person actually drags the path, so the opening glide and
+    /// the completion scroll do not flash the return arrow.
+    @Published private(set) var userHasScrolled = false
+
+    func update(offsetY: CGFloat, viewportHeight: CGFloat) {
+        guard viewportHeight > 1 else { return }
+        let offsetChanged = abs(self.offsetY - offsetY) > 0.5
+        let viewportChanged = abs(self.viewportHeight - viewportHeight) > 0.5
+        guard offsetChanged || viewportChanged || self.viewportHeight == 0 else { return }
+        self.offsetY = offsetY
+        self.viewportHeight = viewportHeight
+    }
+
+    func markUserScrolled() {
+        guard !userHasScrolled else { return }
+        userHasScrolled = true
+    }
+}
+
+/// Sits at the top of the journey scroll content and reports how far that
+/// point has moved above the scroll view. The same space `restingOffset` uses.
+private struct JourneyScrollProbe: UIViewRepresentable {
+    var sample: JourneyScrollSample
+
+    func makeUIView(context: Context) -> Probe {
+        let view = Probe()
+        view.isUserInteractionEnabled = false
+        view.backgroundColor = .clear
+        view.isAccessibilityElement = false
+        view.sample = sample
+        return view
+    }
+
+    func updateUIView(_ uiView: Probe, context: Context) {
+        uiView.sample = sample
+    }
+
+    static func dismantleUIView(_ uiView: Probe, coordinator: ()) {
+        uiView.detach()
+    }
+
+    final class Probe: UIView {
+        var sample: JourneyScrollSample?
+        private var offsetObservation: NSKeyValueObservation?
+        private var boundsObservation: NSKeyValueObservation?
+        private var dragObservation: NSKeyValueObservation?
+        private var trackObservation: NSKeyValueObservation?
+        private var decelerateObservation: NSKeyValueObservation?
+        private weak var observedScrollView: UIScrollView?
+        private var reportScheduled = false
+
+        override func didMoveToSuperview() {
+            super.didMoveToSuperview()
+            attachIfNeeded()
+            scheduleReport()
+        }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            if window == nil {
+                detach()
+            } else {
+                attachIfNeeded()
+                scheduleReport()
+            }
+        }
+
+        func detach() {
+            offsetObservation = nil
+            boundsObservation = nil
+            dragObservation = nil
+            trackObservation = nil
+            decelerateObservation = nil
+            observedScrollView = nil
+        }
+
+        private func attachIfNeeded() {
+            guard let scrollView = enclosingScrollView else { return }
+            guard observedScrollView !== scrollView else { return }
+            detach()
+            observedScrollView = scrollView
+            offsetObservation = scrollView.observe(\.contentOffset, options: [.new]) { [weak self] _, _ in
+                self?.scheduleReport()
+            }
+            boundsObservation = scrollView.observe(\.bounds, options: [.new]) { [weak self] _, _ in
+                self?.scheduleReport()
+            }
+            dragObservation = scrollView.observe(\.isDragging, options: [.new]) { [weak self] scrollView, _ in
+                self?.noteInteraction(scrollView)
+            }
+            trackObservation = scrollView.observe(\.isTracking, options: [.new]) { [weak self] scrollView, _ in
+                self?.noteInteraction(scrollView)
+            }
+            decelerateObservation = scrollView.observe(\.isDecelerating, options: [.new]) { [weak self] scrollView, _ in
+                self?.noteInteraction(scrollView)
+            }
+            scheduleReport()
+        }
+
+        private func noteInteraction(_ scrollView: UIScrollView) {
+            guard scrollView.isTracking || scrollView.isDragging || scrollView.isDecelerating else { return }
+            DispatchQueue.main.async { [weak self] in
+                self?.sample?.markUserScrolled()
+            }
+        }
+
+        /// Wait until the content view has been positioned for this offset.
+        private func scheduleReport() {
+            guard !reportScheduled else { return }
+            reportScheduled = true
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.reportScheduled = false
+                self.report()
+            }
+        }
+
+        private func report() {
+            attachIfNeeded()
+            guard let scrollView = observedScrollView ?? enclosingScrollView else { return }
+            guard scrollView.bounds.height > 1 else { return }
+            let frame = convert(bounds, to: scrollView)
+            sample?.update(offsetY: -frame.minY, viewportHeight: scrollView.bounds.height)
+        }
+
+        private var enclosingScrollView: UIScrollView? {
+            var view = superview
+            while let current = view {
+                if let scrollView = current as? UIScrollView { return scrollView }
+                view = current.superview
+            }
+            return nil
+        }
+    }
+}
+
+/// Small arrow just above the tab bar. Appears once the current sitting has
+/// left the screen, and scrolls back to it.
+private struct ReturnToPlaceArrow: View {
+    @ObservedObject var sample: JourneyScrollSample
+    var nodeY: CGFloat
+    var reduceMotion: Bool
+    var onReturn: () -> Void
+
+    @State private var shown = false
+    @State private var pointsUp = true
+    /// Launch applies the resting offset after the first layout sample.
+    /// Ignore that jump so the arrow does not flash on the way to today.
+    @State private var hasSeenHome = false
+
+    var body: some View {
+        ZStack {
+            if shown {
+                Button(action: onReturn) {
+                    Image(systemName: pointsUp ? "arrow.up" : "arrow.down")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(ColumnaPalette.onBronze)
+                        .contentTransition(.symbolEffect(.replace))
+                        .frame(width: 36, height: 36)
+                        .background {
+                            Circle()
+                                .fill(ColumnaPalette.bronzeDeep)
+                                .shadow(color: Color.black.opacity(0.18), radius: 8, y: 3)
+                        }
+                        .overlay {
+                            Circle()
+                                .strokeBorder(ColumnaPalette.bronzeEdge, lineWidth: 1.25)
+                        }
+                        .frame(width: 44, height: 44)
+                        .contentShape(Circle())
+                }
+                .buttonStyle(ColumnaTapHapticStyle())
+                .accessibilityLabel("Back to your place")
+                .accessibilityHint(pointsUp
+                    ? "Scrolls up to the current sitting."
+                    : "Scrolls down to the current sitting.")
+                .transition(.scale(scale: 0.82).combined(with: .opacity))
+            }
+        }
+        .animation(reduceMotion ? nil : .snappy(duration: 0.25), value: shown)
+        .animation(reduceMotion ? nil : .snappy(duration: 0.25), value: pointsUp)
+        .allowsHitTesting(shown)
+        .onChange(of: sample.offsetY) { _, _ in refresh() }
+        .onChange(of: sample.viewportHeight) { _, _ in refresh() }
+        .onChange(of: sample.userHasScrolled) { _, _ in refresh() }
+        .onChange(of: nodeY) { _, _ in refresh() }
+        .onAppear(perform: refresh)
+    }
+
+    /// Center of the current sitting, compared with the visible scroll view.
+    /// A dead zone keeps the arrow from flickering as the node crosses an edge.
+    private func refresh() {
+        let viewport = sample.viewportHeight
+        guard viewport > 1 else { return }
+        let top = sample.offsetY
+        let bottom = top + viewport
+        let outside: CGFloat = 16
+        let inside: CGFloat = 56
+        let above = nodeY < top - outside
+        let below = nodeY > bottom + outside
+        let centerOnScreen = nodeY >= top && nodeY <= bottom
+        let comfortablyHome = nodeY > top + inside && nodeY < bottom - inside
+
+        if centerOnScreen {
+            hasSeenHome = true
+        }
+        guard hasSeenHome, sample.userHasScrolled else {
+            shown = false
+            return
+        }
+        if above || below {
+            pointsUp = above
+            shown = true
+        } else if comfortablyHome {
+            shown = false
+        }
     }
 }
 
