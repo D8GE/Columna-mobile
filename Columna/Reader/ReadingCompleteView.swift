@@ -1,11 +1,3 @@
-//
-//  ReadingCompleteView.swift
-//  Columna
-//
-//  Full-screen sitting complete: bounce, congratulations, then Continue
-//  or add a reflection that lands in the Reflections tab.
-//
-
 import SwiftData
 import SwiftUI
 

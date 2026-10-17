@@ -1,11 +1,3 @@
-//
-//  BibleReaderView.swift
-//  Columna
-//
-//  Scripture sitting. The page is the bundled Douay-Rheims for this day.
-//  Finishing it advances the Bible course only.
-//
-
 import SwiftData
 import SwiftUI
 

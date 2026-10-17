@@ -1,12 +1,3 @@
-//
-//  ReadingStreak.swift
-//  Columna
-//
-//  One completed sitting on a local calendar day keeps (or starts) the
-//  streak. Missing a single day is a grace period — come back the next
-//  day and the streak holds. Miss two days and it resets.
-//
-
 import Foundation
 
 enum ReadingStreak {
@@ -15,10 +6,8 @@ enum ReadingStreak {
 
     struct Snapshot {
         let count: Int
-        /// Start-of-day timestamps that have at least one completed sitting.
         let completedDays: [Date]
         let completedToday: Bool
-        /// Last sitting was two local days ago; today still saves the streak.
         let isInGracePeriod: Bool
     }
 
@@ -43,7 +32,6 @@ enum ReadingStreak {
         rescheduleNightReminder(defaults: defaults)
     }
 
-    /// Moves the 10 PM streak nudge off a day that is already done.
     private static func rescheduleNightReminder(
         now: Date = .now,
         calendar: Calendar = .current,

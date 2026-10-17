@@ -1,12 +1,3 @@
-//
-//  PillarsView.swift
-//  Columna
-//
-//  Lookup by the four CCC parts. Separate from the Journey path: finishing a
-//  sitting still awards XP and can extend the streak, without skipping unread
-//  days on the path.
-//
-
 import SwiftData
 import SwiftUI
 

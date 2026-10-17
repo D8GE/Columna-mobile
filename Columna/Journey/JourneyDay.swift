@@ -1,11 +1,5 @@
-//
-//  JourneyDay.swift
-//  Columna
-//
-
 import Foundation
 
-/// One checkpoint on the ordered Catechism path. Numbers and titles only — no CCC text.
 struct JourneyDay: Identifiable, Hashable {
     let number: Int
     var id: Int { number }
@@ -19,11 +13,8 @@ struct JourneyDay: Identifiable, Hashable {
     let isCompleted: Bool
     let isCurrent: Bool
 
-    /// Real curriculum sitting, versus a decorative node outside the catalog.
     let isOnCurriculum: Bool
 
-    /// Curriculum sittings open the lesson callout. Past days can be reread;
-    /// upcoming days stay locked until the sitting before is finished.
     var isInteractive: Bool { isOnCurriculum }
 
     func presented(isCompleted: Bool, isCurrent: Bool) -> JourneyDay {
@@ -45,12 +36,8 @@ struct JourneyDay: Identifiable, Hashable {
         return "§§ \(startParagraph)–\(endParagraph)"
     }
 
-    /// Quote pockets still group by ten sittings so the bundled lines stay stable.
     static let courseSectionLength = 10
 
-    /// Nodes for every sitting in the catalog part that contains the next unfinished day.
-    /// The Catechism passes its own days; the Bible passes `BibleCatalog.days`.
-    /// A part is a contiguous run of the same `part` name, which is how both plans are built.
     static func visiblePath(
         completedDay: Int,
         catalog: [CurriculumDay] = CatechismCatalog.days
@@ -93,7 +80,6 @@ struct JourneyDay: Identifiable, Hashable {
         )
     }
 
-    /// Inclusive day numbers of the contiguous part that contains `day`.
     private static func partBounds(containing day: Int, in catalog: [CurriculumDay]) -> (start: Int, end: Int) {
         guard !catalog.isEmpty else { return (1, 1) }
         let index = min(max(day, 1), catalog.count) - 1

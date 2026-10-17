@@ -1,12 +1,3 @@
-//
-//  ReadingXP.swift
-//  Columna
-//
-//  Completing a sitting awards 15 XP, plus 5 more for each earlier sitting
-//  finished on the same local day (15, then 20, then 25, …). Finishing a
-//  CCC part awards a flat 100 XP bonus.
-//
-
 import Foundation
 
 enum ReadingXP {
@@ -18,12 +9,10 @@ enum ReadingXP {
     static let sameDayBonus = 5
     static let sectionBonus = 100
 
-    /// XP for the next sitting today, given how many are already done today.
     static func amount(forCompletedCountToday completedToday: Int) -> Int {
         baseAmount + sameDayBonus * max(completedToday, 0)
     }
 
-    /// Adds this sitting’s XP and returns the amount just earned.
     @discardableResult
     static func awardCompletion(
         now: Date = .now,
@@ -38,7 +27,6 @@ enum ReadingXP {
         return awarded
     }
 
-    /// Flat bonus for finishing a CCC part. Safe to call once per part.
     @discardableResult
     static func awardSectionBonus(
         defaults: UserDefaults = .standard

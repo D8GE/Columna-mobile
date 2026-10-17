@@ -1,11 +1,3 @@
-//
-//  ReaderPreferences.swift
-//  Columna
-//
-//  One local SwiftData row for reader chrome. CatechismWebView always
-//  reads from here so every in-app vatican.va frame shares the same size.
-//
-
 import SwiftData
 import SwiftUI
 
@@ -20,8 +12,6 @@ final class ReaderPreferences {
 
 enum ReaderPreferencesStore {
     private static let legacyAppStorageKey = "catechismReadingSize"
-    /// One-time snap so an already-saved size picks up the Comfortable midpoint.
-    /// After this, sliding smaller (or larger) sticks.
     private static let comfortableDefaultKey = "readingSizeComfortableDefault"
 
     @MainActor

@@ -1,16 +1,7 @@
-//
-//  SystemSupport.swift
-//  Columna
-//
-//  Availability wrappers for APIs newer than the iOS 17 deployment target.
-//  On the OS where an API exists, the wrapper calls it directly.
-//
-
 import SwiftUI
 import UIKit
 
 enum ColumnaSymbol {
-    /// Classical columns where the system provides them; the older columns glyph otherwise.
     static var pillars: String {
         UIImage(systemName: "building.classical.columns.fill") != nil
             ? "building.classical.columns.fill"
@@ -18,18 +9,13 @@ enum ColumnaSymbol {
     }
 }
 
-/// A content offset for the journey path, plus a generation so a repeated
-/// offset still scrolls again.
 struct PathScrollRequest: Equatable {
     var offset: CGFloat
     var generation: Int = 0
-    /// False when the path must jump while a cover is up. An animated scroll
-    /// there fights the cover's own animation.
     var animates: Bool = true
 }
 
 extension View {
-    /// Soft fade where content meets the top bar. iOS 26 draws it; earlier systems leave the edge plain.
     @ViewBuilder
     func softTopScrollEdge() -> some View {
         if #available(iOS 26, *) {
@@ -39,7 +25,6 @@ extension View {
         }
     }
 
-    /// Pins a bar over the top of a scroll view. iOS 26 uses a safe-area bar so content can scroll beneath it.
     @ViewBuilder
     func pinnedTopBar<Bar: View>(
         spacing: CGFloat = 0,
@@ -52,7 +37,6 @@ extension View {
         }
     }
 
-    /// Zoom source for a matched navigation transition. No effect before iOS 18.
     @ViewBuilder
     func zoomTransitionSource<ID: Hashable>(id: ID, in namespace: Namespace.ID) -> some View {
         if #available(iOS 18, *) {
@@ -62,7 +46,6 @@ extension View {
         }
     }
 
-    /// Zoom presentation from a matched source. Standard presentation before iOS 18.
     @ViewBuilder
     func zoomNavigationTransition<ID: Hashable>(sourceID: ID, in namespace: Namespace.ID) -> some View {
         if #available(iOS 18, *) {
@@ -72,7 +55,6 @@ extension View {
         }
     }
 
-    /// Restores a vertical content offset on iOS 18 and later. Apply this to the `ScrollView`.
     @ViewBuilder
     func modernRestingOffset(_ request: PathScrollRequest) -> some View {
         if #available(iOS 18, *) {
@@ -82,7 +64,6 @@ extension View {
         }
     }
 
-    /// Restores a vertical content offset on iOS 17. Apply this inside the `ScrollView`.
     @ViewBuilder
     func legacyRestingOffset(_ request: PathScrollRequest) -> some View {
         if #available(iOS 18, *) {
@@ -131,8 +112,6 @@ private struct ModernRestingScrollModifier: ViewModifier {
     }
 }
 
-/// Applies a content offset on iOS 17, where `ScrollPosition` is unavailable.
-/// The anchor sits inside the scroll content so it can reach the scroll view.
 private struct LegacyScrollOffsetApplier: UIViewRepresentable {
     var request: PathScrollRequest
 

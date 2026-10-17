@@ -1,8 +1,3 @@
-//
-//  ReminderTimeEditorSheet.swift
-//  Columna
-//
-
 import SwiftUI
 
 struct ReminderTimeEditorSheet: View {

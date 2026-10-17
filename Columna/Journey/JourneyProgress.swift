@@ -1,12 +1,5 @@
-//
-//  JourneyProgress.swift
-//  Columna
-//
-
 import Foundation
 
-/// The moment of day a reader commits to during onboarding. Choosing one
-/// also seeds the daily reminder hour, which they can still edit.
 enum ReadingMoment: String, CaseIterable, Identifiable {
     case morning
     case midday
@@ -42,7 +35,6 @@ enum ReadingMoment: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Minutes from midnight for the reminder this option implies.
     var defaultReminderMinutes: Int {
         switch self {
         case .morning: 7 * 60
@@ -57,14 +49,10 @@ enum JourneyProgress {
     static let onboardingKey = "hasSeenOnboarding"
     static let startDateKey = "journeyStartDate"
     static let readingMomentKey = "readingMoment"
-    /// Longest consecutive prefix of the *current* path that is finished. 0 means none.
     static let completedDayKey = "completedCurriculumDay"
-    /// Canonical sitting ids that have been marked complete, independent of path order.
     static let completedCanonicalDaysKey = "completedCanonicalDays"
-    /// CCC part names that have already received the section-complete bonus.
     static let completedPartsKey = "completedJourneyParts"
 
-    /// Local calendar days since the journey start, 1-based, capped to the curriculum.
     static func calendarDayNumber(
         startDate: Date,
         now: Date = .now,
@@ -94,7 +82,6 @@ enum JourneyProgress {
         return count
     }
 
-    /// Next sitting on the path. Stays on the last day once the curriculum is finished.
     static func availableDayNumber(
         totalDays: Int,
         defaults: UserDefaults = .standard
@@ -103,8 +90,6 @@ enum JourneyProgress {
         return min(completedDay(in: defaults) + 1, total)
     }
 
-    /// Advances only when `day` is the next unfinished sitting, so readers can
-    /// work ahead one lesson at a time without skipping unread days.
     static func recordDayCompletion(
         _ day: Int,
         totalDays: Int = CatechismCatalog.days.count,
@@ -120,9 +105,6 @@ enum JourneyProgress {
         recordSittingCompletion(path[day - 1].canonicalDay, defaults: defaults)
     }
 
-    /// Marks a sitting complete without skipping unread Journey days. If this
-    /// sitting is the next path node, the frontier advances; otherwise XP and
-    /// streak still count and the path catches up when earlier days are done.
     static func recordSittingCompletion(
         _ canonicalDay: Int,
         defaults: UserDefaults = .standard
@@ -138,7 +120,6 @@ enum JourneyProgress {
         defaults.set(count, forKey: completedDayKey)
     }
 
-    /// Records a CCC part as celebrated. Returns false if the bonus was already given.
     @discardableResult
     static func recordPartCompletion(
         _ partName: String,
@@ -164,7 +145,6 @@ enum JourneyProgress {
         migrateCompletedDayIfNeeded()
     }
 
-    /// Seeds consecutive completions for existing installs without starting a journey.
     static func prepareStoredProgress(in defaults: UserDefaults = .standard) {
         migrateCompletedDayIfNeeded(in: defaults)
     }
@@ -176,13 +156,10 @@ enum JourneyProgress {
         defaults.set("", forKey: completedPartsKey)
     }
 
-    /// Recompute the consecutive frontier after the path order changes.
     static func syncCompletedDayWithCurrentOrder(in defaults: UserDefaults = .standard) {
         _ = completedDay(in: defaults)
     }
 
-    /// Existing installs used the calendar as the path frontier. Seed consecutive
-    /// completions so “today” stays put; new journeys start at 0.
     private static func migrateCompletedDayIfNeeded(in defaults: UserDefaults = .standard) {
         if defaults.object(forKey: completedDayKey) == nil {
             guard defaults.object(forKey: startDateKey) != nil else {

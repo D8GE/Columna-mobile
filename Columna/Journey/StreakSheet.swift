@@ -1,8 +1,3 @@
-//
-//  StreakSheet.swift
-//  Columna
-//
-
 import SwiftUI
 
 struct StreakSheet: View {
@@ -76,7 +71,6 @@ struct StreakSheet: View {
     }
 }
 
-/// Seven cells for the current week. Days with a completed sitting are checked.
 private struct StreakWeekStrip: View {
     let completedDays: [Date]
 

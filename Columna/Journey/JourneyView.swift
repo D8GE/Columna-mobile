@@ -1,16 +1,3 @@
-//
-//  JourneyView.swift
-//  Columna
-//
-//  Visual target: Docs/references/journey-vibe-ref.jpeg (Jacob’s original Duo
-//  Math screenshot; MD5 124449bf50466ec31645cf303a5d17cc). Columna
-//  parchment/bronze, not Duo pink. Tapping a sitting opens a lesson callout;
-//  the next unfinished day can start, finished days can be reread, and
-//  completing a sitting unlocks the one after. Nodes on the path are every
-//  sitting in the current CCC part (four in the Prologue, then each sitting
-//  in Christian Prayer, and so on).
-//
-
 import SwiftData
 import SwiftUI
 
@@ -22,24 +9,17 @@ struct JourneyView: View {
     @State private var showingStreak = false
     @State private var showingPillars = false
     @State private var showingReadingChoice = false
-    /// Text the loading cover is opening. Nil once the path has switched.
     @State private var readingTransition: ReadingText?
     @State private var readingTransitionID = 0
     @State private var showingGraceSheet = false
     @State private var startReadingAfterGrace = false
-    /// Seeded from persisted progress so the path is already resting on today
-    /// the first time it is laid out — no scroll happens at launch.
     @State private var pathScroll: PathScrollRequest
-    /// What the path is actually drawing. Lags `completedDay` until the
-    /// completion cover dismisses, so the checkmark and path can play then.
     @State private var displayedCompletedDay: Int
     @State private var ceremony: PathCeremony = .idle
     @State private var ceremonyToken = 0
     @State private var ceremonyGeneration = 0
     @State private var pathHaptic = PathHaptic()
     @State private var showingSections = false
-    /// Live scroll position for the return arrow. The path does not read this,
-    /// so tracking a drag does not rebuild the winding path.
     @StateObject private var scrollSample = JourneyScrollSample()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -51,11 +31,8 @@ struct JourneyView: View {
     @AppStorage(ReadingStreak.completionDaysKey) private var completionDaysRaw = ""
     @AppStorage(ReadingStreak.gracePromptDayKey) private var gracePromptDay = ""
 
-    /// Space above the winding path inside the scroll view.
     private static let pathTopPadding: CGFloat = 12
 
-    /// How far below the visible top today’s node center rests. Leaves room
-    /// for the breathing focus ring and a little parchment above it.
     private static let todayLead: CGFloat = 128
 
     init() {
@@ -69,7 +46,6 @@ struct JourneyView: View {
         ReadingText(rawValue: readingTextRaw) ?? .catechism
     }
 
-    /// Frontier of whichever course the Reading sheet last chose.
     private var completedDay: Int {
         readingText == .bible ? bibleCompletedDay : catechismCompletedDay
     }
@@ -91,12 +67,10 @@ struct JourneyView: View {
         ReadingStreak.snapshot(stored: completionDaysRaw).completedToday
     }
 
-    /// Sittings for the course the Reading sheet last chose.
     private var activeCatalog: [CurriculumDay] {
         ReadingCourse.days(for: readingText)
     }
 
-    /// Past week at the top, today in the middle, remaining section below.
     private var pathLook: JourneyPathLook {
         let catalog = activeCatalog
         switch ceremony {
@@ -115,8 +89,6 @@ struct JourneyView: View {
         }
     }
 
-    /// The day the section pill names. Stays on the sitting just finished
-    /// while its checkmark and path play, then moves on with the scroll.
     private var featuredDay: JourneyDay? {
         switch ceremony {
         case .check(let finished), .draw(let finished, _):
@@ -203,8 +175,6 @@ struct JourneyView: View {
                 displayedCompletedDay = completedDay
                 ceremony = .idle
                 selectedLessonDay = nil
-                // The cover is still up. Jump so the new path is already
-                // resting when the cover fades, instead of scrolling under it.
                 scrollToCurrentLesson(animated: readingTransition == nil)
             }
             .navigationDestination(isPresented: $showingSections) {
@@ -381,16 +351,11 @@ struct JourneyView: View {
         }
     }
 
-    /// Puts the cover up before the sheet finishes leaving. The stored text
-    /// stays put until the loading bar has filled — rebuilding the path
-    /// mid-bar stalls that animation.
     private func beginReadingTransition(to text: ReadingText) {
         readingTransitionID += 1
         readingTransition = text
     }
 
-    /// The bar has reached the end. Swap the course under the cover, let the
-    /// new path lay out, then lift the cover.
     private func commitReadingTransition() {
         guard let text = readingTransition else { return }
         let token = readingTransitionID
@@ -432,7 +397,6 @@ struct JourneyView: View {
         }
     }
 
-    /// Once per local day, after a single missed sitting.
     private func considerGracePrompt() {
         guard presentedLink == nil, presentedBible == nil else { return }
         guard readingTransition == nil else { return }
@@ -445,10 +409,6 @@ struct JourneyView: View {
         showingGraceSheet = true
     }
 
-    /// Content offset that rests today’s node just under the section pill.
-    /// Derived from the same layout constants the path draws with, so it is
-    /// correct before the first layout pass. Near the end of the path the
-    /// scroll view clamps to its maximum offset instead of overscrolling.
     private static func restingOffset(completedDay: Int) -> CGFloat {
         let catalog = ReadingCourse.days(for: ReadingCourse.storedText())
         let days = JourneyDay.visiblePath(completedDay: completedDay, catalog: catalog)
@@ -458,8 +418,6 @@ struct JourneyView: View {
         return max(0, centerY - todayLead)
     }
 
-    /// After a sitting is completed the path window shifts and the next day
-    /// glides into place.
     private func scrollToCurrentLesson(animated: Bool = true) {
         let offset = Self.restingOffset(completedDay: displayedCompletedDay)
         pathScroll = PathScrollRequest(
@@ -469,8 +427,6 @@ struct JourneyView: View {
         )
     }
 
-    /// The journey path is uncovered again. If a sitting was finished while
-    /// a reader, the sections list, or Pillars was up, play it now.
     private func noteCoverEnded() {
         guard presentedLink == nil, presentedBible == nil, !showingSections, !showingPillars else { return }
         guard completedDay > displayedCompletedDay else { return }
@@ -559,7 +515,6 @@ struct JourneyView: View {
         return "\(displayedStreak) \(unit) streak. \(today) Opens streak details."
     }
 
-    /// Duo-style unit banner — the rounded hill at the top of the path.
     private var header: some View {
         HStack(alignment: .center, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
@@ -609,19 +564,15 @@ private struct JourneyWindingPath: View {
     let onDismiss: () -> Void
     let onStart: (JourneyDay) -> Void
 
-    /// Duo Math packs nodes tightly; keep this airier.
     static let spacing: CGFloat = 156
     private var spacing: CGFloat { Self.spacing }
     private let amplitude: CGFloat = 96
     private let calloutWidth: CGFloat = 252
 
-    /// Days whose callout is still dismissing. Dropping z-order immediately
-    /// lets the bubble slide under the next node while it fades.
     @State private var elevatedDays: Set<Int> = []
     @State private var elevationToken = 0
     @State private var pendingElevationRemoval: (day: Int, token: Int)?
 
-    /// Vertical center of the node at `index`, in the path’s own coordinates.
     static func nodeCenterY(index: Int) -> CGFloat {
         CGFloat(index) * spacing + spacing / 2
     }
@@ -672,9 +623,6 @@ private struct JourneyWindingPath: View {
                             )
                         }
                     }
-                    // Keep the bubble’s scale transition in the node’s geometry.
-                    // Without this, insertion inherits the path position and the
-                    // bubble flies in from the top of the page.
                     .geometryGroup()
                     .position(node)
                     .zIndex(elevatedDays.contains(day.number) || day.number == selectedDayNumber ? 2 : 0)
@@ -703,7 +651,6 @@ private struct JourneyWindingPath: View {
     }
 
     private var pathHeight: CGFloat {
-        // Room for today’s focus rings past the last node’s center.
         max(CGFloat(days.count) * spacing, 280) + 20
     }
 
@@ -799,7 +746,6 @@ private struct JourneyWindingPath: View {
 
             let startY = positions[pocket.start].y
             let endY = positions[pocket.end].y
-            // Sit in the body of the pocket, a little below center.
             let quoteY = startY + (endY - startY) * 0.62
             let pathX = xPosition(index: (quoteY - spacing / 2) / spacing, width: width)
             let pocketWidth = pocket.pathOnRight
@@ -821,10 +767,6 @@ private struct JourneyWindingPath: View {
         }
     }
 
-    /// The bubble is an overlay of its node, not an offset from the top of the
-    /// path. A spacer reserves the node’s height so the caret clears the day
-    /// instead of the card sitting on top of it. Offset from the path origin
-    /// animates from zero, which is what made the pop fly in from the top.
     @ViewBuilder
     private func anchoredCallout(day: JourneyDay, node: CGPoint, placeBelow: Bool, width: CGFloat) -> some View {
         let calloutX = clampedCalloutX(nodeX: node.x, width: width, calloutWidth: calloutWidth)
@@ -861,13 +803,11 @@ private struct JourneyWindingPath: View {
             .allowsHitTesting(false)
     }
 
-    /// Layout height of the node, including the lip above and below the face.
     private func calloutFrameHeight(for day: JourneyDay) -> CGFloat {
         let diameter: CGFloat = (day.isCurrent || (day.isCompleted && day.isOnCurriculum)) ? 88 : 80
         return diameter + JourneyDayNode.lipDepth * 2
     }
 
-    /// Distance from the face center to the near edge of the bubble.
     private func calloutCenterClearance(for day: JourneyDay) -> CGFloat {
         let radius: CGFloat = day.isCurrent ? 61 : 40 + JourneyDayNode.lipDepth
         return radius + 10
@@ -891,7 +831,6 @@ private struct JourneyWindingPath: View {
     }
 }
 
-/// Circle face sitting on a darker lip, the same press as `ColumnaPrimaryButtonStyle`.
 private struct JourneyDayButtonStyle: ButtonStyle {
     var lip: Color
     var diameter: CGFloat
@@ -983,8 +922,6 @@ private struct JourneyDayNode: View {
     var playsAwaken = false
     let action: () -> Void
 
-    /// How far the face sits above its darker lip. Same construction as the
-    /// onboarding Continue button, a little deeper so it reads on a circle.
     static let lipDepth: CGFloat = 6
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -1083,12 +1020,8 @@ private struct JourneyDayNode: View {
         }
     }
 
-    /// The lip hangs below the face, so a ring centered on the face sits high
-    /// of the button. Half the lip depth centers it on the face and its shadow.
     private var focusRingOffset: CGFloat { Self.lipDepth / 2 }
 
-    /// Outer ring that breathes in place. Drawn on a timeline so layout
-    /// position is never part of an animation transaction.
     @ViewBuilder
     private var currentFocusRing: some View {
         let ring = Circle()
@@ -1114,12 +1047,10 @@ private struct JourneyDayNode: View {
         }
     }
 
-    /// Completed curriculum days share today’s fill, without the focus rings.
     private var isAccented: Bool {
         day.isCurrent || showsCompletionCheck
     }
 
-    /// Past sittings keep their curriculum number in the path; only the glyph changes.
     private var showsCompletionCheck: Bool {
         day.isCompleted && day.isOnCurriculum
     }
@@ -1157,8 +1088,6 @@ private struct JourneyDayNode: View {
     }
 }
 
-/// Duo-style lesson bubble on the path. The next unfinished sitting can start,
-/// finished sittings can be reread, and later sittings stay locked.
 private struct LessonStartCallout: View {
     let day: JourneyDay
     let caretOffset: CGFloat
@@ -1291,7 +1220,6 @@ private struct LessonCalloutCaret: Shape {
         .modelContainer(for: [Reflection.self, ReaderPreferences.self], inMemory: true)
 }
 
-/// How far the journey path has drawn the latest completion.
 private enum PathCeremony: Equatable {
     case idle
     case check(finishedDay: Int)
@@ -1312,9 +1240,7 @@ private struct PathHaptic: Equatable {
 
 private struct JourneyPathLook {
     var days: [JourneyDay]
-    /// Node index the settled bronze stroke reaches, inclusive.
     var fillIndex: Int
-    /// While set, bronze trim grows from `fillIndex` to this index.
     var drawingToIndex: Int?
     var drawProgress: CGFloat
     var sealingDay: Int?
@@ -1339,8 +1265,6 @@ private struct JourneyPathLook {
         )
     }
 
-    /// The sitting that just finished shows its check. The next day stays
-    /// unlit until the path between them has drawn.
     static func sealing(
         finishedDay: Int,
         drawProgress: CGFloat?,
@@ -1365,13 +1289,9 @@ private struct JourneyPathLook {
     }
 }
 
-/// Where the journey scroll view currently sits, in the path’s layout space.
-/// Updated from UIKit so a drag does not invalidate the path.
 private final class JourneyScrollSample: ObservableObject {
     @Published private(set) var offsetY: CGFloat = 0
     @Published private(set) var viewportHeight: CGFloat = 0
-    /// Set once the person actually drags the path, so the opening glide and
-    /// the completion scroll do not flash the return arrow.
     @Published private(set) var userHasScrolled = false
 
     func update(offsetY: CGFloat, viewportHeight: CGFloat) {
@@ -1389,8 +1309,6 @@ private final class JourneyScrollSample: ObservableObject {
     }
 }
 
-/// Sits at the top of the journey scroll content and reports how far that
-/// point has moved above the scroll view. The same space `restingOffset` uses.
 private struct JourneyScrollProbe: UIViewRepresentable {
     var sample: JourneyScrollSample
 
@@ -1476,7 +1394,6 @@ private struct JourneyScrollProbe: UIViewRepresentable {
             }
         }
 
-        /// Wait until the content view has been positioned for this offset.
         private func scheduleReport() {
             guard !reportScheduled else { return }
             reportScheduled = true
@@ -1506,8 +1423,6 @@ private struct JourneyScrollProbe: UIViewRepresentable {
     }
 }
 
-/// Small arrow just above the tab bar. Appears once the current sitting has
-/// left the screen, and scrolls back to it.
 private struct ReturnToPlaceArrow: View {
     @ObservedObject var sample: JourneyScrollSample
     var nodeY: CGFloat
@@ -1516,8 +1431,6 @@ private struct ReturnToPlaceArrow: View {
 
     @State private var shown = false
     @State private var pointsUp = true
-    /// Launch applies the resting offset after the first layout sample.
-    /// Ignore that jump so the arrow does not flash on the way to today.
     @State private var hasSeenHome = false
 
     var body: some View {
@@ -1559,8 +1472,6 @@ private struct ReturnToPlaceArrow: View {
         .onAppear(perform: refresh)
     }
 
-    /// Center of the current sitting, compared with the visible scroll view.
-    /// A dead zone keeps the arrow from flickering as the node crosses an edge.
     private func refresh() {
         let viewport = sample.viewportHeight
         guard viewport > 1 else { return }
@@ -1589,7 +1500,6 @@ private struct ReturnToPlaceArrow: View {
     }
 }
 
-/// Checkmark entrance: a small turn and rise, then it settles.
 private struct SealGlyphMotion: ViewModifier, Animatable {
     var progress: CGFloat
 

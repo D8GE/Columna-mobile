@@ -1,11 +1,3 @@
-//
-//  OnboardingZoomStep.swift
-//  Columna
-//
-//  Live vatican.va preview so the reader can set page zoom before the
-//  first sitting. The same preference drives the in-app reader.
-//
-
 import SwiftData
 import SwiftUI
 

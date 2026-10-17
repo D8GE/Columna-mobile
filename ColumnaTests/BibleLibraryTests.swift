@@ -1,12 +1,3 @@
-//
-//  BibleLibraryTests.swift
-//  ColumnaTests
-//
-//  The bundled 1899 Douay-Rheims and the sitting plan that walks it.
-//  Run on a Mac with Xcode:
-//    xcodebuild test -scheme Columna -destination 'platform=iOS Simulator,name=iPhone 16'
-//
-
 import XCTest
 @testable import Columna
 

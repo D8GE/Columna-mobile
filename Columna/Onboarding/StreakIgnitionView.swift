@@ -1,14 +1,3 @@
-//
-//  StreakIgnitionView.swift
-//  Columna
-//
-//  The flame lighting. A staged sequence — ignite, roll the number, reveal the
-//  week — with haptics on each beat. Used in onboarding and after a sitting
-//  that extends the streak. When the reading was skipped the flame stays unlit
-//  and the count stays at zero; nothing is celebrated that was not done.
-//  Reduced Motion jumps straight to the resting state.
-//
-
 import SwiftUI
 
 struct StreakIgnitionView: View {
@@ -23,8 +12,6 @@ struct StreakIgnitionView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var phase: Phase = .idle
-    /// Starts at yesterday's streak so the roll extends the existing count
-    /// instead of counting up from zero. Day 1 still begins at 0.
     @State private var count: Int
 
     init(
@@ -115,8 +102,6 @@ struct StreakIgnitionView: View {
         .task { await runSequence() }
     }
 
-    // MARK: Pieces
-
     private var flame: some View {
         ZStack {
             if isLit {
@@ -204,8 +189,6 @@ struct StreakIgnitionView: View {
         return "Finish Day 1 from the Journey to light it. Each sitting unlocks the next."
     }
 
-    // MARK: Sequence
-
     private func runSequence() async {
         if reduceMotion {
             count = isLit ? max(streakCount, 1) : 0
@@ -230,10 +213,6 @@ struct StreakIgnitionView: View {
     }
 }
 
-// MARK: - Week strip
-
-/// Seven cells for the current week. Today either carries a check (lit) or an
-/// empty ring (unlit); the rest are quiet stones. Cells fade up in order.
 private struct WeekStrip: View {
     let isLit: Bool
     var completedDays: [Date] = []
@@ -330,10 +309,6 @@ private struct WeekStrip: View {
     }
 }
 
-// MARK: - Embers
-
-/// A few embers drifting up from the flame. Deterministic per frame so it
-/// never accumulates state; each ember loops on its own period.
 private struct EmberField: View {
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 40)) { context in

@@ -33,9 +33,6 @@ CACHE_DIR = ROOT / "scripts" / ".cache"
 DEFAULT_ZIP = CACHE_DIR / "engDRA_usfm.zip"
 SOURCE_URL = "https://ebible.org/Scriptures/engDRA_usfm.zip"
 
-# Catholic canonical order. eBible's zip numbers the deuterocanon after the
-# prophets; the plan and the book list follow the Douay-Rheims order instead.
-# dr_name is the Challoner name. common_name is the name most readers expect.
 BOOKS: list[tuple[str, str, str, str]] = [
     ("GEN", "Genesis", "Genesis", "old"),
     ("EXO", "Exodus", "Exodus", "old"),
@@ -112,18 +109,10 @@ BOOKS: list[tuple[str, str, str, str]] = [
     ("REV", "Apocalypse", "Revelation", "new"),
 ]
 
-# A sitting is at most this many chapters, and never crosses a book.
 MAX_CHAPTERS = 4
-# Stop before adding a chapter that would push the sitting past this many
-# verses, so a run of long chapters is not four full chapters of dense prose.
 VERSE_CAP = 160
-# A single chapter this long is its own sitting. In engDRA that is Psalm 118
-# (Vulgate; Hebrew 119), 176 verses. The next longest chapter is Psalm 77
-# at 72, which still shares a sitting.
 SOLO_VERSES = 150
 
-# 1899 readings used to refuse a bad parse. The verse text is the whole verse
-# as printed, including a Latin superscription when Challoner numbered it.
 SPOT_VERSES: dict[tuple[str, int, int], str] = {
     ("JHN", 1, 1): "In the beginning was the Word, and the Word was with God, and the Word was God.",
     ("GEN", 1, 1): "In the beginning God created heaven, and earth.",
@@ -503,7 +492,6 @@ def psalm_title(chapters: list[dict], start: int, end: int) -> str:
     if all(label.isdigit() for label in labels):
         numbers = [int(label) for label in labels]
         if numbers == list(range(numbers[0], numbers[0] + len(numbers))):
-            # Psalms 1–8 and 148–150 use the same number in both systems.
             if numbers[0] == start and numbers[-1] == end:
                 return f"Psalms {chapter_span(start, end)}"
             hebrew = str(numbers[0]) if numbers[0] == numbers[-1] else f"{numbers[0]}\u2013{numbers[-1]}"

@@ -1,10 +1,3 @@
-//
-//  AddReflectionSheet.swift
-//  Columna
-//
-//  Compose a note after a sitting and persist it with SwiftData.
-//
-
 import SwiftData
 import SwiftUI
 

@@ -1,13 +1,3 @@
-//
-//  ReadingChoiceSheet.swift
-//  Columna
-//
-//  Chooses which course the Journey follows. Swipe between the Catechism
-//  and the Bible the same way Pillars moves between parts. The path stays
-//  put until Done; a changed choice is committed then, under a short
-//  loading cover.
-//
-
 import SwiftUI
 
 enum ReadingText: String, CaseIterable, Identifiable {
@@ -43,11 +33,8 @@ enum ReadingText: String, CaseIterable, Identifiable {
 struct ReadingChoiceSheet: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(ReadingText.storageKey) private var committedRaw = ReadingText.catechism.rawValue
-    /// What the pager is showing. Stays local so the Journey does not switch
-    /// until Done commits a different text.
     @State private var draftRaw: String
 
-    /// Called only when Done confirms a different text than the one stored.
     var onCommit: (ReadingText) -> Void
 
     init(onCommit: @escaping (ReadingText) -> Void) {
@@ -148,8 +135,6 @@ struct ReadingChoiceSheet: View {
         }
     }
 
-    /// Swiping the sheet away leaves the stored text alone. Done is the
-    /// only way a new choice reaches the Journey.
     private func confirm() {
         let chosen = draft
         if chosen.rawValue != committedRaw {
@@ -159,11 +144,8 @@ struct ReadingChoiceSheet: View {
     }
 }
 
-/// Covers the Journey while a newly chosen text takes over the path.
 struct ReadingTransitionScreen: View {
     let text: ReadingText
-    /// Fires once the bar has filled. The course swap waits for this so the
-    /// path rebuild cannot stall the bar.
     var onFilled: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -205,14 +187,11 @@ struct ReadingTransitionScreen: View {
         .task {
             if reduceMotion {
                 revealed = true
-                // The sheet is still leaving. Wait it out, then hand off.
                 try? await Task.sleep(for: .milliseconds(420))
                 guard !Task.isCancelled else { return }
                 reportFilled()
                 return
             }
-            // Start after the sheet's dismiss transaction so that animation
-            // cannot stretch or restart the bar.
             await Task.yield()
             guard !Task.isCancelled else { return }
             startedAt = .now
@@ -232,16 +211,12 @@ struct ReadingTransitionScreen: View {
     }
 }
 
-/// Fills on a clock instead of a layout animation. Animating the capsule's
-/// width was restarted by the Journey's path update, so the bar lagged
-/// behind the cover.
 private struct ReadingTransitionBar: View {
     var startedAt: Date?
     var reduceMotion: Bool
 
     static let barDuration: TimeInterval = 1.12
     private static let trackWidth: CGFloat = 132
-    /// A bronze nub so the empty track does not look broken on the first tick.
     private static let minimumProgress: Double = 8 / 132
 
     var body: some View {
@@ -259,7 +234,6 @@ private struct ReadingTransitionBar: View {
                     transaction.animation = nil
                 }
         }
-        // A view created paused does not always start scheduling when `paused` flips.
         .id(startedAt == nil)
     }
 
@@ -267,8 +241,6 @@ private struct ReadingTransitionBar: View {
         guard !reduceMotion else { return 1 }
         guard let startedAt else { return Self.minimumProgress }
         let t = min(max(date.timeIntervalSince(startedAt) / Self.barDuration, 0), 1)
-        // Ease-out, measured from the nub. Ease-in held the bar at its
-        // minimum width for the first part of the cover, which read as lag.
         let eased = 1 - pow(1 - t, 3)
         return Self.minimumProgress + (1 - Self.minimumProgress) * eased
     }

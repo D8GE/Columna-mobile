@@ -1,12 +1,3 @@
-//
-//  CatechismCatalog.swift
-//  Columna
-//
-//  Loads paragraph → Vatican page ranges and the day curriculum.
-//  Body text of the CCC is never stored — only numbers, titles, and page codes.
-//  The path can place Christian Prayer immediately after the Prologue.
-//
-
 import Foundation
 
 struct VaticanPageMapFile: Decodable {
@@ -27,7 +18,6 @@ struct JourneyCurriculumFile: Decodable {
 
 struct CurriculumDay: Decodable, Identifiable, Hashable {
     let day: Int
-    /// Stable sitting id from the bundled curriculum, independent of path order.
     let canonicalDay: Int
     let from: Int
     let to: Int
@@ -94,7 +84,6 @@ struct CurriculumDay: Decodable, Identifiable, Hashable {
     }
 }
 
-/// Consecutive curriculum days that share a CCC heading (title + part).
 struct CatechismSection: Identifiable, Hashable {
     let startDay: Int
     var id: Int { startDay }
@@ -132,7 +121,6 @@ struct CatechismSection: Identifiable, Hashable {
         completedDay < totalDays && contains(day: availableDay)
     }
 
-    /// Open the next unfinished sitting when this section is in progress; otherwise the first day.
     func landingDay(availableDay: Int, completedDay: Int, totalDays: Int) -> Int {
         containsCurrent(availableDay: availableDay, completedDay: completedDay, totalDays: totalDays)
             ? availableDay
@@ -153,7 +141,6 @@ struct CatechismPartOutline: Identifiable, Hashable {
     }
 }
 
-/// Celebration payload after the last sitting of a CCC part (Prologue, Christian Prayer, …).
 struct JourneySectionCompletion: Hashable {
     let finishedPartName: String
     let nextPartName: String?
@@ -163,7 +150,6 @@ struct JourneySectionCompletion: Hashable {
 enum JourneyPartOrder {
     static let prayerFirstKey = "startsWithChristianPrayer"
 
-    /// Printed CCC order unless the reader opts to place Christian Prayer after the Prologue.
     static func startsWithChristianPrayer(in defaults: UserDefaults = .standard) -> Bool {
         guard defaults.object(forKey: prayerFirstKey) != nil else { return false }
         return defaults.bool(forKey: prayerFirstKey)
@@ -185,7 +171,6 @@ enum CatechismCatalog {
 
     static var partsOutline: [CatechismPartOutline] { groupedParts(from: sections) }
 
-    /// Printed-order sittings for a CCC pillar. Independent of Journey path order.
     static func sittings(in part: CatechismPart) -> [CurriculumDay] {
         curriculum.days.filter { $0.part == part.catalogName }
     }
@@ -200,7 +185,6 @@ enum CatechismCatalog {
         partsOutline.first { $0.contains(day: day) }
     }
 
-    /// Non-nil when every sitting in the part that contains `canonicalDay` is finished.
     static func sectionCompletion(afterFinishingCanonicalDay canonicalDay: Int) -> JourneySectionCompletion? {
         guard let sitting = days.first(where: { $0.canonicalDay == canonicalDay }) else { return nil }
         guard let finished = part(containingDay: sitting.day) else { return nil }
@@ -261,7 +245,6 @@ enum CatechismCatalog {
         return path[lower..<upper]
     }
 
-    /// Binary search of compact Wikipedia TOC ranges.
     static func pageCode(forParagraph paragraph: Int) -> String? {
         let ranges = pageMap.ranges
         var low = 0

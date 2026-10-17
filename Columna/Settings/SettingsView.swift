@@ -1,8 +1,3 @@
-//
-//  SettingsView.swift
-//  Columna
-//
-
 import SwiftData
 import SwiftUI
 
@@ -160,7 +155,6 @@ struct SettingsView: View {
     }
 }
 
-/// Requires typing RESTART so a destructive reset is not a single tap.
 private struct RestartJourneyConfirmationSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var confirmationText: String
@@ -244,8 +238,6 @@ private struct RestartJourneyConfirmationSheet: View {
     }
 }
 
-/// Bronze card at the top of Settings: where the reader stands on the path,
-/// with the streak and XP they have earned getting there.
 private struct SettingsHero: View {
     let completedSittings: Int
     let totalSittings: Int
@@ -354,7 +346,6 @@ private struct SettingsHero: View {
     }
 }
 
-/// Closing mark of the sheet: the Columna column, the name, and the build.
 private struct SettingsFooter: View {
     var body: some View {
         VStack(spacing: 10) {
@@ -385,8 +376,6 @@ private struct SettingsFooter: View {
     }
 }
 
-/// The app mark drawn from `columna-logo-dark`, whose white column on black is
-/// used as a luminance mask so the glyph can take a parchment-friendly tint.
 private struct ColumnaLogoGlyph: View {
     let size: CGFloat
     let tint: Color

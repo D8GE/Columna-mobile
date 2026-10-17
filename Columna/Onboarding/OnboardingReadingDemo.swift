@@ -1,12 +1,3 @@
-//
-//  OnboardingReadingDemo.swift
-//  Columna
-//
-//  The Day 1 Prologue sitting, live from vatican.va, inside onboarding. The
-//  reader sees the real thing before deciding anything. Skip and Complete
-//  both move on; only Complete lights the flame.
-//
-
 import SwiftData
 import SwiftUI
 

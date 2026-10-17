@@ -1,10 +1,3 @@
-//
-//  SectionsView.swift
-//  Columna
-//
-//  Overview of CCC headings and their journey days. Future sections stay locked.
-//
-
 import SwiftData
 import SwiftUI
 
