@@ -35,3 +35,7 @@ fastlane/test_output
 
 # Downloaded engDRA USFM. The generated JSON in Columna/Bible is committed.
 scripts/.cache/
+
+# Python
+__pycache__/
+*.pyc
