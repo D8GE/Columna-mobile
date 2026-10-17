@@ -1,11 +1,3 @@
-//
-//  ColumnaButtonStyles.swift
-//  Columna
-//
-//  Physical-feeling pills: a face sitting on a darker lip. Pressing sinks the
-//  face into the lip instead of dimming it.
-//
-
 import SwiftUI
 
 struct ColumnaPrimaryButtonStyle: ButtonStyle {
@@ -79,7 +71,6 @@ struct ColumnaDestructiveButtonStyle: ButtonStyle {
     }
 }
 
-/// Plain control that ticks on finger-down. Used for onboarding buttons that are not pills.
 struct ColumnaTapHapticStyle: ButtonStyle {
     var feedback: SensoryFeedback = .impact(weight: .light, intensity: 0.85)
     var dimsOnPress = true
@@ -94,7 +85,6 @@ struct ColumnaTapHapticStyle: ButtonStyle {
 }
 
 extension ColumnaPrimaryButtonStyle {
-    /// Commit buttons in onboarding: a firm tap as the finger goes down.
     static let onboarding = ColumnaPrimaryButtonStyle(
         pressHaptic: .impact(weight: .medium, intensity: 1)
     )
@@ -106,7 +96,6 @@ extension ColumnaSecondaryButtonStyle {
     )
 }
 
-/// Face of a capsule sits on a darker lip. Pressing slides the face down into it.
 struct SectionPillButtonStyle: ButtonStyle {
     var lip: Color = ColumnaPalette.bronzeEdge
     var lipDepth: CGFloat = 3.5

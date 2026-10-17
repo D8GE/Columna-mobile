@@ -1,12 +1,3 @@
-//
-//  CatechismReaderView.swift
-//  Columna
-//
-//  In-app WKWebView for official CCC pages, presented as a full-screen
-//  page. Top and bottom chrome scoop inward where they meet the site.
-//  Catechism body text stays on vatican.va.
-//
-
 import SwiftData
 import SwiftUI
 import WebKit
@@ -138,8 +129,6 @@ struct CatechismReaderView: View {
         canonicalDay ?? dayNumber.flatMap { CatechismCatalog.day($0)?.canonicalDay }
     }
 
-    /// A sitting can be marked complete once. Rereads, including lookup from
-    /// Pillars, do not award XP or extend the streak again.
     private var canMarkComplete: Bool {
         guard let canonical = resolvedCanonicalDay else { return true }
         return !JourneyProgress.completedCanonicalDays().contains(canonical)
@@ -212,8 +201,6 @@ struct CatechismReaderView: View {
     }
 }
 
-/// Awards captured at Mark complete, presented as the cover item so the
-/// celebration is not built from the previous render’s zeros.
 struct SittingFinish: Identifiable {
     let id = UUID()
     let earnedXP: Int
@@ -300,8 +287,6 @@ struct PostReadingCover: View {
     }
 }
 
-/// Parchment chrome whose inner edge scoops around the page — concave
-/// corners where the bar meets the website.
 struct ReaderChromeInwardEdge: Shape {
     enum Edge {
         case top
@@ -364,8 +349,6 @@ enum CatechismPageLoad: Equatable {
     case unavailable
 }
 
-/// Shared vatican.va frame. Also embedded in onboarding for the Day 1 demo.
-/// Reading size always comes from the SwiftData `ReaderPreferences` row.
 struct CatechismWebView: View {
     let url: URL
     @Binding var pageLoad: CatechismPageLoad
@@ -459,8 +442,6 @@ private struct CatechismWebViewRepresentable: UIViewRepresentable {
     }
 
     final class Coordinator: NSObject, WKNavigationDelegate {
-        /// A hung vatican.va request never fails on its own. Stop waiting and
-        /// surface the connection state instead of a blank page.
         static let connectionTimeout: TimeInterval = 20
 
         var url: URL
@@ -495,9 +476,6 @@ private struct CatechismWebViewRepresentable: UIViewRepresentable {
             ReaderZoom.textSizeScript(percent: ReaderZoom.textSizePercent(for: readingSize))
         }
 
-        /// Runs at document start so the first paint already uses the chosen
-        /// size, and is refreshed whenever the size changes so in-page
-        /// navigation (Previous / Next links) keeps it.
         func installTextSizeScript(in controller: WKUserContentController) {
             controller.removeAllUserScripts()
             controller.addUserScript(

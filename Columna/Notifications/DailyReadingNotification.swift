@@ -1,10 +1,3 @@
-//
-//  DailyReadingNotification.swift
-//  Columna
-//
-//  One local reminder each day, at the hour chosen in onboarding or Settings.
-//
-
 import Foundation
 import UserNotifications
 
@@ -51,7 +44,6 @@ enum DailyReadingNotification {
         await addRequest(minutes: minutes)
     }
 
-    /// Re-schedules when already allowed; asks once if the system has never decided.
     static func syncOnLaunch() async {
         let minutes = storedMinutes()
         let status = await UNUserNotificationCenter.current().notificationSettings()
@@ -90,8 +82,6 @@ enum DailyReadingNotification {
     }
 }
 
-/// A one-shot 10 PM nudge for a day that still has no completed sitting.
-/// Separate from the repeating reminder the user picks in onboarding or Settings.
 enum StreakNightNotification {
     static let identifier = "columna.streak-night"
     static let hour = 22
@@ -127,8 +117,6 @@ enum StreakNightNotification {
             .removePendingNotificationRequests(withIdentifiers: [identifier])
     }
 
-    /// Tonight at 10 if today’s sitting is still open and 10 has not passed.
-    /// Otherwise tomorrow at 10, which replaces a nudge the user already beat.
     static func nextFireDate(completedToday: Bool, now: Date, calendar: Calendar) -> Date? {
         guard let tonight = fireDate(daysFromToday: 0, now: now, calendar: calendar) else { return nil }
         if !completedToday, now < tonight {

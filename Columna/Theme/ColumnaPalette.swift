@@ -1,17 +1,10 @@
-//
-//  ColumnaPalette.swift
-//  Columna
-//
-
 import SwiftUI
 import UIKit
 
 enum ColumnaPalette {
-    /// Light-mode page colors, fixed so a reading surface can stay light in Dark Mode.
     static let parchmentLight = Color(uiColor: Light.parchment)
     static let inkLight = Color(uiColor: Light.ink)
 
-    // Shared chrome — follows the app appearance toggle
     static let parchment = Color(uiColor: .columnaAdaptive(
         light: Light.parchment,
         dark: UIColor(red: 0.12, green: 0.10, blue: 0.08, alpha: 1)
@@ -36,17 +29,14 @@ enum ColumnaPalette {
         light: UIColor(red: 0.78, green: 0.70, blue: 0.58, alpha: 1),
         dark: UIColor(red: 0.38, green: 0.32, blue: 0.26, alpha: 1)
     ))
-    /// Opaque stand-in for stone at 35% over parchment (locked Journey nodes).
     static let stoneMuted = Color(uiColor: .columnaAdaptive(
         light: UIColor(red: 0.90, green: 0.86, blue: 0.78, alpha: 1),
         dark: UIColor(red: 0.21, green: 0.18, blue: 0.14, alpha: 1)
     ))
-    /// Darker lip under locked Journey nodes, the same step the bronze pills use.
     static let stoneEdge = Color(uiColor: .columnaAdaptive(
         light: UIColor(red: 0.74, green: 0.66, blue: 0.54, alpha: 1),
         dark: UIColor(red: 0.14, green: 0.12, blue: 0.10, alpha: 1)
     ))
-    /// Opaque stand-in for inkMuted at 35% over stoneMuted (locked Journey stars).
     static let inkOnStoneMuted = Color(uiColor: .columnaAdaptive(
         light: UIColor(red: 0.74, green: 0.69, blue: 0.62, alpha: 1),
         dark: UIColor(red: 0.39, green: 0.35, blue: 0.30, alpha: 1)
@@ -64,13 +54,10 @@ enum ColumnaPalette {
         dark: UIColor(red: 0.48, green: 0.66, blue: 0.50, alpha: 1)
     ))
 
-    // Journey path — parchment field, column / bronze accents (not Duo pink)
     static let bronze = Color(red: 0.78, green: 0.58, blue: 0.32)
     static let bronzeDeep = Color(red: 0.62, green: 0.42, blue: 0.20)
-    /// Darker lip under bronze chrome so pills read as physical buttons.
     static let bronzeEdge = Color(red: 0.46, green: 0.28, blue: 0.12)
     static let journeyHeader = Color(red: 0.82, green: 0.72, blue: 0.52)
-    /// Cream that stays light in Dark Mode so type on bronze stays readable.
     static let onBronze = Color(red: 0.98, green: 0.95, blue: 0.88)
 }
 

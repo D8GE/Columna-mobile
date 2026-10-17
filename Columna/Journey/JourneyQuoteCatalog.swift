@@ -1,11 +1,3 @@
-//
-//  JourneyQuoteCatalog.swift
-//  Columna
-//
-//  Short lines for the empty pockets of the winding path. Bundled on-device
-//  and keyed to each 10-day Course section so they never shuffle.
-//
-
 import Foundation
 
 struct JourneyQuote: Decodable, Hashable {

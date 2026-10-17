@@ -1,22 +1,9 @@
-//
-//  CatechismSource.swift
-//  Columna
-//
-//  Maps journey days and CCC parts to official vatican.va pages.
-//  Never scrape or bundle Catechism body text.
-//
-//  Journey days use vatican-page-map.json (Wikipedia CCC TOC lookup:
-//  paragraph → ENG0015 `__P{page}.HTM`).
-//
-
 import Foundation
 
-/// Official English Catechism pages hosted by the Holy See.
 enum CatechismSource {
     static let englishArchive = URL(string: "https://www.vatican.va/archive/ENG0015/")!
     static let defaultPage = URL(string: "https://www.vatican.va/archive/ENG0015/_INDEX.HTM")!
 
-    /// Day → Vatican page for that sitting’s first paragraph.
     static func url(forDay day: Int) -> URL {
         if let chunk = CatechismCatalog.day(day) {
             return vaticanPage(code: chunk.page)
@@ -36,7 +23,6 @@ enum CatechismSource {
     }
 }
 
-/// Identifiable wrapper so SwiftUI can present the in-app reader as a page.
 struct CatechismLink: Identifiable, Hashable {
     let id = UUID()
     let url: URL

@@ -1,11 +1,3 @@
-//
-//  ReadingExitWarningView.swift
-//  Columna
-//
-//  Full-screen check before leaving a sitting that has already been open
-//  for a few seconds. Continue returns to the page; Exit closes it.
-//
-
 import SwiftUI
 
 struct ReadingExitWarningView: View {
@@ -14,7 +6,6 @@ struct ReadingExitWarningView: View {
     let onContinue: () -> Void
     let onExit: () -> Void
 
-    /// Close asks first once a sitting has been open at least this long.
     static let minimumOpenInterval: TimeInterval = 5
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

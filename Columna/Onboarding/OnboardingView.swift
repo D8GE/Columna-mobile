@@ -1,12 +1,3 @@
-//
-//  OnboardingView.swift
-//  Columna
-//
-//  Five short steps behind one progress bar: what this is, when you'll read,
-//  how large the Holy See's page should be, a live Day 1 sitting, then the
-//  first flame. The reader meets the real text before being asked to commit.
-//
-
 import SwiftData
 import SwiftUI
 
@@ -126,8 +117,6 @@ struct OnboardingView: View {
     }
 }
 
-/// Filled track that springs forward on each step. Goal-gradient: the closer
-/// the end looks, the more likely people push through.
 struct OnboardingProgressBar: View {
     let progress: Double
 
@@ -154,8 +143,6 @@ struct OnboardingProgressBar: View {
         .accessibilityValue("\(Int(progress * 100)) percent")
     }
 }
-
-// MARK: - Step 1: Welcome
 
 private struct OnboardingWelcomeStep: View {
     let onContinue: () -> Void
@@ -285,8 +272,6 @@ private struct BreathingModifier: ViewModifier {
         }
     }
 }
-
-// MARK: - Step 2: Reading moment
 
 private struct OnboardingMomentStep: View {
     @Binding var selection: String

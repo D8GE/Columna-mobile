@@ -1,11 +1,3 @@
-//
-//  ReadingCourse.swift
-//  Columna
-//
-//  Which sitting list the Journey path draws. The Catechism and the Bible
-//  share the path, the streak, and the XP award. Each keeps its own plan.
-//
-
 import Foundation
 
 enum ReadingCourse {

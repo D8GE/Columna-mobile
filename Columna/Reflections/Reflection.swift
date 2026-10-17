@@ -1,10 +1,3 @@
-//
-//  Reflection.swift
-//  Columna
-//
-//  A note written after a sitting. Stored locally with SwiftData.
-//
-
 import Foundation
 import SwiftData
 

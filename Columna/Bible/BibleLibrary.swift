@@ -1,12 +1,3 @@
-//
-//  BibleLibrary.swift
-//  Columna
-//
-//  Bundled 1899 Douay-Rheims and the sitting plan that walks it.
-//  scripts/build_douay_rheims.py regenerates both JSON files.
-//  The app never downloads Scripture.
-//
-
 import Foundation
 
 struct DouayRheimsLibrary: Decodable, Equatable {
@@ -43,11 +34,8 @@ struct BibleBook: Decodable, Equatable, Identifiable {
 struct BibleChapter: Decodable, Equatable {
     let chapter: Int
     let verseCount: Int
-    /// Hebrew psalm this Vulgate psalm opens on. Absent outside the Psalter.
     let hebrewPsalm: Int?
-    /// What to show in parentheses: "23", "9–10", "116:1–9".
     let hebrewLabel: String?
-    /// Present for the Vulgate psalms that split or merge a Hebrew psalm.
     let hebrewRanges: [HebrewVerseRange]?
     let verses: [BibleVerse]
 
@@ -63,7 +51,6 @@ struct HebrewVerseRange: Decodable, Equatable {
     let fromVerse: Int
     let toVerse: Int
     let hebrewPsalm: Int
-    /// Nil when the Latin verse is a superscription with no Hebrew verse number.
     let hebrewFrom: Int?
     let hebrewTo: Int?
 }
@@ -92,8 +79,6 @@ enum BibleBundle {
     }
 }
 
-/// Sitting plan. Same schema as `journey-curriculum.json`, so the Journey
-/// path can walk it without a second progress model.
 enum BibleCatalog {
     static let curriculum: JourneyCurriculumFile = BibleBundle.load("bible-curriculum")
 
@@ -105,7 +90,6 @@ enum BibleCatalog {
     }
 }
 
-/// Full Douay-Rheims text. Loaded the first time a sitting opens.
 enum BibleText {
     static let library: DouayRheimsLibrary = BibleBundle.load("douay-rheims")
 

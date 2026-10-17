@@ -1,8 +1,3 @@
-//
-//  ColumnaApp.swift
-//  Columna
-//
-
 import SwiftData
 import SwiftUI
 
@@ -39,8 +34,6 @@ struct ColumnaApp: App {
     }
 }
 
-/// Holds a parchment veil over the swap from onboarding into the tabs so the
-/// Journey path doesn't inherit a layout animation, then lifts the veil.
 private struct AppRootView: View {
     @Binding var hasSeenOnboarding: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

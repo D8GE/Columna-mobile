@@ -1,8 +1,3 @@
-//
-//  ContentView.swift
-//  Columna
-//
-
 import SwiftData
 import SwiftUI
 

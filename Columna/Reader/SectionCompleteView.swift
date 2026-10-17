@@ -1,11 +1,3 @@
-//
-//  SectionCompleteView.swift
-//  Columna
-//
-//  Full-screen celebration after finishing a CCC part. Awards a flat XP bonus
-//  and names the part that comes next on the Journey path.
-//
-
 import SwiftUI
 
 struct SectionCompleteView: View {

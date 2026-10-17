@@ -1,11 +1,5 @@
-//
-//  CatechismPart.swift
-//  Columna
-//
-
 import SwiftUI
 
-/// The four parts of the Catechism of the Catholic Church.
 enum CatechismPart: Int, CaseIterable, Identifiable, Hashable {
     case professionOfFaith = 1
     case celebrationOfMystery
@@ -27,7 +21,6 @@ enum CatechismPart: Int, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// Matches `part` strings in `journey-curriculum.json`.
     var catalogName: String { title }
 
     var subtitle: String {

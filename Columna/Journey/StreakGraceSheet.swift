@@ -1,10 +1,3 @@
-//
-//  StreakGraceSheet.swift
-//  Columna
-//
-//  Shown after a single missed day. Today still saves the streak.
-//
-
 import SwiftUI
 
 struct StreakGraceSheet: View {

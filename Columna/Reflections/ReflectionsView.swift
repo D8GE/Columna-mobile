@@ -1,10 +1,3 @@
-//
-//  ReflectionsView.swift
-//  Columna
-//
-//  Notes from sittings, stored with SwiftData.
-//
-
 import SwiftData
 import SwiftUI
 
