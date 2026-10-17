@@ -23,6 +23,9 @@ enum ColumnaSymbol {
 struct PathScrollRequest: Equatable {
     var offset: CGFloat
     var generation: Int = 0
+    /// False when the path must jump while a cover is up. An animated scroll
+    /// there fights the cover's own animation.
+    var animates: Bool = true
 }
 
 extension View {
@@ -113,6 +116,14 @@ private struct ModernRestingScrollModifier: ViewModifier {
             .onChange(of: request.generation) { _, generation in
                 guard generation != seenGeneration else { return }
                 seenGeneration = generation
+                guard request.animates else {
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
+                        position.scrollTo(y: request.offset)
+                    }
+                    return
+                }
                 withAnimation(.snappy(duration: 0.5)) {
                     position.scrollTo(y: request.offset)
                 }
@@ -143,11 +154,13 @@ private struct LegacyScrollOffsetApplier: UIViewRepresentable {
     final class Anchor: UIView {
         private var offset: CGFloat = 0
         private var generation = 0
+        private var animates = true
         private var appliedGeneration: Int?
         private var hasApplied = false
 
         func note(_ request: PathScrollRequest) {
             offset = request.offset
+            animates = request.animates
             if generation != request.generation {
                 generation = request.generation
                 appliedGeneration = nil
@@ -178,7 +191,7 @@ private struct LegacyScrollOffsetApplier: UIViewRepresentable {
             guard contentReady else { return }
 
             let targetY = min(max(0, offset), maxOffset)
-            let animated = hasApplied
+            let animated = hasApplied && animates
             appliedGeneration = generation
             hasApplied = true
             let point = CGPoint(x: scrollView.contentOffset.x, y: targetY)

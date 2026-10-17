@@ -162,10 +162,14 @@ struct ReadingChoiceSheet: View {
 /// Covers the Journey while a newly chosen text takes over the path.
 struct ReadingTransitionScreen: View {
     let text: ReadingText
+    /// Fires once the bar has filled. The course swap waits for this so the
+    /// path rebuild cannot stall the bar.
+    var onFilled: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var revealed = false
-    @State private var progress: Double = 0
+    @State private var startedAt: Date?
+    @State private var didReport = false
 
     var body: some View {
         ZStack {
@@ -189,14 +193,7 @@ struct ReadingTransitionScreen: View {
                 }
                 .opacity(revealed ? 1 : 0)
 
-                Capsule()
-                    .fill(ColumnaPalette.stone.opacity(0.35))
-                    .frame(width: 132, height: 8)
-                    .overlay(alignment: .leading) {
-                        Capsule()
-                            .fill(ColumnaPalette.bronze)
-                            .frame(width: max(8, 132 * progress), height: 8)
-                    }
+                ReadingTransitionBar(startedAt: startedAt, reduceMotion: reduceMotion)
                     .padding(.top, 4)
                     .accessibilityHidden(true)
             }
@@ -205,19 +202,75 @@ struct ReadingTransitionScreen: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isModal)
         .accessibilityLabel("Opening the \(text.title)")
-        .onAppear {
+        .task {
             if reduceMotion {
                 revealed = true
-                progress = 1
+                // The sheet is still leaving. Wait it out, then hand off.
+                try? await Task.sleep(for: .milliseconds(420))
+                guard !Task.isCancelled else { return }
+                reportFilled()
                 return
             }
+            // Start after the sheet's dismiss transaction so that animation
+            // cannot stretch or restart the bar.
+            await Task.yield()
+            guard !Task.isCancelled else { return }
+            startedAt = .now
             withAnimation(.spring(response: 0.46, dampingFraction: 0.74)) {
                 revealed = true
             }
-            withAnimation(.easeInOut(duration: 1.12)) {
-                progress = 1
-            }
+            try? await Task.sleep(for: .seconds(ReadingTransitionBar.barDuration))
+            guard !Task.isCancelled else { return }
+            reportFilled()
         }
+    }
+
+    private func reportFilled() {
+        guard !didReport else { return }
+        didReport = true
+        onFilled()
+    }
+}
+
+/// Fills on a clock instead of a layout animation. Animating the capsule's
+/// width was restarted by the Journey's path update, so the bar lagged
+/// behind the cover.
+private struct ReadingTransitionBar: View {
+    var startedAt: Date?
+    var reduceMotion: Bool
+
+    static let barDuration: TimeInterval = 1.12
+    private static let trackWidth: CGFloat = 132
+    /// A bronze nub so the empty track does not look broken on the first tick.
+    private static let minimumProgress: Double = 8 / 132
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: reduceMotion || startedAt == nil)) { timeline in
+            let progress = fill(at: timeline.date)
+            Capsule()
+                .fill(ColumnaPalette.stone.opacity(0.35))
+                .frame(width: Self.trackWidth, height: 8)
+                .overlay(alignment: .leading) {
+                    Capsule()
+                        .fill(ColumnaPalette.bronze)
+                        .frame(width: Self.trackWidth * progress, height: 8)
+                }
+                .transaction { transaction in
+                    transaction.animation = nil
+                }
+        }
+        // A view created paused does not always start scheduling when `paused` flips.
+        .id(startedAt == nil)
+    }
+
+    private func fill(at date: Date) -> Double {
+        guard !reduceMotion else { return 1 }
+        guard let startedAt else { return Self.minimumProgress }
+        let t = min(max(date.timeIntervalSince(startedAt) / Self.barDuration, 0), 1)
+        // Ease-out, measured from the nub. Ease-in held the bar at its
+        // minimum width for the first part of the cover, which read as lag.
+        let eased = 1 - pow(1 - t, 3)
+        return Self.minimumProgress + (1 - Self.minimumProgress) * eased
     }
 }
 

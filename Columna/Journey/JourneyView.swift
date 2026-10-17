@@ -203,7 +203,9 @@ struct JourneyView: View {
                 displayedCompletedDay = completedDay
                 ceremony = .idle
                 selectedLessonDay = nil
-                scrollToCurrentLesson()
+                // The cover is still up. Jump so the new path is already
+                // resting when the cover fades, instead of scrolling under it.
+                scrollToCurrentLesson(animated: readingTransition == nil)
             }
             .navigationDestination(isPresented: $showingSections) {
                 SectionsView(completedDay: catechismCompletedDay)
@@ -364,7 +366,7 @@ struct JourneyView: View {
         }
         .overlay {
             if let readingTransition {
-                ReadingTransitionScreen(text: readingTransition)
+                ReadingTransitionScreen(text: readingTransition, onFilled: commitReadingTransition)
                     .ignoresSafeArea()
                     .transition(.opacity)
             }
@@ -377,17 +379,29 @@ struct JourneyView: View {
         }
     }
 
-    /// Puts the cover up before the sheet finishes leaving, then swaps the
-    /// stored text so the path changes out of sight.
+    /// Puts the cover up before the sheet finishes leaving. The stored text
+    /// stays put until the loading bar has filled — rebuilding the path
+    /// mid-bar stalls that animation.
     private func beginReadingTransition(to text: ReadingText) {
         readingTransitionID += 1
-        let token = readingTransitionID
         readingTransition = text
+    }
+
+    /// The bar has reached the end. Swap the course under the cover, let the
+    /// new path lay out, then lift the cover.
+    private func commitReadingTransition() {
+        guard let text = readingTransition else { return }
+        let token = readingTransitionID
         Task { @MainActor in
-            guard await pause(420), token == readingTransitionID else { return }
-            readingTextRaw = text.rawValue
-            let hold = reduceMotion ? 280 : 720
-            guard await pause(hold), token == readingTransitionID else { return }
+            await Task.yield()
+            guard token == readingTransitionID, readingTransition == text else { return }
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+            withTransaction(transaction) {
+                readingTextRaw = text.rawValue
+            }
+            let settle = reduceMotion ? 280 : 220
+            guard await pause(settle), token == readingTransitionID else { return }
             withAnimation(reduceMotion ? nil : .easeOut(duration: 0.32)) {
                 readingTransition = nil
             }
@@ -444,9 +458,13 @@ struct JourneyView: View {
 
     /// After a sitting is completed the path window shifts and the next day
     /// glides into place.
-    private func scrollToCurrentLesson() {
+    private func scrollToCurrentLesson(animated: Bool = true) {
         let offset = Self.restingOffset(completedDay: displayedCompletedDay)
-        pathScroll = PathScrollRequest(offset: offset, generation: pathScroll.generation + 1)
+        pathScroll = PathScrollRequest(
+            offset: offset,
+            generation: pathScroll.generation + 1,
+            animates: animated
+        )
     }
 
     /// The journey path is uncovered again. If a sitting was finished while
