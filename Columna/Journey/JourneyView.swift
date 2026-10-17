@@ -267,10 +267,12 @@ struct JourneyView: View {
                     Button {
                         showingReadingChoice = true
                     } label: {
-                        Image(systemName: "books.vertical")
+                        Image(systemName: readingText.symbol)
+                            .contentTransition(.symbolEffect(.replace))
                     }
                     .padding(.trailing, -4)
                     .accessibilityLabel("Reading")
+                    .accessibilityValue(readingText.title)
                     .accessibilityHint("Opens the choice between the Catechism and the Bible.")
 
                     Button {
