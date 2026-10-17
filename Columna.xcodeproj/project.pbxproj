@@ -6,11 +6,27 @@
 	objectVersion = 110;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		A1B1B1E13058F74300F1E0A6 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F6F8F1973058F74300F1E013 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F6F8F19E3058F74300F1E013;
+			remoteInfo = Columna;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		A1B1B1E13058F74300F1E0A1 /* ColumnaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ColumnaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F6F8F19F3058F74300F1E013 /* Columna.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Columna.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		A1B1B1E13058F74300F1E0A2 /* ColumnaTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ColumnaTests;
+			sourceTree = "<group>";
+		};
 		F6F8F1A13058F74300F1E013 /* Columna */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Columna;
@@ -19,6 +35,11 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		A1B1B1E13058F74300F1E0A3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
 		F6F8F19C3058F74300F1E013 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
@@ -31,6 +52,7 @@
 			isa = PBXGroup;
 			children = (
 				F6F8F1A13058F74300F1E013 /* Columna */,
+				A1B1B1E13058F74300F1E0A2 /* ColumnaTests */,
 				F6F8F1A03058F74300F1E013 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -39,6 +61,7 @@
 			isa = PBXGroup;
 			children = (
 				F6F8F19F3058F74300F1E013 /* Columna.app */,
+				A1B1B1E13058F74300F1E0A1 /* ColumnaTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -64,6 +87,27 @@
 			productReference = F6F8F19F3058F74300F1E013 /* Columna.app */;
 			productType = "com.apple.product-type.application";
 		};
+		A1B1B1E13058F74300F1E0A5 /* ColumnaTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1B1B1E13058F74300F1E0AA /* Build configuration list for PBXNativeTarget "ColumnaTests" */;
+			buildPhases = (
+				A1B1B1E13058F74300F1E0A4 /* Sources */,
+				A1B1B1E13058F74300F1E0A3 /* Frameworks */,
+				A1B1B1E13058F74300F1E0AB /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A1B1B1E13058F74300F1E0A7 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A1B1B1E13058F74300F1E0A2 /* ColumnaTests */,
+			);
+			name = ColumnaTests;
+			productName = ColumnaTests;
+			productReference = A1B1B1E13058F74300F1E0A1 /* ColumnaTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -74,6 +118,10 @@
 				LastSwiftUpdateCheck = 2700;
 				LastUpgradeCheck = 2700;
 				TargetAttributes = {
+					A1B1B1E13058F74300F1E0A5 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = F6F8F19E3058F74300F1E013;
+					};
 					F6F8F19E3058F74300F1E013 = {
 						CreatedOnToolsVersion = 27.0;
 					};
@@ -94,11 +142,17 @@
 			projectRoot = "";
 			targets = (
 				F6F8F19E3058F74300F1E013 /* Columna */,
+				A1B1B1E13058F74300F1E0A5 /* ColumnaTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		A1B1B1E13058F74300F1E0AB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
 		F6F8F19D3058F74300F1E013 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
@@ -107,12 +161,25 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		A1B1B1E13058F74300F1E0A4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
 		F6F8F19B3058F74300F1E013 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			files = (
 			);
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A1B1B1E13058F74300F1E0A7 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F6F8F19E3058F74300F1E013 /* Columna */;
+			targetProxy = A1B1B1E13058F74300F1E0A6 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		F6F8F1AA3058F74300F1E013 /* Debug configuration for PBXProject "Columna" */ = {
@@ -302,6 +369,62 @@
 			};
 			name = Release;
 		};
+		A1B1B1E13058F74300F1E0A8 /* Debug configuration for PBXNativeTarget "ColumnaTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 5;
+				DEVELOPMENT_TEAM = L74882LP9L;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = epochdigital.ColumnaTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Columna.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Columna";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+			};
+			name = Debug;
+		};
+		A1B1B1E13058F74300F1E0A9 /* Release configuration for PBXNativeTarget "ColumnaTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 5;
+				DEVELOPMENT_TEAM = L74882LP9L;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = epochdigital.ColumnaTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Columna.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Columna";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -319,6 +442,15 @@
 				F6F8F1AD3058F74300F1E013 /* Debug configuration for PBXNativeTarget "Columna" */,
 				F6F8F1AE3058F74300F1E013 /* Release configuration for PBXNativeTarget "Columna" */,
 			);
+			defaultConfigurationName = Release;
+		};
+		A1B1B1E13058F74300F1E0AA /* Build configuration list for PBXNativeTarget "ColumnaTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1B1B1E13058F74300F1E0A8 /* Debug configuration for PBXNativeTarget "ColumnaTests" */,
+				A1B1B1E13058F74300F1E0A9 /* Release configuration for PBXNativeTarget "ColumnaTests" */,
+			);
+			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */

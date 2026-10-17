@@ -91,19 +91,26 @@ struct JourneyView: View {
         ReadingStreak.snapshot(stored: completionDaysRaw).completedToday
     }
 
+    /// Sittings for the course the Reading sheet last chose.
+    private var activeCatalog: [CurriculumDay] {
+        ReadingCourse.days(for: readingText)
+    }
+
     /// Past week at the top, today in the middle, remaining section below.
     private var pathLook: JourneyPathLook {
+        let catalog = activeCatalog
         switch ceremony {
         case .idle:
-            JourneyPathLook.resting(completedDay: displayedCompletedDay)
+            JourneyPathLook.resting(completedDay: displayedCompletedDay, catalog: catalog)
         case .check(let finished):
-            JourneyPathLook.sealing(finishedDay: finished, drawProgress: nil)
+            JourneyPathLook.sealing(finishedDay: finished, drawProgress: nil, catalog: catalog)
         case .draw(let finished, let progress):
-            JourneyPathLook.sealing(finishedDay: finished, drawProgress: progress)
+            JourneyPathLook.sealing(finishedDay: finished, drawProgress: progress, catalog: catalog)
         case .awaken(let finished):
             JourneyPathLook.resting(
                 completedDay: finished,
-                awakeningDay: finished < CatechismCatalog.days.count ? finished + 1 : nil
+                awakeningDay: finished < catalog.count ? finished + 1 : nil,
+                catalog: catalog
             )
         }
     }
@@ -389,7 +396,7 @@ struct JourneyView: View {
     }
 
     private func startAvailableReading() {
-        let days = JourneyDay.visiblePath(completedDay: completedDay)
+        let days = JourneyDay.visiblePath(completedDay: completedDay, catalog: activeCatalog)
         guard let day = days.first(where: \.isCurrent) else { return }
         startReading(day)
     }
@@ -427,8 +434,9 @@ struct JourneyView: View {
     /// correct before the first layout pass. Near the end of the path the
     /// scroll view clamps to its maximum offset instead of overscrolling.
     private static func restingOffset(completedDay: Int) -> CGFloat {
-        let days = JourneyDay.visiblePath(completedDay: completedDay)
-        let frontier = min(completedDay + 1, max(CatechismCatalog.days.count, 1))
+        let catalog = ReadingCourse.days(for: ReadingCourse.storedText())
+        let days = JourneyDay.visiblePath(completedDay: completedDay, catalog: catalog)
+        let frontier = min(completedDay + 1, max(catalog.count, 1))
         guard let index = days.firstIndex(where: { $0.number == frontier }) else { return 0 }
         let centerY = pathTopPadding + JourneyWindingPath.nodeCenterY(index: index)
         return max(0, centerY - todayLead)
@@ -480,8 +488,9 @@ struct JourneyView: View {
 
         guard await pause(480), active() else { return }
 
-        let nextOnPath = target < CatechismCatalog.days.count
-            && JourneyDay.visiblePath(completedDay: target - 1).contains { $0.number == target + 1 }
+        let catalog = activeCatalog
+        let nextOnPath = target < catalog.count
+            && JourneyDay.visiblePath(completedDay: target - 1, catalog: catalog).contains { $0.number == target + 1 }
         if nextOnPath {
             ceremony = .draw(finishedDay: target, progress: 0)
             guard await pause(40), active() else { return }
@@ -1291,8 +1300,12 @@ private struct JourneyPathLook {
     var sealingDay: Int?
     var awakeningDay: Int?
 
-    static func resting(completedDay: Int, awakeningDay: Int? = nil) -> JourneyPathLook {
-        let days = JourneyDay.visiblePath(completedDay: completedDay)
+    static func resting(
+        completedDay: Int,
+        awakeningDay: Int? = nil,
+        catalog: [CurriculumDay] = CatechismCatalog.days
+    ) -> JourneyPathLook {
+        let days = JourneyDay.visiblePath(completedDay: completedDay, catalog: catalog)
         let fill = days.firstIndex(where: \.isCurrent)
             ?? days.lastIndex(where: \.isCompleted)
             ?? 0
@@ -1308,8 +1321,12 @@ private struct JourneyPathLook {
 
     /// The sitting that just finished shows its check. The next day stays
     /// unlit until the path between them has drawn.
-    static func sealing(finishedDay: Int, drawProgress: CGFloat?) -> JourneyPathLook {
-        let base = JourneyDay.visiblePath(completedDay: max(finishedDay - 1, 0))
+    static func sealing(
+        finishedDay: Int,
+        drawProgress: CGFloat?,
+        catalog: [CurriculumDay] = CatechismCatalog.days
+    ) -> JourneyPathLook {
+        let base = JourneyDay.visiblePath(completedDay: max(finishedDay - 1, 0), catalog: catalog)
         let days = base.map { day in
             day.number == finishedDay
                 ? day.presented(isCompleted: true, isCurrent: false)
