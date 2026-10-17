@@ -7,9 +7,13 @@ import SwiftUI
 import UIKit
 
 enum ColumnaPalette {
+    /// Light-mode page colors, fixed so a reading surface can stay light in Dark Mode.
+    static let parchmentLight = Color(uiColor: Light.parchment)
+    static let inkLight = Color(uiColor: Light.ink)
+
     // Shared chrome — follows the app appearance toggle
     static let parchment = Color(uiColor: .columnaAdaptive(
-        light: UIColor(red: 0.97, green: 0.94, blue: 0.88, alpha: 1),
+        light: Light.parchment,
         dark: UIColor(red: 0.12, green: 0.10, blue: 0.08, alpha: 1)
     ))
     static let parchmentDeep = Color(uiColor: .columnaAdaptive(
@@ -21,7 +25,7 @@ enum ColumnaPalette {
         dark: UIColor(red: 0.20, green: 0.17, blue: 0.14, alpha: 0.92)
     ))
     static let ink = Color(uiColor: .columnaAdaptive(
-        light: UIColor(red: 0.22, green: 0.18, blue: 0.14, alpha: 1),
+        light: Light.ink,
         dark: UIColor(red: 0.94, green: 0.91, blue: 0.86, alpha: 1)
     ))
     static let inkMuted = Color(uiColor: .columnaAdaptive(
@@ -68,6 +72,11 @@ enum ColumnaPalette {
     static let journeyHeader = Color(red: 0.82, green: 0.72, blue: 0.52)
     /// Cream that stays light in Dark Mode so type on bronze stays readable.
     static let onBronze = Color(red: 0.98, green: 0.95, blue: 0.88)
+}
+
+private enum Light {
+    static let parchment = UIColor(red: 0.97, green: 0.94, blue: 0.88, alpha: 1)
+    static let ink = UIColor(red: 0.22, green: 0.18, blue: 0.14, alpha: 1)
 }
 
 private extension UIColor {

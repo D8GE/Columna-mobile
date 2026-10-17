@@ -18,14 +18,6 @@ struct PillarsView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                Text("Look up a passage by pillar. Your Journey stays where you left it.")
-                    .font(.subheadline)
-                    .foregroundStyle(ColumnaPalette.inkMuted)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24)
-                    .padding(.top, 12)
-                    .padding(.bottom, 8)
-
                 TabView(selection: $focusedPart) {
                     ForEach(CatechismPart.allCases) { part in
                         PillarCard(part: part) {

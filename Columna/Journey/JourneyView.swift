@@ -16,13 +16,17 @@ import SwiftUI
 
 struct JourneyView: View {
     @State private var presentedLink: CatechismLink?
+    @State private var presentedBible: BibleReading?
     @State private var selectedLessonDay: JourneyDay?
     @State private var showingSettings = false
     @State private var showingStreak = false
     @State private var showingPillars = false
+    @State private var showingReadingChoice = false
+    /// Text the loading cover is opening. Nil once the path has switched.
+    @State private var readingTransition: ReadingText?
+    @State private var readingTransitionID = 0
     @State private var showingGraceSheet = false
     @State private var startReadingAfterGrace = false
-    @Namespace private var pillarsZoom
     /// Seeded from persisted progress so the path is already resting on today
     /// the first time it is laid out — no scroll happens at launch.
     @State private var pathScroll: PathScrollRequest
@@ -37,7 +41,9 @@ struct JourneyView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(JourneyProgress.startDateKey) private var startTimestamp: Double = 0
-    @AppStorage(JourneyProgress.completedDayKey) private var completedDay = 0
+    @AppStorage(JourneyProgress.completedDayKey) private var catechismCompletedDay = 0
+    @AppStorage(BibleCourse.completedDayKey) private var bibleCompletedDay = 0
+    @AppStorage(ReadingText.storageKey) private var readingTextRaw = ReadingText.catechism.rawValue
     @AppStorage(JourneyPartOrder.prayerFirstKey) private var startsWithChristianPrayer = false
     @AppStorage(ReadingStreak.completionDaysKey) private var completionDaysRaw = ""
     @AppStorage(ReadingStreak.gracePromptDayKey) private var gracePromptDay = ""
@@ -50,10 +56,28 @@ struct JourneyView: View {
     private static let todayLead: CGFloat = 128
 
     init() {
-        let completed = JourneyProgress.completedDay()
+        let completed = Self.storedCompletedDay()
         _displayedCompletedDay = State(initialValue: completed)
         let offset = Self.restingOffset(completedDay: completed)
         _pathScroll = State(initialValue: PathScrollRequest(offset: offset))
+    }
+
+    private var readingText: ReadingText {
+        ReadingText(rawValue: readingTextRaw) ?? .catechism
+    }
+
+    /// Frontier of whichever course the Reading sheet last chose.
+    private var completedDay: Int {
+        readingText == .bible ? bibleCompletedDay : catechismCompletedDay
+    }
+
+    private static func storedCompletedDay() -> Int {
+        let stored = UserDefaults.standard.string(forKey: ReadingText.storageKey) ?? ""
+        let text = ReadingText(rawValue: stored) ?? .catechism
+        if text == .bible {
+            return BibleCourse.completedDay()
+        }
+        return JourneyProgress.completedDay()
     }
 
     private var displayedStreak: Int {
@@ -140,14 +164,21 @@ struct JourneyView: View {
             }
             .onChange(of: startsWithChristianPrayer) {
                 ceremonyGeneration += 1
-                completedDay = JourneyProgress.completedDay()
+                catechismCompletedDay = JourneyProgress.completedDay()
+                displayedCompletedDay = completedDay
+                ceremony = .idle
+                selectedLessonDay = nil
+                scrollToCurrentLesson()
+            }
+            .onChange(of: readingTextRaw) {
+                ceremonyGeneration += 1
                 displayedCompletedDay = completedDay
                 ceremony = .idle
                 selectedLessonDay = nil
                 scrollToCurrentLesson()
             }
             .navigationDestination(isPresented: $showingSections) {
-                SectionsView(completedDay: completedDay)
+                SectionsView(completedDay: catechismCompletedDay)
             }
             .onChange(of: showingSections) { _, showing in
                 if !showing { noteCoverEnded() }
@@ -191,7 +222,7 @@ struct JourneyView: View {
                         showingStreak = true
                     } label: {
                         HStack(spacing: 6) {
-                            Text(Image(systemName: "flame.fill"))
+                            Text(Image(systemName: streakExtendedToday ? "flame.fill" : "exclamationmark.circle.fill"))
                                 .foregroundStyle(streakExtendedToday ? AnyShapeStyle(ColumnaPalette.bronze) : AnyShapeStyle(.secondary))
                             Text("\(displayedStreak)")
                                 .monospacedDigit()
@@ -204,13 +235,22 @@ struct JourneyView: View {
                     .accessibilityLabel(streakAccessibility)
                 }
 
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button {
+                        showingReadingChoice = true
+                    } label: {
+                        Image(systemName: "books.vertical")
+                    }
+                    .padding(.trailing, -4)
+                    .accessibilityLabel("Reading")
+                    .accessibilityHint("Opens the choice between the Catechism and the Bible.")
+
                     Button {
                         showingPillars = true
                     } label: {
                         Image(systemName: ColumnaSymbol.pillars)
                     }
-                    .zoomTransitionSource(id: "pillars", in: pillarsZoom)
+                    .padding(.leading, -4)
                     .accessibilityLabel("Pillars")
                     .accessibilityHint("Opens the four parts of the Catechism.")
                 }
@@ -222,10 +262,14 @@ struct JourneyView: View {
         .sheet(isPresented: $showingStreak) {
             StreakSheet()
         }
+        .sheet(isPresented: $showingReadingChoice) {
+            ReadingChoiceSheet { text in
+                beginReadingTransition(to: text)
+            }
+        }
         .sheet(isPresented: $showingPillars) {
             PillarsView()
-                .zoomNavigationTransition(sourceID: "pillars", in: pillarsZoom)
-                .presentationDetents([.large])
+                .presentationDetents([.medium])
                 .presentationBackground(ColumnaPalette.parchment)
         }
         .sheet(isPresented: $showingGraceSheet, onDismiss: {
@@ -248,12 +292,17 @@ struct JourneyView: View {
             )
                 .presentationBackground(ColumnaPalette.parchment)
         }
+        .fullScreenCover(item: $presentedBible) { reading in
+            BibleReaderView(reading: reading)
+                .presentationBackground(ColumnaPalette.parchment)
+        }
         .onAppear {
             if startTimestamp == 0 {
                 JourneyProgress.markJourneyStartedIfNeeded()
                 startTimestamp = JourneyProgress.startDate().timeIntervalSince1970
             }
-            completedDay = JourneyProgress.completedDay()
+            catechismCompletedDay = JourneyProgress.completedDay()
+            bibleCompletedDay = BibleCourse.completedDay()
             considerGracePrompt()
         }
         .onChange(of: scenePhase) { _, phase in
@@ -270,10 +319,26 @@ struct JourneyView: View {
         .onChange(of: showingPillars) { _, shown in
             if !shown { considerGracePrompt() }
         }
+        .onChange(of: showingReadingChoice) { _, shown in
+            if !shown { considerGracePrompt() }
+        }
         .onChange(of: presentedLink) { _, link in
             if link == nil {
                 noteCoverEnded()
                 considerGracePrompt()
+            }
+        }
+        .onChange(of: presentedBible) { _, reading in
+            if reading == nil {
+                noteCoverEnded()
+                considerGracePrompt()
+            }
+        }
+        .overlay {
+            if let readingTransition {
+                ReadingTransitionScreen(text: readingTransition)
+                    .ignoresSafeArea()
+                    .transition(.opacity)
             }
         }
         .onDisappear {
@@ -281,6 +346,24 @@ struct JourneyView: View {
             ceremonyGeneration += 1
             displayedCompletedDay = completedDay
             ceremony = .idle
+        }
+    }
+
+    /// Puts the cover up before the sheet finishes leaving, then swaps the
+    /// stored text so the path changes out of sight.
+    private func beginReadingTransition(to text: ReadingText) {
+        readingTransitionID += 1
+        let token = readingTransitionID
+        readingTransition = text
+        Task { @MainActor in
+            guard await pause(420), token == readingTransitionID else { return }
+            readingTextRaw = text.rawValue
+            let hold = reduceMotion ? 280 : 720
+            guard await pause(hold), token == readingTransitionID else { return }
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.32)) {
+                readingTransition = nil
+            }
+            considerGracePrompt()
         }
     }
 
@@ -292,18 +375,24 @@ struct JourneyView: View {
 
     private func startReading(_ day: JourneyDay) {
         selectedLessonDay = nil
-        presentedLink = CatechismLink(
-            url: CatechismSource.url(forDay: day.number),
-            title: day.title,
-            dayNumber: day.number,
-            canonicalDay: CatechismCatalog.day(day.number)?.canonicalDay
-        )
+        switch readingText {
+        case .bible:
+            presentedBible = BibleReading(dayNumber: day.number, title: day.title)
+        case .catechism:
+            presentedLink = CatechismLink(
+                url: CatechismSource.url(forDay: day.number),
+                title: day.title,
+                dayNumber: day.number,
+                canonicalDay: CatechismCatalog.day(day.number)?.canonicalDay
+            )
+        }
     }
 
     /// Once per local day, after a single missed sitting.
     private func considerGracePrompt() {
-        guard presentedLink == nil else { return }
-        guard !showingSettings, !showingStreak, !showingPillars, !showingGraceSheet else { return }
+        guard presentedLink == nil, presentedBible == nil else { return }
+        guard readingTransition == nil else { return }
+        guard !showingSettings, !showingStreak, !showingPillars, !showingReadingChoice, !showingGraceSheet else { return }
         let snapshot = ReadingStreak.snapshot(stored: completionDaysRaw)
         guard snapshot.isInGracePeriod else { return }
         let todayKey = ReadingStreak.dayKey(for: .now)
@@ -334,7 +423,7 @@ struct JourneyView: View {
     /// The journey path is uncovered again. If a sitting was finished while
     /// a reader, the sections list, or Pillars was up, play it now.
     private func noteCoverEnded() {
-        guard presentedLink == nil, !showingSections, !showingPillars else { return }
+        guard presentedLink == nil, presentedBible == nil, !showingSections, !showingPillars else { return }
         guard completedDay > displayedCompletedDay else { return }
         ceremonyGeneration += 1
         ceremonyToken += 1

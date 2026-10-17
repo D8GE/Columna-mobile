@@ -21,6 +21,8 @@ struct CatechismReaderView: View {
     @Namespace private var completeTransition
     @State private var pageLoad: CatechismPageLoad = .loading
     @State private var sittingFinish: SittingFinish?
+    @State private var showingEarlyExitWarning = false
+    @State private var confirmsExit = false
     @State private var readingStartedAt = Date.now
 
     var body: some View {
@@ -38,6 +40,29 @@ struct CatechismReaderView: View {
                 .presentationBackground(ColumnaPalette.parchment)
                 .interactiveDismissDisabled()
             }
+            .fullScreenCover(isPresented: $showingEarlyExitWarning) {
+                ReadingExitWarningView(
+                    readingTitle: readingTitle,
+                    dayNumber: dayNumber,
+                    onContinue: { showingEarlyExitWarning = false },
+                    onExit: { dismiss() }
+                )
+                .presentationBackground(ColumnaPalette.parchment)
+                .interactiveDismissDisabled()
+            }
+            .interactiveDismissDisabled(confirmsExit)
+            .task {
+                try? await Task.sleep(for: .seconds(ReadingExitWarningView.minimumOpenInterval))
+                confirmsExit = true
+            }
+    }
+
+    private func closeReading() {
+        if Date.now.timeIntervalSince(readingStartedAt) >= ReadingExitWarningView.minimumOpenInterval {
+            showingEarlyExitWarning = true
+        } else {
+            dismiss()
+        }
     }
 
     private static let inwardRadius: CGFloat = 24
@@ -66,7 +91,7 @@ struct CatechismReaderView: View {
 
     private var topBar: some View {
         HStack(spacing: 12) {
-            Button("Close") { dismiss() }
+            Button("Close") { closeReading() }
                 .font(.body.weight(.semibold))
                 .foregroundStyle(ColumnaPalette.bronzeDeep)
 
@@ -189,7 +214,7 @@ struct CatechismReaderView: View {
 
 /// Awards captured at Mark complete, presented as the cover item so the
 /// celebration is not built from the previous render’s zeros.
-private struct SittingFinish: Identifiable {
+struct SittingFinish: Identifiable {
     let id = UUID()
     let earnedXP: Int
     let elapsedTime: TimeInterval
@@ -200,7 +225,7 @@ private struct SittingFinish: Identifiable {
     let streakDays: [Date]
 }
 
-private struct PostReadingCover: View {
+struct PostReadingCover: View {
     let finish: SittingFinish
     let readingTitle: String?
     let dayNumber: Int?
@@ -277,7 +302,7 @@ private struct PostReadingCover: View {
 
 /// Parchment chrome whose inner edge scoops around the page — concave
 /// corners where the bar meets the website.
-private struct ReaderChromeInwardEdge: Shape {
+struct ReaderChromeInwardEdge: Shape {
     enum Edge {
         case top
         case bottom

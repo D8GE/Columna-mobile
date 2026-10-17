@@ -37,6 +37,15 @@ enum ReaderZoom {
         return Int((smallestTextPercent + (largestTextPercent - smallestTextPercent) * t).rounded())
     }
 
+    /// Native passage size on the same slider as `textSizePercent`.
+    /// Comfortable (the default midpoint) is `base` points. The ends use that
+    /// size scaled by the same ratio as the web text adjustment.
+    static func pointSize(for size: Double, base: CGFloat = 21) -> CGFloat {
+        let percent = Double(textSizePercent(for: size))
+        let midpoint = Double(textSizePercent(for: defaultValue))
+        return base * CGFloat(percent / midpoint)
+    }
+
     /// JavaScript that applies the given text scale to the current document.
     /// Safe to run at document start (only `documentElement` is needed) and
     /// again at any later point.
