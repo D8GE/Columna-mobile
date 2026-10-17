@@ -32,3 +32,6 @@ fastlane/test_output
 .DS_Store
 *.swp
 *~
+
+# Downloaded engDRA USFM. The generated JSON in Columna/Bible is committed.
+scripts/.cache/

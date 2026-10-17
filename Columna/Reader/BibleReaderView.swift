@@ -2,7 +2,7 @@
 //  BibleReaderView.swift
 //  Columna
 //
-//  Scripture sitting. The page is demo text until the Bible is added.
+//  Scripture sitting. The page is the bundled Douay-Rheims for this day.
 //  Finishing it advances the Bible course only.
 //
 
@@ -42,16 +42,17 @@ struct BibleReaderView: View {
     }
 
     var body: some View {
+        let passage = BibleText.passage(forDay: reading.dayNumber)
         VStack(spacing: 0) {
             topBar
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    Text(BibleDemoPassage.reference)
+                    Text(passage.reference)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(ColumnaPalette.bronzeDeep)
 
-                    ForEach(Array(BibleDemoPassage.paragraphs.enumerated()), id: \.offset) { _, paragraph in
+                    ForEach(Array(passage.paragraphs.enumerated()), id: \.offset) { _, paragraph in
                         Text(paragraph)
                             .font(.system(size: passagePointSize, weight: .regular, design: .serif))
                             .foregroundStyle(ColumnaPalette.inkLight)
@@ -78,7 +79,7 @@ struct BibleReaderView: View {
                 finish: finish,
                 readingTitle: reading.title,
                 dayNumber: reading.dayNumber,
-                sourceURL: BibleCourse.demoSource,
+                sourceURL: BibleCourse.sourceURL(forDay: reading.dayNumber),
                 completeTransition: completeTransition,
                 onDismissReader: { dismiss() }
             )
@@ -187,19 +188,6 @@ struct BibleReaderView: View {
         }
         .contentShape(ReaderChromeInwardEdge(radius: Self.inwardRadius, edge: .top))
     }
-}
-
-enum BibleDemoPassage {
-    static let reference = "Sample reading"
-
-    static let paragraphs = [
-        "This sitting is a stand-in for Scripture. The Bible course uses this page until the text itself is added.",
-        "Read it the way you would a short passage: slowly, and all the way through. When you are finished, mark the sitting complete. That moves this course forward and leaves the Catechism where it was.",
-        "A voice says, Cry. And he said, What shall I cry? All flesh is grass, and all the goodliness thereof is as the flower of the field.",
-        "The grass withereth, the flower fadeth: because the spirit of the Lord bloweth upon it: surely the people is grass.",
-        "The grass withereth, the flower fadeth: but the word of our God shall stand for ever.",
-        "The lines above are a familiar public-domain passage, here only so the page has something real to read. Later sittings will open the Bible itself."
-    ]
 }
 
 #Preview {

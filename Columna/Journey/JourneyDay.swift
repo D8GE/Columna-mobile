@@ -48,7 +48,9 @@ struct JourneyDay: Identifiable, Hashable {
     /// Quote pockets still group by ten sittings so the bundled lines stay stable.
     static let courseSectionLength = 10
 
-    /// Nodes for every sitting in the CCC part that contains the next unfinished day.
+    /// Nodes for every sitting in the catalog part that contains the next unfinished day.
+    /// The Catechism passes its own days; the Bible passes `BibleCatalog.days`.
+    /// A part is a contiguous run of the same `part` name, which is how both plans are built.
     static func visiblePath(
         completedDay: Int,
         catalog: [CurriculumDay] = CatechismCatalog.days
@@ -57,9 +59,9 @@ struct JourneyDay: Identifiable, Hashable {
         let finished = min(max(completedDay, 0), total)
         let allDone = finished >= total
         let frontier = allDone ? total : min(finished + 1, total)
-        let part = CatechismCatalog.part(containingDay: frontier)
-        let start = part?.startDay ?? 1
-        let end = min(part?.endDay ?? total, catalog.count)
+        let bounds = partBounds(containing: frontier, in: catalog)
+        let start = bounds.start
+        let end = min(bounds.end, catalog.count)
         guard start <= end else { return [] }
         return (start...end).map { dayNumber in
             let chunk = catalog[dayNumber - 1]
@@ -89,5 +91,21 @@ struct JourneyDay: Identifiable, Hashable {
             isCurrent: false,
             isOnCurriculum: false
         )
+    }
+
+    /// Inclusive day numbers of the contiguous part that contains `day`.
+    private static func partBounds(containing day: Int, in catalog: [CurriculumDay]) -> (start: Int, end: Int) {
+        guard !catalog.isEmpty else { return (1, 1) }
+        let index = min(max(day, 1), catalog.count) - 1
+        let part = catalog[index].part
+        var start = index
+        var end = index
+        while start > 0, catalog[start - 1].part == part {
+            start -= 1
+        }
+        while end + 1 < catalog.count, catalog[end + 1].part == part {
+            end += 1
+        }
+        return (start + 1, end + 1)
     }
 }

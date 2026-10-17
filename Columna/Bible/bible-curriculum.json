@@ -1,0 +1,3371 @@
+{
+  "chunkingRule": "Walk the 73 books of the 1899 Douay-Rheims in Catholic canonical order. Each sitting stays inside one book and takes up to 4 chapters. Adding a chapter that would push the sitting past 160 verses closes it early, and a chapter of 150 or more verses stands alone (Psalm 118, the 176-verse acrostic). A one-chapter tail is rebalanced with the previous sitting when both results stay within 4 chapters and 160 verses. Every chapter appears in exactly one sitting. Psalms keep Vulgate chapter numbers. In each day, from and to are chapter numbers, page is the USFM book id, part is the Douay-Rheims book name, and paragraphCount is the number of chapters in the sitting.",
+  "days": [
+    {
+      "day": 1,
+      "from": 1,
+      "to": 4,
+      "page": "GEN",
+      "title": "Genesis 1–4",
+      "part": "Genesis",
+      "paragraphCount": 4
+    },
+    {
+      "day": 2,
+      "from": 5,
+      "to": 8,
+      "page": "GEN",
+      "title": "Genesis 5–8",
+      "part": "Genesis",
+      "paragraphCount": 4
+    },
+    {
+      "day": 3,
+      "from": 9,
+      "to": 12,
+      "page": "GEN",
+      "title": "Genesis 9–12",
+      "part": "Genesis",
+      "paragraphCount": 4
+    },
+    {
+      "day": 4,
+      "from": 13,
+      "to": 16,
+      "page": "GEN",
+      "title": "Genesis 13–16",
+      "part": "Genesis",
+      "paragraphCount": 4
+    },
+    {
+      "day": 5,
+      "from": 17,
+      "to": 20,
+      "page": "GEN",
+      "title": "Genesis 17–20",
+      "part": "Genesis",
+      "paragraphCount": 4
+    },
+    {
+      "day": 6,
+      "from": 21,
+      "to": 24,
+      "page": "GEN",
+      "title": "Genesis 21–24",
+      "part": "Genesis",
+      "paragraphCount": 4
+    },
+    {
+      "day": 7,
+      "from": 25,
+      "to": 28,
+      "page": "GEN",
+      "title": "Genesis 25–28",
+      "part": "Genesis",
+      "paragraphCount": 4
+    },
+    {
+      "day": 8,
+      "from": 29,
+      "to": 31,
+      "page": "GEN",
+      "title": "Genesis 29–31",
+      "part": "Genesis",
+      "paragraphCount": 3
+    },
+    {
+      "day": 9,
+      "from": 32,
+      "to": 35,
+      "page": "GEN",
+      "title": "Genesis 32–35",
+      "part": "Genesis",
+      "paragraphCount": 4
+    },
+    {
+      "day": 10,
+      "from": 36,
+      "to": 39,
+      "page": "GEN",
+      "title": "Genesis 36–39",
+      "part": "Genesis",
+      "paragraphCount": 4
+    },
+    {
+      "day": 11,
+      "from": 40,
+      "to": 43,
+      "page": "GEN",
+      "title": "Genesis 40–43",
+      "part": "Genesis",
+      "paragraphCount": 4
+    },
+    {
+      "day": 12,
+      "from": 44,
+      "to": 47,
+      "page": "GEN",
+      "title": "Genesis 44–47",
+      "part": "Genesis",
+      "paragraphCount": 4
+    },
+    {
+      "day": 13,
+      "from": 48,
+      "to": 50,
+      "page": "GEN",
+      "title": "Genesis 48–50",
+      "part": "Genesis",
+      "paragraphCount": 3
+    },
+    {
+      "day": 14,
+      "from": 1,
+      "to": 4,
+      "page": "EXO",
+      "title": "Exodus 1–4",
+      "part": "Exodus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 15,
+      "from": 5,
+      "to": 8,
+      "page": "EXO",
+      "title": "Exodus 5–8",
+      "part": "Exodus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 16,
+      "from": 9,
+      "to": 12,
+      "page": "EXO",
+      "title": "Exodus 9–12",
+      "part": "Exodus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 17,
+      "from": 13,
+      "to": 16,
+      "page": "EXO",
+      "title": "Exodus 13–16",
+      "part": "Exodus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 18,
+      "from": 17,
+      "to": 20,
+      "page": "EXO",
+      "title": "Exodus 17–20",
+      "part": "Exodus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 19,
+      "from": 21,
+      "to": 24,
+      "page": "EXO",
+      "title": "Exodus 21–24",
+      "part": "Exodus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 20,
+      "from": 25,
+      "to": 28,
+      "page": "EXO",
+      "title": "Exodus 25–28",
+      "part": "Exodus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 21,
+      "from": 29,
+      "to": 32,
+      "page": "EXO",
+      "title": "Exodus 29–32",
+      "part": "Exodus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 22,
+      "from": 33,
+      "to": 36,
+      "page": "EXO",
+      "title": "Exodus 33–36",
+      "part": "Exodus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 23,
+      "from": 37,
+      "to": 40,
+      "page": "EXO",
+      "title": "Exodus 37–40",
+      "part": "Exodus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 24,
+      "from": 1,
+      "to": 4,
+      "page": "LEV",
+      "title": "Leviticus 1–4",
+      "part": "Leviticus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 25,
+      "from": 5,
+      "to": 8,
+      "page": "LEV",
+      "title": "Leviticus 5–8",
+      "part": "Leviticus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 26,
+      "from": 9,
+      "to": 12,
+      "page": "LEV",
+      "title": "Leviticus 9–12",
+      "part": "Leviticus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 27,
+      "from": 13,
+      "to": 15,
+      "page": "LEV",
+      "title": "Leviticus 13–15",
+      "part": "Leviticus",
+      "paragraphCount": 3
+    },
+    {
+      "day": 28,
+      "from": 16,
+      "to": 19,
+      "page": "LEV",
+      "title": "Leviticus 16–19",
+      "part": "Leviticus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 29,
+      "from": 20,
+      "to": 23,
+      "page": "LEV",
+      "title": "Leviticus 20–23",
+      "part": "Leviticus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 30,
+      "from": 24,
+      "to": 27,
+      "page": "LEV",
+      "title": "Leviticus 24–27",
+      "part": "Leviticus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 31,
+      "from": 1,
+      "to": 3,
+      "page": "NUM",
+      "title": "Numbers 1–3",
+      "part": "Numbers",
+      "paragraphCount": 3
+    },
+    {
+      "day": 32,
+      "from": 4,
+      "to": 6,
+      "page": "NUM",
+      "title": "Numbers 4–6",
+      "part": "Numbers",
+      "paragraphCount": 3
+    },
+    {
+      "day": 33,
+      "from": 7,
+      "to": 9,
+      "page": "NUM",
+      "title": "Numbers 7–9",
+      "part": "Numbers",
+      "paragraphCount": 3
+    },
+    {
+      "day": 34,
+      "from": 10,
+      "to": 13,
+      "page": "NUM",
+      "title": "Numbers 10–13",
+      "part": "Numbers",
+      "paragraphCount": 4
+    },
+    {
+      "day": 35,
+      "from": 14,
+      "to": 17,
+      "page": "NUM",
+      "title": "Numbers 14–17",
+      "part": "Numbers",
+      "paragraphCount": 4
+    },
+    {
+      "day": 36,
+      "from": 18,
+      "to": 21,
+      "page": "NUM",
+      "title": "Numbers 18–21",
+      "part": "Numbers",
+      "paragraphCount": 4
+    },
+    {
+      "day": 37,
+      "from": 22,
+      "to": 25,
+      "page": "NUM",
+      "title": "Numbers 22–25",
+      "part": "Numbers",
+      "paragraphCount": 4
+    },
+    {
+      "day": 38,
+      "from": 26,
+      "to": 29,
+      "page": "NUM",
+      "title": "Numbers 26–29",
+      "part": "Numbers",
+      "paragraphCount": 4
+    },
+    {
+      "day": 39,
+      "from": 30,
+      "to": 32,
+      "page": "NUM",
+      "title": "Numbers 30–32",
+      "part": "Numbers",
+      "paragraphCount": 3
+    },
+    {
+      "day": 40,
+      "from": 33,
+      "to": 36,
+      "page": "NUM",
+      "title": "Numbers 33–36",
+      "part": "Numbers",
+      "paragraphCount": 4
+    },
+    {
+      "day": 41,
+      "from": 1,
+      "to": 3,
+      "page": "DEU",
+      "title": "Deuteronomy 1–3",
+      "part": "Deuteronomy",
+      "paragraphCount": 3
+    },
+    {
+      "day": 42,
+      "from": 4,
+      "to": 7,
+      "page": "DEU",
+      "title": "Deuteronomy 4–7",
+      "part": "Deuteronomy",
+      "paragraphCount": 4
+    },
+    {
+      "day": 43,
+      "from": 8,
+      "to": 11,
+      "page": "DEU",
+      "title": "Deuteronomy 8–11",
+      "part": "Deuteronomy",
+      "paragraphCount": 4
+    },
+    {
+      "day": 44,
+      "from": 12,
+      "to": 15,
+      "page": "DEU",
+      "title": "Deuteronomy 12–15",
+      "part": "Deuteronomy",
+      "paragraphCount": 4
+    },
+    {
+      "day": 45,
+      "from": 16,
+      "to": 19,
+      "page": "DEU",
+      "title": "Deuteronomy 16–19",
+      "part": "Deuteronomy",
+      "paragraphCount": 4
+    },
+    {
+      "day": 46,
+      "from": 20,
+      "to": 23,
+      "page": "DEU",
+      "title": "Deuteronomy 20–23",
+      "part": "Deuteronomy",
+      "paragraphCount": 4
+    },
+    {
+      "day": 47,
+      "from": 24,
+      "to": 27,
+      "page": "DEU",
+      "title": "Deuteronomy 24–27",
+      "part": "Deuteronomy",
+      "paragraphCount": 4
+    },
+    {
+      "day": 48,
+      "from": 28,
+      "to": 31,
+      "page": "DEU",
+      "title": "Deuteronomy 28–31",
+      "part": "Deuteronomy",
+      "paragraphCount": 4
+    },
+    {
+      "day": 49,
+      "from": 32,
+      "to": 34,
+      "page": "DEU",
+      "title": "Deuteronomy 32–34",
+      "part": "Deuteronomy",
+      "paragraphCount": 3
+    },
+    {
+      "day": 50,
+      "from": 1,
+      "to": 4,
+      "page": "JOS",
+      "title": "Josue (Joshua) 1–4",
+      "part": "Josue",
+      "paragraphCount": 4
+    },
+    {
+      "day": 51,
+      "from": 5,
+      "to": 8,
+      "page": "JOS",
+      "title": "Josue (Joshua) 5–8",
+      "part": "Josue",
+      "paragraphCount": 4
+    },
+    {
+      "day": 52,
+      "from": 9,
+      "to": 12,
+      "page": "JOS",
+      "title": "Josue (Joshua) 9–12",
+      "part": "Josue",
+      "paragraphCount": 4
+    },
+    {
+      "day": 53,
+      "from": 13,
+      "to": 16,
+      "page": "JOS",
+      "title": "Josue (Joshua) 13–16",
+      "part": "Josue",
+      "paragraphCount": 4
+    },
+    {
+      "day": 54,
+      "from": 17,
+      "to": 20,
+      "page": "JOS",
+      "title": "Josue (Joshua) 17–20",
+      "part": "Josue",
+      "paragraphCount": 4
+    },
+    {
+      "day": 55,
+      "from": 21,
+      "to": 24,
+      "page": "JOS",
+      "title": "Josue (Joshua) 21–24",
+      "part": "Josue",
+      "paragraphCount": 4
+    },
+    {
+      "day": 56,
+      "from": 1,
+      "to": 4,
+      "page": "JDG",
+      "title": "Judges 1–4",
+      "part": "Judges",
+      "paragraphCount": 4
+    },
+    {
+      "day": 57,
+      "from": 5,
+      "to": 8,
+      "page": "JDG",
+      "title": "Judges 5–8",
+      "part": "Judges",
+      "paragraphCount": 4
+    },
+    {
+      "day": 58,
+      "from": 9,
+      "to": 12,
+      "page": "JDG",
+      "title": "Judges 9–12",
+      "part": "Judges",
+      "paragraphCount": 4
+    },
+    {
+      "day": 59,
+      "from": 13,
+      "to": 16,
+      "page": "JDG",
+      "title": "Judges 13–16",
+      "part": "Judges",
+      "paragraphCount": 4
+    },
+    {
+      "day": 60,
+      "from": 17,
+      "to": 19,
+      "page": "JDG",
+      "title": "Judges 17–19",
+      "part": "Judges",
+      "paragraphCount": 3
+    },
+    {
+      "day": 61,
+      "from": 20,
+      "to": 21,
+      "page": "JDG",
+      "title": "Judges 20–21",
+      "part": "Judges",
+      "paragraphCount": 2
+    },
+    {
+      "day": 62,
+      "from": 1,
+      "to": 4,
+      "page": "RUT",
+      "title": "Ruth 1–4",
+      "part": "Ruth",
+      "paragraphCount": 4
+    },
+    {
+      "day": 63,
+      "from": 1,
+      "to": 4,
+      "page": "1SA",
+      "title": "1 Kings (1 Samuel) 1–4",
+      "part": "1 Kings",
+      "paragraphCount": 4
+    },
+    {
+      "day": 64,
+      "from": 5,
+      "to": 8,
+      "page": "1SA",
+      "title": "1 Kings (1 Samuel) 5–8",
+      "part": "1 Kings",
+      "paragraphCount": 4
+    },
+    {
+      "day": 65,
+      "from": 9,
+      "to": 12,
+      "page": "1SA",
+      "title": "1 Kings (1 Samuel) 9–12",
+      "part": "1 Kings",
+      "paragraphCount": 4
+    },
+    {
+      "day": 66,
+      "from": 13,
+      "to": 16,
+      "page": "1SA",
+      "title": "1 Kings (1 Samuel) 13–16",
+      "part": "1 Kings",
+      "paragraphCount": 4
+    },
+    {
+      "day": 67,
+      "from": 17,
+      "to": 20,
+      "page": "1SA",
+      "title": "1 Kings (1 Samuel) 17–20",
+      "part": "1 Kings",
+      "paragraphCount": 4
+    },
+    {
+      "day": 68,
+      "from": 21,
+      "to": 24,
+      "page": "1SA",
+      "title": "1 Kings (1 Samuel) 21–24",
+      "part": "1 Kings",
+      "paragraphCount": 4
+    },
+    {
+      "day": 69,
+      "from": 25,
+      "to": 28,
+      "page": "1SA",
+      "title": "1 Kings (1 Samuel) 25–28",
+      "part": "1 Kings",
+      "paragraphCount": 4
+    },
+    {
+      "day": 70,
+      "from": 29,
+      "to": 31,
+      "page": "1SA",
+      "title": "1 Kings (1 Samuel) 29–31",
+      "part": "1 Kings",
+      "paragraphCount": 3
+    },
+    {
+      "day": 71,
+      "from": 1,
+      "to": 4,
+      "page": "2SA",
+      "title": "2 Kings (2 Samuel) 1–4",
+      "part": "2 Kings",
+      "paragraphCount": 4
+    },
+    {
+      "day": 72,
+      "from": 5,
+      "to": 8,
+      "page": "2SA",
+      "title": "2 Kings (2 Samuel) 5–8",
+      "part": "2 Kings",
+      "paragraphCount": 4
+    },
+    {
+      "day": 73,
+      "from": 9,
+      "to": 12,
+      "page": "2SA",
+      "title": "2 Kings (2 Samuel) 9–12",
+      "part": "2 Kings",
+      "paragraphCount": 4
+    },
+    {
+      "day": 74,
+      "from": 13,
+      "to": 16,
+      "page": "2SA",
+      "title": "2 Kings (2 Samuel) 13–16",
+      "part": "2 Kings",
+      "paragraphCount": 4
+    },
+    {
+      "day": 75,
+      "from": 17,
+      "to": 20,
+      "page": "2SA",
+      "title": "2 Kings (2 Samuel) 17–20",
+      "part": "2 Kings",
+      "paragraphCount": 4
+    },
+    {
+      "day": 76,
+      "from": 21,
+      "to": 24,
+      "page": "2SA",
+      "title": "2 Kings (2 Samuel) 21–24",
+      "part": "2 Kings",
+      "paragraphCount": 4
+    },
+    {
+      "day": 77,
+      "from": 1,
+      "to": 3,
+      "page": "1KI",
+      "title": "3 Kings (1 Kings) 1–3",
+      "part": "3 Kings",
+      "paragraphCount": 3
+    },
+    {
+      "day": 78,
+      "from": 4,
+      "to": 7,
+      "page": "1KI",
+      "title": "3 Kings (1 Kings) 4–7",
+      "part": "3 Kings",
+      "paragraphCount": 4
+    },
+    {
+      "day": 79,
+      "from": 8,
+      "to": 10,
+      "page": "1KI",
+      "title": "3 Kings (1 Kings) 8–10",
+      "part": "3 Kings",
+      "paragraphCount": 3
+    },
+    {
+      "day": 80,
+      "from": 11,
+      "to": 14,
+      "page": "1KI",
+      "title": "3 Kings (1 Kings) 11–14",
+      "part": "3 Kings",
+      "paragraphCount": 4
+    },
+    {
+      "day": 81,
+      "from": 15,
+      "to": 18,
+      "page": "1KI",
+      "title": "3 Kings (1 Kings) 15–18",
+      "part": "3 Kings",
+      "paragraphCount": 4
+    },
+    {
+      "day": 82,
+      "from": 19,
+      "to": 22,
+      "page": "1KI",
+      "title": "3 Kings (1 Kings) 19–22",
+      "part": "3 Kings",
+      "paragraphCount": 4
+    },
+    {
+      "day": 83,
+      "from": 1,
+      "to": 4,
+      "page": "2KI",
+      "title": "4 Kings (2 Kings) 1–4",
+      "part": "4 Kings",
+      "paragraphCount": 4
+    },
+    {
+      "day": 84,
+      "from": 5,
+      "to": 8,
+      "page": "2KI",
+      "title": "4 Kings (2 Kings) 5–8",
+      "part": "4 Kings",
+      "paragraphCount": 4
+    },
+    {
+      "day": 85,
+      "from": 9,
+      "to": 12,
+      "page": "2KI",
+      "title": "4 Kings (2 Kings) 9–12",
+      "part": "4 Kings",
+      "paragraphCount": 4
+    },
+    {
+      "day": 86,
+      "from": 13,
+      "to": 16,
+      "page": "2KI",
+      "title": "4 Kings (2 Kings) 13–16",
+      "part": "4 Kings",
+      "paragraphCount": 4
+    },
+    {
+      "day": 87,
+      "from": 17,
+      "to": 20,
+      "page": "2KI",
+      "title": "4 Kings (2 Kings) 17–20",
+      "part": "4 Kings",
+      "paragraphCount": 4
+    },
+    {
+      "day": 88,
+      "from": 21,
+      "to": 23,
+      "page": "2KI",
+      "title": "4 Kings (2 Kings) 21–23",
+      "part": "4 Kings",
+      "paragraphCount": 3
+    },
+    {
+      "day": 89,
+      "from": 24,
+      "to": 25,
+      "page": "2KI",
+      "title": "4 Kings (2 Kings) 24–25",
+      "part": "4 Kings",
+      "paragraphCount": 2
+    },
+    {
+      "day": 90,
+      "from": 1,
+      "to": 3,
+      "page": "1CH",
+      "title": "1 Paralipomenon (1 Chronicles) 1–3",
+      "part": "1 Paralipomenon",
+      "paragraphCount": 3
+    },
+    {
+      "day": 91,
+      "from": 4,
+      "to": 6,
+      "page": "1CH",
+      "title": "1 Paralipomenon (1 Chronicles) 4–6",
+      "part": "1 Paralipomenon",
+      "paragraphCount": 3
+    },
+    {
+      "day": 92,
+      "from": 7,
+      "to": 10,
+      "page": "1CH",
+      "title": "1 Paralipomenon (1 Chronicles) 7–10",
+      "part": "1 Paralipomenon",
+      "paragraphCount": 4
+    },
+    {
+      "day": 93,
+      "from": 11,
+      "to": 14,
+      "page": "1CH",
+      "title": "1 Paralipomenon (1 Chronicles) 11–14",
+      "part": "1 Paralipomenon",
+      "paragraphCount": 4
+    },
+    {
+      "day": 94,
+      "from": 15,
+      "to": 18,
+      "page": "1CH",
+      "title": "1 Paralipomenon (1 Chronicles) 15–18",
+      "part": "1 Paralipomenon",
+      "paragraphCount": 4
+    },
+    {
+      "day": 95,
+      "from": 19,
+      "to": 22,
+      "page": "1CH",
+      "title": "1 Paralipomenon (1 Chronicles) 19–22",
+      "part": "1 Paralipomenon",
+      "paragraphCount": 4
+    },
+    {
+      "day": 96,
+      "from": 23,
+      "to": 26,
+      "page": "1CH",
+      "title": "1 Paralipomenon (1 Chronicles) 23–26",
+      "part": "1 Paralipomenon",
+      "paragraphCount": 4
+    },
+    {
+      "day": 97,
+      "from": 27,
+      "to": 29,
+      "page": "1CH",
+      "title": "1 Paralipomenon (1 Chronicles) 27–29",
+      "part": "1 Paralipomenon",
+      "paragraphCount": 3
+    },
+    {
+      "day": 98,
+      "from": 1,
+      "to": 4,
+      "page": "2CH",
+      "title": "2 Paralipomenon (2 Chronicles) 1–4",
+      "part": "2 Paralipomenon",
+      "paragraphCount": 4
+    },
+    {
+      "day": 99,
+      "from": 5,
+      "to": 8,
+      "page": "2CH",
+      "title": "2 Paralipomenon (2 Chronicles) 5–8",
+      "part": "2 Paralipomenon",
+      "paragraphCount": 4
+    },
+    {
+      "day": 100,
+      "from": 9,
+      "to": 12,
+      "page": "2CH",
+      "title": "2 Paralipomenon (2 Chronicles) 9–12",
+      "part": "2 Paralipomenon",
+      "paragraphCount": 4
+    },
+    {
+      "day": 101,
+      "from": 13,
+      "to": 16,
+      "page": "2CH",
+      "title": "2 Paralipomenon (2 Chronicles) 13–16",
+      "part": "2 Paralipomenon",
+      "paragraphCount": 4
+    },
+    {
+      "day": 102,
+      "from": 17,
+      "to": 20,
+      "page": "2CH",
+      "title": "2 Paralipomenon (2 Chronicles) 17–20",
+      "part": "2 Paralipomenon",
+      "paragraphCount": 4
+    },
+    {
+      "day": 103,
+      "from": 21,
+      "to": 24,
+      "page": "2CH",
+      "title": "2 Paralipomenon (2 Chronicles) 21–24",
+      "part": "2 Paralipomenon",
+      "paragraphCount": 4
+    },
+    {
+      "day": 104,
+      "from": 25,
+      "to": 28,
+      "page": "2CH",
+      "title": "2 Paralipomenon (2 Chronicles) 25–28",
+      "part": "2 Paralipomenon",
+      "paragraphCount": 4
+    },
+    {
+      "day": 105,
+      "from": 29,
+      "to": 32,
+      "page": "2CH",
+      "title": "2 Paralipomenon (2 Chronicles) 29–32",
+      "part": "2 Paralipomenon",
+      "paragraphCount": 4
+    },
+    {
+      "day": 106,
+      "from": 33,
+      "to": 36,
+      "page": "2CH",
+      "title": "2 Paralipomenon (2 Chronicles) 33–36",
+      "part": "2 Paralipomenon",
+      "paragraphCount": 4
+    },
+    {
+      "day": 107,
+      "from": 1,
+      "to": 4,
+      "page": "EZR",
+      "title": "1 Esdras (Ezra) 1–4",
+      "part": "1 Esdras",
+      "paragraphCount": 4
+    },
+    {
+      "day": 108,
+      "from": 5,
+      "to": 8,
+      "page": "EZR",
+      "title": "1 Esdras (Ezra) 5–8",
+      "part": "1 Esdras",
+      "paragraphCount": 4
+    },
+    {
+      "day": 109,
+      "from": 9,
+      "to": 10,
+      "page": "EZR",
+      "title": "1 Esdras (Ezra) 9–10",
+      "part": "1 Esdras",
+      "paragraphCount": 2
+    },
+    {
+      "day": 110,
+      "from": 1,
+      "to": 4,
+      "page": "NEH",
+      "title": "2 Esdras (Nehemiah) 1–4",
+      "part": "2 Esdras",
+      "paragraphCount": 4
+    },
+    {
+      "day": 111,
+      "from": 5,
+      "to": 8,
+      "page": "NEH",
+      "title": "2 Esdras (Nehemiah) 5–8",
+      "part": "2 Esdras",
+      "paragraphCount": 4
+    },
+    {
+      "day": 112,
+      "from": 9,
+      "to": 11,
+      "page": "NEH",
+      "title": "2 Esdras (Nehemiah) 9–11",
+      "part": "2 Esdras",
+      "paragraphCount": 3
+    },
+    {
+      "day": 113,
+      "from": 12,
+      "to": 13,
+      "page": "NEH",
+      "title": "2 Esdras (Nehemiah) 12–13",
+      "part": "2 Esdras",
+      "paragraphCount": 2
+    },
+    {
+      "day": 114,
+      "from": 1,
+      "to": 4,
+      "page": "TOB",
+      "title": "Tobias (Tobit) 1–4",
+      "part": "Tobias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 115,
+      "from": 5,
+      "to": 8,
+      "page": "TOB",
+      "title": "Tobias (Tobit) 5–8",
+      "part": "Tobias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 116,
+      "from": 9,
+      "to": 12,
+      "page": "TOB",
+      "title": "Tobias (Tobit) 9–12",
+      "part": "Tobias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 117,
+      "from": 13,
+      "to": 14,
+      "page": "TOB",
+      "title": "Tobias (Tobit) 13–14",
+      "part": "Tobias",
+      "paragraphCount": 2
+    },
+    {
+      "day": 118,
+      "from": 1,
+      "to": 4,
+      "page": "JDT",
+      "title": "Judith 1–4",
+      "part": "Judith",
+      "paragraphCount": 4
+    },
+    {
+      "day": 119,
+      "from": 5,
+      "to": 8,
+      "page": "JDT",
+      "title": "Judith 5–8",
+      "part": "Judith",
+      "paragraphCount": 4
+    },
+    {
+      "day": 120,
+      "from": 9,
+      "to": 12,
+      "page": "JDT",
+      "title": "Judith 9–12",
+      "part": "Judith",
+      "paragraphCount": 4
+    },
+    {
+      "day": 121,
+      "from": 13,
+      "to": 16,
+      "page": "JDT",
+      "title": "Judith 13–16",
+      "part": "Judith",
+      "paragraphCount": 4
+    },
+    {
+      "day": 122,
+      "from": 1,
+      "to": 4,
+      "page": "EST",
+      "title": "Esther 1–4",
+      "part": "Esther",
+      "paragraphCount": 4
+    },
+    {
+      "day": 123,
+      "from": 5,
+      "to": 8,
+      "page": "EST",
+      "title": "Esther 5–8",
+      "part": "Esther",
+      "paragraphCount": 4
+    },
+    {
+      "day": 124,
+      "from": 9,
+      "to": 12,
+      "page": "EST",
+      "title": "Esther 9–12",
+      "part": "Esther",
+      "paragraphCount": 4
+    },
+    {
+      "day": 125,
+      "from": 13,
+      "to": 16,
+      "page": "EST",
+      "title": "Esther 13–16",
+      "part": "Esther",
+      "paragraphCount": 4
+    },
+    {
+      "day": 126,
+      "from": 1,
+      "to": 4,
+      "page": "JOB",
+      "title": "Job 1–4",
+      "part": "Job",
+      "paragraphCount": 4
+    },
+    {
+      "day": 127,
+      "from": 5,
+      "to": 8,
+      "page": "JOB",
+      "title": "Job 5–8",
+      "part": "Job",
+      "paragraphCount": 4
+    },
+    {
+      "day": 128,
+      "from": 9,
+      "to": 12,
+      "page": "JOB",
+      "title": "Job 9–12",
+      "part": "Job",
+      "paragraphCount": 4
+    },
+    {
+      "day": 129,
+      "from": 13,
+      "to": 16,
+      "page": "JOB",
+      "title": "Job 13–16",
+      "part": "Job",
+      "paragraphCount": 4
+    },
+    {
+      "day": 130,
+      "from": 17,
+      "to": 20,
+      "page": "JOB",
+      "title": "Job 17–20",
+      "part": "Job",
+      "paragraphCount": 4
+    },
+    {
+      "day": 131,
+      "from": 21,
+      "to": 24,
+      "page": "JOB",
+      "title": "Job 21–24",
+      "part": "Job",
+      "paragraphCount": 4
+    },
+    {
+      "day": 132,
+      "from": 25,
+      "to": 28,
+      "page": "JOB",
+      "title": "Job 25–28",
+      "part": "Job",
+      "paragraphCount": 4
+    },
+    {
+      "day": 133,
+      "from": 29,
+      "to": 32,
+      "page": "JOB",
+      "title": "Job 29–32",
+      "part": "Job",
+      "paragraphCount": 4
+    },
+    {
+      "day": 134,
+      "from": 33,
+      "to": 36,
+      "page": "JOB",
+      "title": "Job 33–36",
+      "part": "Job",
+      "paragraphCount": 4
+    },
+    {
+      "day": 135,
+      "from": 37,
+      "to": 40,
+      "page": "JOB",
+      "title": "Job 37–40",
+      "part": "Job",
+      "paragraphCount": 4
+    },
+    {
+      "day": 136,
+      "from": 41,
+      "to": 42,
+      "page": "JOB",
+      "title": "Job 41–42",
+      "part": "Job",
+      "paragraphCount": 2
+    },
+    {
+      "day": 137,
+      "from": 1,
+      "to": 4,
+      "page": "PSA",
+      "title": "Psalms 1–4",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 138,
+      "from": 5,
+      "to": 8,
+      "page": "PSA",
+      "title": "Psalms 5–8",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 139,
+      "from": 9,
+      "to": 12,
+      "page": "PSA",
+      "title": "Psalms 9–12",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 140,
+      "from": 13,
+      "to": 16,
+      "page": "PSA",
+      "title": "Psalms 13–16 (14–17)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 141,
+      "from": 17,
+      "to": 20,
+      "page": "PSA",
+      "title": "Psalms 17–20 (18–21)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 142,
+      "from": 21,
+      "to": 24,
+      "page": "PSA",
+      "title": "Psalms 21–24 (22–25)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 143,
+      "from": 25,
+      "to": 28,
+      "page": "PSA",
+      "title": "Psalms 25–28 (26–29)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 144,
+      "from": 29,
+      "to": 32,
+      "page": "PSA",
+      "title": "Psalms 29–32 (30–33)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 145,
+      "from": 33,
+      "to": 36,
+      "page": "PSA",
+      "title": "Psalms 33–36 (34–37)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 146,
+      "from": 37,
+      "to": 40,
+      "page": "PSA",
+      "title": "Psalms 37–40 (38–41)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 147,
+      "from": 41,
+      "to": 44,
+      "page": "PSA",
+      "title": "Psalms 41–44 (42–45)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 148,
+      "from": 45,
+      "to": 48,
+      "page": "PSA",
+      "title": "Psalms 45–48 (46–49)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 149,
+      "from": 49,
+      "to": 52,
+      "page": "PSA",
+      "title": "Psalms 49–52 (50–53)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 150,
+      "from": 53,
+      "to": 56,
+      "page": "PSA",
+      "title": "Psalms 53–56 (54–57)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 151,
+      "from": 57,
+      "to": 60,
+      "page": "PSA",
+      "title": "Psalms 57–60 (58–61)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 152,
+      "from": 61,
+      "to": 64,
+      "page": "PSA",
+      "title": "Psalms 61–64 (62–65)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 153,
+      "from": 65,
+      "to": 68,
+      "page": "PSA",
+      "title": "Psalms 65–68 (66–69)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 154,
+      "from": 69,
+      "to": 72,
+      "page": "PSA",
+      "title": "Psalms 69–72 (70–73)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 155,
+      "from": 73,
+      "to": 76,
+      "page": "PSA",
+      "title": "Psalms 73–76 (74–77)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 156,
+      "from": 77,
+      "to": 80,
+      "page": "PSA",
+      "title": "Psalms 77–80 (78–81)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 157,
+      "from": 81,
+      "to": 84,
+      "page": "PSA",
+      "title": "Psalms 81–84 (82–85)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 158,
+      "from": 85,
+      "to": 88,
+      "page": "PSA",
+      "title": "Psalms 85–88 (86–89)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 159,
+      "from": 89,
+      "to": 92,
+      "page": "PSA",
+      "title": "Psalms 89–92 (90–93)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 160,
+      "from": 93,
+      "to": 96,
+      "page": "PSA",
+      "title": "Psalms 93–96 (94–97)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 161,
+      "from": 97,
+      "to": 100,
+      "page": "PSA",
+      "title": "Psalms 97–100 (98–101)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 162,
+      "from": 101,
+      "to": 104,
+      "page": "PSA",
+      "title": "Psalms 101–104 (102–105)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 163,
+      "from": 105,
+      "to": 108,
+      "page": "PSA",
+      "title": "Psalms 105–108 (106–109)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 164,
+      "from": 109,
+      "to": 112,
+      "page": "PSA",
+      "title": "Psalms 109–112 (110–113)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 165,
+      "from": 113,
+      "to": 116,
+      "page": "PSA",
+      "title": "Psalms 113–116",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 166,
+      "from": 117,
+      "to": 117,
+      "page": "PSA",
+      "title": "Psalm 117 (118)",
+      "part": "Psalms",
+      "paragraphCount": 1
+    },
+    {
+      "day": 167,
+      "from": 118,
+      "to": 118,
+      "page": "PSA",
+      "title": "Psalm 118 (119)",
+      "part": "Psalms",
+      "paragraphCount": 1
+    },
+    {
+      "day": 168,
+      "from": 119,
+      "to": 122,
+      "page": "PSA",
+      "title": "Psalms 119–122 (120–123)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 169,
+      "from": 123,
+      "to": 126,
+      "page": "PSA",
+      "title": "Psalms 123–126 (124–127)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 170,
+      "from": 127,
+      "to": 130,
+      "page": "PSA",
+      "title": "Psalms 127–130 (128–131)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 171,
+      "from": 131,
+      "to": 134,
+      "page": "PSA",
+      "title": "Psalms 131–134 (132–135)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 172,
+      "from": 135,
+      "to": 138,
+      "page": "PSA",
+      "title": "Psalms 135–138 (136–139)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 173,
+      "from": 139,
+      "to": 142,
+      "page": "PSA",
+      "title": "Psalms 139–142 (140–143)",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 174,
+      "from": 143,
+      "to": 146,
+      "page": "PSA",
+      "title": "Psalms 143–146",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 175,
+      "from": 147,
+      "to": 150,
+      "page": "PSA",
+      "title": "Psalms 147–150",
+      "part": "Psalms",
+      "paragraphCount": 4
+    },
+    {
+      "day": 176,
+      "from": 1,
+      "to": 4,
+      "page": "PRO",
+      "title": "Proverbs 1–4",
+      "part": "Proverbs",
+      "paragraphCount": 4
+    },
+    {
+      "day": 177,
+      "from": 5,
+      "to": 8,
+      "page": "PRO",
+      "title": "Proverbs 5–8",
+      "part": "Proverbs",
+      "paragraphCount": 4
+    },
+    {
+      "day": 178,
+      "from": 9,
+      "to": 12,
+      "page": "PRO",
+      "title": "Proverbs 9–12",
+      "part": "Proverbs",
+      "paragraphCount": 4
+    },
+    {
+      "day": 179,
+      "from": 13,
+      "to": 16,
+      "page": "PRO",
+      "title": "Proverbs 13–16",
+      "part": "Proverbs",
+      "paragraphCount": 4
+    },
+    {
+      "day": 180,
+      "from": 17,
+      "to": 20,
+      "page": "PRO",
+      "title": "Proverbs 17–20",
+      "part": "Proverbs",
+      "paragraphCount": 4
+    },
+    {
+      "day": 181,
+      "from": 21,
+      "to": 24,
+      "page": "PRO",
+      "title": "Proverbs 21–24",
+      "part": "Proverbs",
+      "paragraphCount": 4
+    },
+    {
+      "day": 182,
+      "from": 25,
+      "to": 28,
+      "page": "PRO",
+      "title": "Proverbs 25–28",
+      "part": "Proverbs",
+      "paragraphCount": 4
+    },
+    {
+      "day": 183,
+      "from": 29,
+      "to": 31,
+      "page": "PRO",
+      "title": "Proverbs 29–31",
+      "part": "Proverbs",
+      "paragraphCount": 3
+    },
+    {
+      "day": 184,
+      "from": 1,
+      "to": 4,
+      "page": "ECC",
+      "title": "Ecclesiastes 1–4",
+      "part": "Ecclesiastes",
+      "paragraphCount": 4
+    },
+    {
+      "day": 185,
+      "from": 5,
+      "to": 8,
+      "page": "ECC",
+      "title": "Ecclesiastes 5–8",
+      "part": "Ecclesiastes",
+      "paragraphCount": 4
+    },
+    {
+      "day": 186,
+      "from": 9,
+      "to": 12,
+      "page": "ECC",
+      "title": "Ecclesiastes 9–12",
+      "part": "Ecclesiastes",
+      "paragraphCount": 4
+    },
+    {
+      "day": 187,
+      "from": 1,
+      "to": 4,
+      "page": "SNG",
+      "title": "Canticle of Canticles (Song of Songs) 1–4",
+      "part": "Canticle of Canticles",
+      "paragraphCount": 4
+    },
+    {
+      "day": 188,
+      "from": 5,
+      "to": 8,
+      "page": "SNG",
+      "title": "Canticle of Canticles (Song of Songs) 5–8",
+      "part": "Canticle of Canticles",
+      "paragraphCount": 4
+    },
+    {
+      "day": 189,
+      "from": 1,
+      "to": 4,
+      "page": "WIS",
+      "title": "Wisdom 1–4",
+      "part": "Wisdom",
+      "paragraphCount": 4
+    },
+    {
+      "day": 190,
+      "from": 5,
+      "to": 8,
+      "page": "WIS",
+      "title": "Wisdom 5–8",
+      "part": "Wisdom",
+      "paragraphCount": 4
+    },
+    {
+      "day": 191,
+      "from": 9,
+      "to": 12,
+      "page": "WIS",
+      "title": "Wisdom 9–12",
+      "part": "Wisdom",
+      "paragraphCount": 4
+    },
+    {
+      "day": 192,
+      "from": 13,
+      "to": 16,
+      "page": "WIS",
+      "title": "Wisdom 13–16",
+      "part": "Wisdom",
+      "paragraphCount": 4
+    },
+    {
+      "day": 193,
+      "from": 17,
+      "to": 19,
+      "page": "WIS",
+      "title": "Wisdom 17–19",
+      "part": "Wisdom",
+      "paragraphCount": 3
+    },
+    {
+      "day": 194,
+      "from": 1,
+      "to": 4,
+      "page": "SIR",
+      "title": "Ecclesiasticus (Sirach) 1–4",
+      "part": "Ecclesiasticus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 195,
+      "from": 5,
+      "to": 8,
+      "page": "SIR",
+      "title": "Ecclesiasticus (Sirach) 5–8",
+      "part": "Ecclesiasticus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 196,
+      "from": 9,
+      "to": 12,
+      "page": "SIR",
+      "title": "Ecclesiasticus (Sirach) 9–12",
+      "part": "Ecclesiasticus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 197,
+      "from": 13,
+      "to": 16,
+      "page": "SIR",
+      "title": "Ecclesiasticus (Sirach) 13–16",
+      "part": "Ecclesiasticus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 198,
+      "from": 17,
+      "to": 20,
+      "page": "SIR",
+      "title": "Ecclesiasticus (Sirach) 17–20",
+      "part": "Ecclesiasticus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 199,
+      "from": 21,
+      "to": 24,
+      "page": "SIR",
+      "title": "Ecclesiasticus (Sirach) 21–24",
+      "part": "Ecclesiasticus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 200,
+      "from": 25,
+      "to": 28,
+      "page": "SIR",
+      "title": "Ecclesiasticus (Sirach) 25–28",
+      "part": "Ecclesiasticus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 201,
+      "from": 29,
+      "to": 32,
+      "page": "SIR",
+      "title": "Ecclesiasticus (Sirach) 29–32",
+      "part": "Ecclesiasticus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 202,
+      "from": 33,
+      "to": 36,
+      "page": "SIR",
+      "title": "Ecclesiasticus (Sirach) 33–36",
+      "part": "Ecclesiasticus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 203,
+      "from": 37,
+      "to": 40,
+      "page": "SIR",
+      "title": "Ecclesiasticus (Sirach) 37–40",
+      "part": "Ecclesiasticus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 204,
+      "from": 41,
+      "to": 44,
+      "page": "SIR",
+      "title": "Ecclesiasticus (Sirach) 41–44",
+      "part": "Ecclesiasticus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 205,
+      "from": 45,
+      "to": 48,
+      "page": "SIR",
+      "title": "Ecclesiasticus (Sirach) 45–48",
+      "part": "Ecclesiasticus",
+      "paragraphCount": 4
+    },
+    {
+      "day": 206,
+      "from": 49,
+      "to": 51,
+      "page": "SIR",
+      "title": "Ecclesiasticus (Sirach) 49–51",
+      "part": "Ecclesiasticus",
+      "paragraphCount": 3
+    },
+    {
+      "day": 207,
+      "from": 1,
+      "to": 4,
+      "page": "ISA",
+      "title": "Isaias (Isaiah) 1–4",
+      "part": "Isaias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 208,
+      "from": 5,
+      "to": 8,
+      "page": "ISA",
+      "title": "Isaias (Isaiah) 5–8",
+      "part": "Isaias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 209,
+      "from": 9,
+      "to": 12,
+      "page": "ISA",
+      "title": "Isaias (Isaiah) 9–12",
+      "part": "Isaias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 210,
+      "from": 13,
+      "to": 16,
+      "page": "ISA",
+      "title": "Isaias (Isaiah) 13–16",
+      "part": "Isaias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 211,
+      "from": 17,
+      "to": 20,
+      "page": "ISA",
+      "title": "Isaias (Isaiah) 17–20",
+      "part": "Isaias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 212,
+      "from": 21,
+      "to": 24,
+      "page": "ISA",
+      "title": "Isaias (Isaiah) 21–24",
+      "part": "Isaias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 213,
+      "from": 25,
+      "to": 28,
+      "page": "ISA",
+      "title": "Isaias (Isaiah) 25–28",
+      "part": "Isaias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 214,
+      "from": 29,
+      "to": 32,
+      "page": "ISA",
+      "title": "Isaias (Isaiah) 29–32",
+      "part": "Isaias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 215,
+      "from": 33,
+      "to": 36,
+      "page": "ISA",
+      "title": "Isaias (Isaiah) 33–36",
+      "part": "Isaias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 216,
+      "from": 37,
+      "to": 40,
+      "page": "ISA",
+      "title": "Isaias (Isaiah) 37–40",
+      "part": "Isaias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 217,
+      "from": 41,
+      "to": 44,
+      "page": "ISA",
+      "title": "Isaias (Isaiah) 41–44",
+      "part": "Isaias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 218,
+      "from": 45,
+      "to": 48,
+      "page": "ISA",
+      "title": "Isaias (Isaiah) 45–48",
+      "part": "Isaias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 219,
+      "from": 49,
+      "to": 52,
+      "page": "ISA",
+      "title": "Isaias (Isaiah) 49–52",
+      "part": "Isaias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 220,
+      "from": 53,
+      "to": 56,
+      "page": "ISA",
+      "title": "Isaias (Isaiah) 53–56",
+      "part": "Isaias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 221,
+      "from": 57,
+      "to": 60,
+      "page": "ISA",
+      "title": "Isaias (Isaiah) 57–60",
+      "part": "Isaias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 222,
+      "from": 61,
+      "to": 64,
+      "page": "ISA",
+      "title": "Isaias (Isaiah) 61–64",
+      "part": "Isaias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 223,
+      "from": 65,
+      "to": 66,
+      "page": "ISA",
+      "title": "Isaias (Isaiah) 65–66",
+      "part": "Isaias",
+      "paragraphCount": 2
+    },
+    {
+      "day": 224,
+      "from": 1,
+      "to": 4,
+      "page": "JER",
+      "title": "Jeremias (Jeremiah) 1–4",
+      "part": "Jeremias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 225,
+      "from": 5,
+      "to": 8,
+      "page": "JER",
+      "title": "Jeremias (Jeremiah) 5–8",
+      "part": "Jeremias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 226,
+      "from": 9,
+      "to": 12,
+      "page": "JER",
+      "title": "Jeremias (Jeremiah) 9–12",
+      "part": "Jeremias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 227,
+      "from": 13,
+      "to": 16,
+      "page": "JER",
+      "title": "Jeremias (Jeremiah) 13–16",
+      "part": "Jeremias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 228,
+      "from": 17,
+      "to": 20,
+      "page": "JER",
+      "title": "Jeremias (Jeremiah) 17–20",
+      "part": "Jeremias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 229,
+      "from": 21,
+      "to": 24,
+      "page": "JER",
+      "title": "Jeremias (Jeremiah) 21–24",
+      "part": "Jeremias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 230,
+      "from": 25,
+      "to": 28,
+      "page": "JER",
+      "title": "Jeremias (Jeremiah) 25–28",
+      "part": "Jeremias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 231,
+      "from": 29,
+      "to": 32,
+      "page": "JER",
+      "title": "Jeremias (Jeremiah) 29–32",
+      "part": "Jeremias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 232,
+      "from": 33,
+      "to": 36,
+      "page": "JER",
+      "title": "Jeremias (Jeremiah) 33–36",
+      "part": "Jeremias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 233,
+      "from": 37,
+      "to": 40,
+      "page": "JER",
+      "title": "Jeremias (Jeremiah) 37–40",
+      "part": "Jeremias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 234,
+      "from": 41,
+      "to": 44,
+      "page": "JER",
+      "title": "Jeremias (Jeremiah) 41–44",
+      "part": "Jeremias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 235,
+      "from": 45,
+      "to": 48,
+      "page": "JER",
+      "title": "Jeremias (Jeremiah) 45–48",
+      "part": "Jeremias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 236,
+      "from": 49,
+      "to": 51,
+      "page": "JER",
+      "title": "Jeremias (Jeremiah) 49–51",
+      "part": "Jeremias",
+      "paragraphCount": 3
+    },
+    {
+      "day": 237,
+      "from": 52,
+      "to": 52,
+      "page": "JER",
+      "title": "Jeremias (Jeremiah) 52",
+      "part": "Jeremias",
+      "paragraphCount": 1
+    },
+    {
+      "day": 238,
+      "from": 1,
+      "to": 3,
+      "page": "LAM",
+      "title": "Lamentations 1–3",
+      "part": "Lamentations",
+      "paragraphCount": 3
+    },
+    {
+      "day": 239,
+      "from": 4,
+      "to": 5,
+      "page": "LAM",
+      "title": "Lamentations 4–5",
+      "part": "Lamentations",
+      "paragraphCount": 2
+    },
+    {
+      "day": 240,
+      "from": 1,
+      "to": 4,
+      "page": "BAR",
+      "title": "Baruch 1–4",
+      "part": "Baruch",
+      "paragraphCount": 4
+    },
+    {
+      "day": 241,
+      "from": 5,
+      "to": 6,
+      "page": "BAR",
+      "title": "Baruch 5–6",
+      "part": "Baruch",
+      "paragraphCount": 2
+    },
+    {
+      "day": 242,
+      "from": 1,
+      "to": 4,
+      "page": "EZK",
+      "title": "Ezechiel (Ezekiel) 1–4",
+      "part": "Ezechiel",
+      "paragraphCount": 4
+    },
+    {
+      "day": 243,
+      "from": 5,
+      "to": 8,
+      "page": "EZK",
+      "title": "Ezechiel (Ezekiel) 5–8",
+      "part": "Ezechiel",
+      "paragraphCount": 4
+    },
+    {
+      "day": 244,
+      "from": 9,
+      "to": 12,
+      "page": "EZK",
+      "title": "Ezechiel (Ezekiel) 9–12",
+      "part": "Ezechiel",
+      "paragraphCount": 4
+    },
+    {
+      "day": 245,
+      "from": 13,
+      "to": 16,
+      "page": "EZK",
+      "title": "Ezechiel (Ezekiel) 13–16",
+      "part": "Ezechiel",
+      "paragraphCount": 4
+    },
+    {
+      "day": 246,
+      "from": 17,
+      "to": 20,
+      "page": "EZK",
+      "title": "Ezechiel (Ezekiel) 17–20",
+      "part": "Ezechiel",
+      "paragraphCount": 4
+    },
+    {
+      "day": 247,
+      "from": 21,
+      "to": 24,
+      "page": "EZK",
+      "title": "Ezechiel (Ezekiel) 21–24",
+      "part": "Ezechiel",
+      "paragraphCount": 4
+    },
+    {
+      "day": 248,
+      "from": 25,
+      "to": 28,
+      "page": "EZK",
+      "title": "Ezechiel (Ezekiel) 25–28",
+      "part": "Ezechiel",
+      "paragraphCount": 4
+    },
+    {
+      "day": 249,
+      "from": 29,
+      "to": 32,
+      "page": "EZK",
+      "title": "Ezechiel (Ezekiel) 29–32",
+      "part": "Ezechiel",
+      "paragraphCount": 4
+    },
+    {
+      "day": 250,
+      "from": 33,
+      "to": 36,
+      "page": "EZK",
+      "title": "Ezechiel (Ezekiel) 33–36",
+      "part": "Ezechiel",
+      "paragraphCount": 4
+    },
+    {
+      "day": 251,
+      "from": 37,
+      "to": 40,
+      "page": "EZK",
+      "title": "Ezechiel (Ezekiel) 37–40",
+      "part": "Ezechiel",
+      "paragraphCount": 4
+    },
+    {
+      "day": 252,
+      "from": 41,
+      "to": 44,
+      "page": "EZK",
+      "title": "Ezechiel (Ezekiel) 41–44",
+      "part": "Ezechiel",
+      "paragraphCount": 4
+    },
+    {
+      "day": 253,
+      "from": 45,
+      "to": 48,
+      "page": "EZK",
+      "title": "Ezechiel (Ezekiel) 45–48",
+      "part": "Ezechiel",
+      "paragraphCount": 4
+    },
+    {
+      "day": 254,
+      "from": 1,
+      "to": 2,
+      "page": "DAN",
+      "title": "Daniel 1–2",
+      "part": "Daniel",
+      "paragraphCount": 2
+    },
+    {
+      "day": 255,
+      "from": 3,
+      "to": 4,
+      "page": "DAN",
+      "title": "Daniel 3–4",
+      "part": "Daniel",
+      "paragraphCount": 2
+    },
+    {
+      "day": 256,
+      "from": 5,
+      "to": 8,
+      "page": "DAN",
+      "title": "Daniel 5–8",
+      "part": "Daniel",
+      "paragraphCount": 4
+    },
+    {
+      "day": 257,
+      "from": 9,
+      "to": 12,
+      "page": "DAN",
+      "title": "Daniel 9–12",
+      "part": "Daniel",
+      "paragraphCount": 4
+    },
+    {
+      "day": 258,
+      "from": 13,
+      "to": 14,
+      "page": "DAN",
+      "title": "Daniel 13–14",
+      "part": "Daniel",
+      "paragraphCount": 2
+    },
+    {
+      "day": 259,
+      "from": 1,
+      "to": 4,
+      "page": "HOS",
+      "title": "Osee (Hosea) 1–4",
+      "part": "Osee",
+      "paragraphCount": 4
+    },
+    {
+      "day": 260,
+      "from": 5,
+      "to": 8,
+      "page": "HOS",
+      "title": "Osee (Hosea) 5–8",
+      "part": "Osee",
+      "paragraphCount": 4
+    },
+    {
+      "day": 261,
+      "from": 9,
+      "to": 12,
+      "page": "HOS",
+      "title": "Osee (Hosea) 9–12",
+      "part": "Osee",
+      "paragraphCount": 4
+    },
+    {
+      "day": 262,
+      "from": 13,
+      "to": 14,
+      "page": "HOS",
+      "title": "Osee (Hosea) 13–14",
+      "part": "Osee",
+      "paragraphCount": 2
+    },
+    {
+      "day": 263,
+      "from": 1,
+      "to": 3,
+      "page": "JOL",
+      "title": "Joel 1–3",
+      "part": "Joel",
+      "paragraphCount": 3
+    },
+    {
+      "day": 264,
+      "from": 1,
+      "to": 4,
+      "page": "AMO",
+      "title": "Amos 1–4",
+      "part": "Amos",
+      "paragraphCount": 4
+    },
+    {
+      "day": 265,
+      "from": 5,
+      "to": 7,
+      "page": "AMO",
+      "title": "Amos 5–7",
+      "part": "Amos",
+      "paragraphCount": 3
+    },
+    {
+      "day": 266,
+      "from": 8,
+      "to": 9,
+      "page": "AMO",
+      "title": "Amos 8–9",
+      "part": "Amos",
+      "paragraphCount": 2
+    },
+    {
+      "day": 267,
+      "from": 1,
+      "to": 1,
+      "page": "OBA",
+      "title": "Abdias (Obadiah) 1",
+      "part": "Abdias",
+      "paragraphCount": 1
+    },
+    {
+      "day": 268,
+      "from": 1,
+      "to": 4,
+      "page": "JON",
+      "title": "Jonas (Jonah) 1–4",
+      "part": "Jonas",
+      "paragraphCount": 4
+    },
+    {
+      "day": 269,
+      "from": 1,
+      "to": 4,
+      "page": "MIC",
+      "title": "Micheas (Micah) 1–4",
+      "part": "Micheas",
+      "paragraphCount": 4
+    },
+    {
+      "day": 270,
+      "from": 5,
+      "to": 7,
+      "page": "MIC",
+      "title": "Micheas (Micah) 5–7",
+      "part": "Micheas",
+      "paragraphCount": 3
+    },
+    {
+      "day": 271,
+      "from": 1,
+      "to": 3,
+      "page": "NAM",
+      "title": "Nahum 1–3",
+      "part": "Nahum",
+      "paragraphCount": 3
+    },
+    {
+      "day": 272,
+      "from": 1,
+      "to": 3,
+      "page": "HAB",
+      "title": "Habacuc (Habakkuk) 1–3",
+      "part": "Habacuc",
+      "paragraphCount": 3
+    },
+    {
+      "day": 273,
+      "from": 1,
+      "to": 3,
+      "page": "ZEP",
+      "title": "Sophonias (Zephaniah) 1–3",
+      "part": "Sophonias",
+      "paragraphCount": 3
+    },
+    {
+      "day": 274,
+      "from": 1,
+      "to": 2,
+      "page": "HAG",
+      "title": "Aggeus (Haggai) 1–2",
+      "part": "Aggeus",
+      "paragraphCount": 2
+    },
+    {
+      "day": 275,
+      "from": 1,
+      "to": 4,
+      "page": "ZEC",
+      "title": "Zacharias (Zechariah) 1–4",
+      "part": "Zacharias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 276,
+      "from": 5,
+      "to": 8,
+      "page": "ZEC",
+      "title": "Zacharias (Zechariah) 5–8",
+      "part": "Zacharias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 277,
+      "from": 9,
+      "to": 12,
+      "page": "ZEC",
+      "title": "Zacharias (Zechariah) 9–12",
+      "part": "Zacharias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 278,
+      "from": 13,
+      "to": 14,
+      "page": "ZEC",
+      "title": "Zacharias (Zechariah) 13–14",
+      "part": "Zacharias",
+      "paragraphCount": 2
+    },
+    {
+      "day": 279,
+      "from": 1,
+      "to": 4,
+      "page": "MAL",
+      "title": "Malachias (Malachi) 1–4",
+      "part": "Malachias",
+      "paragraphCount": 4
+    },
+    {
+      "day": 280,
+      "from": 1,
+      "to": 2,
+      "page": "1MA",
+      "title": "1 Machabees (1 Maccabees) 1–2",
+      "part": "1 Machabees",
+      "paragraphCount": 2
+    },
+    {
+      "day": 281,
+      "from": 3,
+      "to": 4,
+      "page": "1MA",
+      "title": "1 Machabees (1 Maccabees) 3–4",
+      "part": "1 Machabees",
+      "paragraphCount": 2
+    },
+    {
+      "day": 282,
+      "from": 5,
+      "to": 6,
+      "page": "1MA",
+      "title": "1 Machabees (1 Maccabees) 5–6",
+      "part": "1 Machabees",
+      "paragraphCount": 2
+    },
+    {
+      "day": 283,
+      "from": 7,
+      "to": 9,
+      "page": "1MA",
+      "title": "1 Machabees (1 Maccabees) 7–9",
+      "part": "1 Machabees",
+      "paragraphCount": 3
+    },
+    {
+      "day": 284,
+      "from": 10,
+      "to": 10,
+      "page": "1MA",
+      "title": "1 Machabees (1 Maccabees) 10",
+      "part": "1 Machabees",
+      "paragraphCount": 1
+    },
+    {
+      "day": 285,
+      "from": 11,
+      "to": 12,
+      "page": "1MA",
+      "title": "1 Machabees (1 Maccabees) 11–12",
+      "part": "1 Machabees",
+      "paragraphCount": 2
+    },
+    {
+      "day": 286,
+      "from": 13,
+      "to": 15,
+      "page": "1MA",
+      "title": "1 Machabees (1 Maccabees) 13–15",
+      "part": "1 Machabees",
+      "paragraphCount": 3
+    },
+    {
+      "day": 287,
+      "from": 16,
+      "to": 16,
+      "page": "1MA",
+      "title": "1 Machabees (1 Maccabees) 16",
+      "part": "1 Machabees",
+      "paragraphCount": 1
+    },
+    {
+      "day": 288,
+      "from": 1,
+      "to": 4,
+      "page": "2MA",
+      "title": "2 Machabees (2 Maccabees) 1–4",
+      "part": "2 Machabees",
+      "paragraphCount": 4
+    },
+    {
+      "day": 289,
+      "from": 5,
+      "to": 8,
+      "page": "2MA",
+      "title": "2 Machabees (2 Maccabees) 5–8",
+      "part": "2 Machabees",
+      "paragraphCount": 4
+    },
+    {
+      "day": 290,
+      "from": 9,
+      "to": 12,
+      "page": "2MA",
+      "title": "2 Machabees (2 Maccabees) 9–12",
+      "part": "2 Machabees",
+      "paragraphCount": 4
+    },
+    {
+      "day": 291,
+      "from": 13,
+      "to": 15,
+      "page": "2MA",
+      "title": "2 Machabees (2 Maccabees) 13–15",
+      "part": "2 Machabees",
+      "paragraphCount": 3
+    },
+    {
+      "day": 292,
+      "from": 1,
+      "to": 4,
+      "page": "MAT",
+      "title": "Matthew 1–4",
+      "part": "Matthew",
+      "paragraphCount": 4
+    },
+    {
+      "day": 293,
+      "from": 5,
+      "to": 8,
+      "page": "MAT",
+      "title": "Matthew 5–8",
+      "part": "Matthew",
+      "paragraphCount": 4
+    },
+    {
+      "day": 294,
+      "from": 9,
+      "to": 12,
+      "page": "MAT",
+      "title": "Matthew 9–12",
+      "part": "Matthew",
+      "paragraphCount": 4
+    },
+    {
+      "day": 295,
+      "from": 13,
+      "to": 15,
+      "page": "MAT",
+      "title": "Matthew 13–15",
+      "part": "Matthew",
+      "paragraphCount": 3
+    },
+    {
+      "day": 296,
+      "from": 16,
+      "to": 19,
+      "page": "MAT",
+      "title": "Matthew 16–19",
+      "part": "Matthew",
+      "paragraphCount": 4
+    },
+    {
+      "day": 297,
+      "from": 20,
+      "to": 22,
+      "page": "MAT",
+      "title": "Matthew 20–22",
+      "part": "Matthew",
+      "paragraphCount": 3
+    },
+    {
+      "day": 298,
+      "from": 23,
+      "to": 25,
+      "page": "MAT",
+      "title": "Matthew 23–25",
+      "part": "Matthew",
+      "paragraphCount": 3
+    },
+    {
+      "day": 299,
+      "from": 26,
+      "to": 27,
+      "page": "MAT",
+      "title": "Matthew 26–27",
+      "part": "Matthew",
+      "paragraphCount": 2
+    },
+    {
+      "day": 300,
+      "from": 28,
+      "to": 28,
+      "page": "MAT",
+      "title": "Matthew 28",
+      "part": "Matthew",
+      "paragraphCount": 1
+    },
+    {
+      "day": 301,
+      "from": 1,
+      "to": 4,
+      "page": "MRK",
+      "title": "Mark 1–4",
+      "part": "Mark",
+      "paragraphCount": 4
+    },
+    {
+      "day": 302,
+      "from": 5,
+      "to": 7,
+      "page": "MRK",
+      "title": "Mark 5–7",
+      "part": "Mark",
+      "paragraphCount": 3
+    },
+    {
+      "day": 303,
+      "from": 8,
+      "to": 10,
+      "page": "MRK",
+      "title": "Mark 8–10",
+      "part": "Mark",
+      "paragraphCount": 3
+    },
+    {
+      "day": 304,
+      "from": 11,
+      "to": 13,
+      "page": "MRK",
+      "title": "Mark 11–13",
+      "part": "Mark",
+      "paragraphCount": 3
+    },
+    {
+      "day": 305,
+      "from": 14,
+      "to": 16,
+      "page": "MRK",
+      "title": "Mark 14–16",
+      "part": "Mark",
+      "paragraphCount": 3
+    },
+    {
+      "day": 306,
+      "from": 1,
+      "to": 2,
+      "page": "LUK",
+      "title": "Luke 1–2",
+      "part": "Luke",
+      "paragraphCount": 2
+    },
+    {
+      "day": 307,
+      "from": 3,
+      "to": 5,
+      "page": "LUK",
+      "title": "Luke 3–5",
+      "part": "Luke",
+      "paragraphCount": 3
+    },
+    {
+      "day": 308,
+      "from": 6,
+      "to": 8,
+      "page": "LUK",
+      "title": "Luke 6–8",
+      "part": "Luke",
+      "paragraphCount": 3
+    },
+    {
+      "day": 309,
+      "from": 9,
+      "to": 11,
+      "page": "LUK",
+      "title": "Luke 9–11",
+      "part": "Luke",
+      "paragraphCount": 3
+    },
+    {
+      "day": 310,
+      "from": 12,
+      "to": 14,
+      "page": "LUK",
+      "title": "Luke 12–14",
+      "part": "Luke",
+      "paragraphCount": 3
+    },
+    {
+      "day": 311,
+      "from": 15,
+      "to": 18,
+      "page": "LUK",
+      "title": "Luke 15–18",
+      "part": "Luke",
+      "paragraphCount": 4
+    },
+    {
+      "day": 312,
+      "from": 19,
+      "to": 21,
+      "page": "LUK",
+      "title": "Luke 19–21",
+      "part": "Luke",
+      "paragraphCount": 3
+    },
+    {
+      "day": 313,
+      "from": 22,
+      "to": 23,
+      "page": "LUK",
+      "title": "Luke 22–23",
+      "part": "Luke",
+      "paragraphCount": 2
+    },
+    {
+      "day": 314,
+      "from": 24,
+      "to": 24,
+      "page": "LUK",
+      "title": "Luke 24",
+      "part": "Luke",
+      "paragraphCount": 1
+    },
+    {
+      "day": 315,
+      "from": 1,
+      "to": 3,
+      "page": "JHN",
+      "title": "John 1–3",
+      "part": "John",
+      "paragraphCount": 3
+    },
+    {
+      "day": 316,
+      "from": 4,
+      "to": 5,
+      "page": "JHN",
+      "title": "John 4–5",
+      "part": "John",
+      "paragraphCount": 2
+    },
+    {
+      "day": 317,
+      "from": 6,
+      "to": 7,
+      "page": "JHN",
+      "title": "John 6–7",
+      "part": "John",
+      "paragraphCount": 2
+    },
+    {
+      "day": 318,
+      "from": 8,
+      "to": 10,
+      "page": "JHN",
+      "title": "John 8–10",
+      "part": "John",
+      "paragraphCount": 3
+    },
+    {
+      "day": 319,
+      "from": 11,
+      "to": 13,
+      "page": "JHN",
+      "title": "John 11–13",
+      "part": "John",
+      "paragraphCount": 3
+    },
+    {
+      "day": 320,
+      "from": 14,
+      "to": 17,
+      "page": "JHN",
+      "title": "John 14–17",
+      "part": "John",
+      "paragraphCount": 4
+    },
+    {
+      "day": 321,
+      "from": 18,
+      "to": 21,
+      "page": "JHN",
+      "title": "John 18–21",
+      "part": "John",
+      "paragraphCount": 4
+    },
+    {
+      "day": 322,
+      "from": 1,
+      "to": 4,
+      "page": "ACT",
+      "title": "Acts 1–4",
+      "part": "Acts",
+      "paragraphCount": 4
+    },
+    {
+      "day": 323,
+      "from": 5,
+      "to": 8,
+      "page": "ACT",
+      "title": "Acts 5–8",
+      "part": "Acts",
+      "paragraphCount": 4
+    },
+    {
+      "day": 324,
+      "from": 9,
+      "to": 12,
+      "page": "ACT",
+      "title": "Acts 9–12",
+      "part": "Acts",
+      "paragraphCount": 4
+    },
+    {
+      "day": 325,
+      "from": 13,
+      "to": 16,
+      "page": "ACT",
+      "title": "Acts 13–16",
+      "part": "Acts",
+      "paragraphCount": 4
+    },
+    {
+      "day": 326,
+      "from": 17,
+      "to": 20,
+      "page": "ACT",
+      "title": "Acts 17–20",
+      "part": "Acts",
+      "paragraphCount": 4
+    },
+    {
+      "day": 327,
+      "from": 21,
+      "to": 24,
+      "page": "ACT",
+      "title": "Acts 21–24",
+      "part": "Acts",
+      "paragraphCount": 4
+    },
+    {
+      "day": 328,
+      "from": 25,
+      "to": 28,
+      "page": "ACT",
+      "title": "Acts 25–28",
+      "part": "Acts",
+      "paragraphCount": 4
+    },
+    {
+      "day": 329,
+      "from": 1,
+      "to": 4,
+      "page": "ROM",
+      "title": "Romans 1–4",
+      "part": "Romans",
+      "paragraphCount": 4
+    },
+    {
+      "day": 330,
+      "from": 5,
+      "to": 8,
+      "page": "ROM",
+      "title": "Romans 5–8",
+      "part": "Romans",
+      "paragraphCount": 4
+    },
+    {
+      "day": 331,
+      "from": 9,
+      "to": 12,
+      "page": "ROM",
+      "title": "Romans 9–12",
+      "part": "Romans",
+      "paragraphCount": 4
+    },
+    {
+      "day": 332,
+      "from": 13,
+      "to": 16,
+      "page": "ROM",
+      "title": "Romans 13–16",
+      "part": "Romans",
+      "paragraphCount": 4
+    },
+    {
+      "day": 333,
+      "from": 1,
+      "to": 4,
+      "page": "1CO",
+      "title": "1 Corinthians 1–4",
+      "part": "1 Corinthians",
+      "paragraphCount": 4
+    },
+    {
+      "day": 334,
+      "from": 5,
+      "to": 8,
+      "page": "1CO",
+      "title": "1 Corinthians 5–8",
+      "part": "1 Corinthians",
+      "paragraphCount": 4
+    },
+    {
+      "day": 335,
+      "from": 9,
+      "to": 12,
+      "page": "1CO",
+      "title": "1 Corinthians 9–12",
+      "part": "1 Corinthians",
+      "paragraphCount": 4
+    },
+    {
+      "day": 336,
+      "from": 13,
+      "to": 16,
+      "page": "1CO",
+      "title": "1 Corinthians 13–16",
+      "part": "1 Corinthians",
+      "paragraphCount": 4
+    },
+    {
+      "day": 337,
+      "from": 1,
+      "to": 4,
+      "page": "2CO",
+      "title": "2 Corinthians 1–4",
+      "part": "2 Corinthians",
+      "paragraphCount": 4
+    },
+    {
+      "day": 338,
+      "from": 5,
+      "to": 8,
+      "page": "2CO",
+      "title": "2 Corinthians 5–8",
+      "part": "2 Corinthians",
+      "paragraphCount": 4
+    },
+    {
+      "day": 339,
+      "from": 9,
+      "to": 11,
+      "page": "2CO",
+      "title": "2 Corinthians 9–11",
+      "part": "2 Corinthians",
+      "paragraphCount": 3
+    },
+    {
+      "day": 340,
+      "from": 12,
+      "to": 13,
+      "page": "2CO",
+      "title": "2 Corinthians 12–13",
+      "part": "2 Corinthians",
+      "paragraphCount": 2
+    },
+    {
+      "day": 341,
+      "from": 1,
+      "to": 4,
+      "page": "GAL",
+      "title": "Galatians 1–4",
+      "part": "Galatians",
+      "paragraphCount": 4
+    },
+    {
+      "day": 342,
+      "from": 5,
+      "to": 6,
+      "page": "GAL",
+      "title": "Galatians 5–6",
+      "part": "Galatians",
+      "paragraphCount": 2
+    },
+    {
+      "day": 343,
+      "from": 1,
+      "to": 4,
+      "page": "EPH",
+      "title": "Ephesians 1–4",
+      "part": "Ephesians",
+      "paragraphCount": 4
+    },
+    {
+      "day": 344,
+      "from": 5,
+      "to": 6,
+      "page": "EPH",
+      "title": "Ephesians 5–6",
+      "part": "Ephesians",
+      "paragraphCount": 2
+    },
+    {
+      "day": 345,
+      "from": 1,
+      "to": 4,
+      "page": "PHP",
+      "title": "Philippians 1–4",
+      "part": "Philippians",
+      "paragraphCount": 4
+    },
+    {
+      "day": 346,
+      "from": 1,
+      "to": 4,
+      "page": "COL",
+      "title": "Colossians 1–4",
+      "part": "Colossians",
+      "paragraphCount": 4
+    },
+    {
+      "day": 347,
+      "from": 1,
+      "to": 3,
+      "page": "1TH",
+      "title": "1 Thessalonians 1–3",
+      "part": "1 Thessalonians",
+      "paragraphCount": 3
+    },
+    {
+      "day": 348,
+      "from": 4,
+      "to": 5,
+      "page": "1TH",
+      "title": "1 Thessalonians 4–5",
+      "part": "1 Thessalonians",
+      "paragraphCount": 2
+    },
+    {
+      "day": 349,
+      "from": 1,
+      "to": 3,
+      "page": "2TH",
+      "title": "2 Thessalonians 1–3",
+      "part": "2 Thessalonians",
+      "paragraphCount": 3
+    },
+    {
+      "day": 350,
+      "from": 1,
+      "to": 4,
+      "page": "1TI",
+      "title": "1 Timothy 1–4",
+      "part": "1 Timothy",
+      "paragraphCount": 4
+    },
+    {
+      "day": 351,
+      "from": 5,
+      "to": 6,
+      "page": "1TI",
+      "title": "1 Timothy 5–6",
+      "part": "1 Timothy",
+      "paragraphCount": 2
+    },
+    {
+      "day": 352,
+      "from": 1,
+      "to": 4,
+      "page": "2TI",
+      "title": "2 Timothy 1–4",
+      "part": "2 Timothy",
+      "paragraphCount": 4
+    },
+    {
+      "day": 353,
+      "from": 1,
+      "to": 3,
+      "page": "TIT",
+      "title": "Titus 1–3",
+      "part": "Titus",
+      "paragraphCount": 3
+    },
+    {
+      "day": 354,
+      "from": 1,
+      "to": 1,
+      "page": "PHM",
+      "title": "Philemon 1",
+      "part": "Philemon",
+      "paragraphCount": 1
+    },
+    {
+      "day": 355,
+      "from": 1,
+      "to": 4,
+      "page": "HEB",
+      "title": "Hebrews 1–4",
+      "part": "Hebrews",
+      "paragraphCount": 4
+    },
+    {
+      "day": 356,
+      "from": 5,
+      "to": 8,
+      "page": "HEB",
+      "title": "Hebrews 5–8",
+      "part": "Hebrews",
+      "paragraphCount": 4
+    },
+    {
+      "day": 357,
+      "from": 9,
+      "to": 11,
+      "page": "HEB",
+      "title": "Hebrews 9–11",
+      "part": "Hebrews",
+      "paragraphCount": 3
+    },
+    {
+      "day": 358,
+      "from": 12,
+      "to": 13,
+      "page": "HEB",
+      "title": "Hebrews 12–13",
+      "part": "Hebrews",
+      "paragraphCount": 2
+    },
+    {
+      "day": 359,
+      "from": 1,
+      "to": 3,
+      "page": "JAS",
+      "title": "James 1–3",
+      "part": "James",
+      "paragraphCount": 3
+    },
+    {
+      "day": 360,
+      "from": 4,
+      "to": 5,
+      "page": "JAS",
+      "title": "James 4–5",
+      "part": "James",
+      "paragraphCount": 2
+    },
+    {
+      "day": 361,
+      "from": 1,
+      "to": 3,
+      "page": "1PE",
+      "title": "1 Peter 1–3",
+      "part": "1 Peter",
+      "paragraphCount": 3
+    },
+    {
+      "day": 362,
+      "from": 4,
+      "to": 5,
+      "page": "1PE",
+      "title": "1 Peter 4–5",
+      "part": "1 Peter",
+      "paragraphCount": 2
+    },
+    {
+      "day": 363,
+      "from": 1,
+      "to": 3,
+      "page": "2PE",
+      "title": "2 Peter 1–3",
+      "part": "2 Peter",
+      "paragraphCount": 3
+    },
+    {
+      "day": 364,
+      "from": 1,
+      "to": 3,
+      "page": "1JN",
+      "title": "1 John 1–3",
+      "part": "1 John",
+      "paragraphCount": 3
+    },
+    {
+      "day": 365,
+      "from": 4,
+      "to": 5,
+      "page": "1JN",
+      "title": "1 John 4–5",
+      "part": "1 John",
+      "paragraphCount": 2
+    },
+    {
+      "day": 366,
+      "from": 1,
+      "to": 1,
+      "page": "2JN",
+      "title": "2 John 1",
+      "part": "2 John",
+      "paragraphCount": 1
+    },
+    {
+      "day": 367,
+      "from": 1,
+      "to": 1,
+      "page": "3JN",
+      "title": "3 John 1",
+      "part": "3 John",
+      "paragraphCount": 1
+    },
+    {
+      "day": 368,
+      "from": 1,
+      "to": 1,
+      "page": "JUD",
+      "title": "Jude 1",
+      "part": "Jude",
+      "paragraphCount": 1
+    },
+    {
+      "day": 369,
+      "from": 1,
+      "to": 4,
+      "page": "REV",
+      "title": "Apocalypse (Revelation) 1–4",
+      "part": "Apocalypse",
+      "paragraphCount": 4
+    },
+    {
+      "day": 370,
+      "from": 5,
+      "to": 8,
+      "page": "REV",
+      "title": "Apocalypse (Revelation) 5–8",
+      "part": "Apocalypse",
+      "paragraphCount": 4
+    },
+    {
+      "day": 371,
+      "from": 9,
+      "to": 12,
+      "page": "REV",
+      "title": "Apocalypse (Revelation) 9–12",
+      "part": "Apocalypse",
+      "paragraphCount": 4
+    },
+    {
+      "day": 372,
+      "from": 13,
+      "to": 16,
+      "page": "REV",
+      "title": "Apocalypse (Revelation) 13–16",
+      "part": "Apocalypse",
+      "paragraphCount": 4
+    },
+    {
+      "day": 373,
+      "from": 17,
+      "to": 20,
+      "page": "REV",
+      "title": "Apocalypse (Revelation) 17–20",
+      "part": "Apocalypse",
+      "paragraphCount": 4
+    },
+    {
+      "day": 374,
+      "from": 21,
+      "to": 22,
+      "page": "REV",
+      "title": "Apocalypse (Revelation) 21–22",
+      "part": "Apocalypse",
+      "paragraphCount": 2
+    }
+  ]
+}
