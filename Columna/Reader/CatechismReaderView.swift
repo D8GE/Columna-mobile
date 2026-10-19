@@ -58,6 +58,10 @@ struct CatechismReaderView: View {
 
     private static let inwardRadius: CGFloat = 24
 
+    private var chromeShadow: Color {
+        pageLoad == .unavailable ? .clear : ColumnaPalette.ink.opacity(0.08)
+    }
+
     private var readingPage: some View {
         VStack(spacing: 0) {
             topBar
@@ -109,7 +113,7 @@ struct CatechismReaderView: View {
         .background {
             ReaderChromeInwardEdge(radius: Self.inwardRadius, edge: .bottom)
                 .fill(ColumnaPalette.parchment)
-                .shadow(color: ColumnaPalette.ink.opacity(0.08), radius: 10, y: 4)
+                .shadow(color: chromeShadow, radius: 10, y: 4)
                 .ignoresSafeArea(edges: .top)
         }
         .contentShape(ReaderChromeInwardEdge(radius: Self.inwardRadius, edge: .bottom))
@@ -194,7 +198,7 @@ struct CatechismReaderView: View {
         .background {
             ReaderChromeInwardEdge(radius: Self.inwardRadius, edge: .top)
                 .fill(ColumnaPalette.parchment)
-                .shadow(color: ColumnaPalette.ink.opacity(0.08), radius: 10, y: -4)
+                .shadow(color: chromeShadow, radius: 10, y: -4)
                 .ignoresSafeArea(edges: .bottom)
         }
         .contentShape(ReaderChromeInwardEdge(radius: Self.inwardRadius, edge: .top))
