@@ -21,6 +21,7 @@ struct JourneyView: View {
     @State private var ceremonyGeneration = 0
     @State private var pathHaptic = PathHaptic()
     @State private var showingSections = false
+    @State private var verticalToolbar = false
     @StateObject private var scrollSample = JourneyScrollSample()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -214,6 +215,9 @@ struct JourneyView: View {
                 await runCeremony()
             }
             .background(ColumnaPalette.parchment.ignoresSafeArea())
+            .background {
+                JourneyVerticalBarProbe(isVertical: $verticalToolbar)
+            }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -248,25 +252,51 @@ struct JourneyView: View {
                 }
 
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button {
-                        showingReadingChoice = true
-                    } label: {
-                        Image(systemName: readingText.symbol)
-                            .contentTransition(.symbolEffect(.replace))
-                    }
-                    .padding(.trailing, -4)
-                    .accessibilityLabel("Reading")
-                    .accessibilityValue(readingText.title)
-                    .accessibilityHint("Opens the choice between the Catechism and the Bible.")
+                    if verticalToolbar {
+                        Button {
+                            showingReadingChoice = true
+                        } label: {
+                            Image(systemName: readingText.symbol)
+                                .font(.body)
+                                .contentTransition(.symbolEffect(.replace))
+                                .frame(height: 24)
+                                .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] }
+                        }
+                        .accessibilityLabel("Reading")
+                        .accessibilityValue(readingText.title)
+                        .accessibilityHint("Opens the choice between the Catechism and the Bible.")
 
-                    Button {
-                        showingPillars = true
-                    } label: {
-                        Image(systemName: ColumnaSymbol.pillars)
+                        Button {
+                            showingPillars = true
+                        } label: {
+                            Image(systemName: ColumnaSymbol.pillars)
+                                .font(.body)
+                                .frame(height: 24)
+                                .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] }
+                        }
+                        .accessibilityLabel("Pillars")
+                        .accessibilityHint("Opens the four parts of the Catechism.")
+                    } else {
+                        Button {
+                            showingReadingChoice = true
+                        } label: {
+                            Image(systemName: readingText.symbol)
+                                .contentTransition(.symbolEffect(.replace))
+                        }
+                        .padding(.trailing, -4)
+                        .accessibilityLabel("Reading")
+                        .accessibilityValue(readingText.title)
+                        .accessibilityHint("Opens the choice between the Catechism and the Bible.")
+
+                        Button {
+                            showingPillars = true
+                        } label: {
+                            Image(systemName: ColumnaSymbol.pillars)
+                        }
+                        .padding(.leading, -4)
+                        .accessibilityLabel("Pillars")
+                        .accessibilityHint("Opens the four parts of the Catechism.")
                     }
-                    .padding(.leading, -4)
-                    .accessibilityLabel("Pillars")
-                    .accessibilityHint("Opens the four parts of the Catechism.")
                 }
             }
         }
@@ -564,6 +594,37 @@ struct JourneyView: View {
     private var headerAccessibility: String {
         guard let featuredDay else { return "Catechism sections" }
         return "\(featuredDay.part). Day \(featuredDay.number), \(featuredDay.sectionRangeLabel), \(featuredDay.title)."
+    }
+}
+
+private struct JourneyVerticalBarProbe: View {
+    @Binding var isVertical: Bool
+
+    var body: some View {
+        if #available(iOS 27.1, *) {
+            JourneyVerticalBarObserver(isVertical: $isVertical)
+        }
+    }
+}
+
+@available(iOS 27.1, *)
+private struct JourneyVerticalBarObserver: View {
+    @Environment(\.toolbarVerticalEdge) private var toolbarVerticalEdge
+    @Binding var isVertical: Bool
+
+    var body: some View {
+        Color.clear
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .onChange(of: toolbarVerticalEdge, initial: true) { _, edge in
+                let vertical = edge != nil
+                guard isVertical != vertical else { return }
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
+                    isVertical = vertical
+                }
+            }
     }
 }
 
