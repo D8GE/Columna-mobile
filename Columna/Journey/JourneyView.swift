@@ -1,3 +1,4 @@
+import Combine
 import SwiftData
 import SwiftUI
 
@@ -21,9 +22,6 @@ struct JourneyView: View {
     @State private var pathHaptic = PathHaptic()
     @State private var showingSections = false
     @StateObject private var scrollSample = JourneyScrollSample()
-    /// Distance from the scroll view’s bottom edge to the screen bottom.
-    /// The stair graphic uses this to sit in the strip under the tab bar.
-    @State private var screenBottomGap: CGFloat?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(JourneyProgress.startDateKey) private var startTimestamp: Double = 0
@@ -37,29 +35,6 @@ struct JourneyView: View {
     private static let pathTopPadding: CGFloat = 12
 
     private static let todayLead: CGFloat = 128
-
-    /// Space between the stair graphic and the physical screen bottom. In the
-    /// journey mock the stairs sit in the strip under the floating tab bar,
-    /// with about this much parchment still showing beneath them.
-    private static let stairScreenMargin: CGFloat = 18
-
-    /// On iOS 26 the tab bar floats, leaving a strip along the screen bottom.
-    /// The stair graphic drops into that strip. Earlier systems draw an opaque
-    /// tab bar there, so the graphic stays on the scroll view’s bottom edge.
-    private var stairFooterDrop: CGFloat {
-        guard #available(iOS 26, *), let screenBottomGap else { return 0 }
-        return screenBottomGap - Self.stairScreenMargin
-    }
-
-    private var stairFooterIsPlaced: Bool {
-        if #available(iOS 26, *) { return screenBottomGap != nil }
-        return true
-    }
-
-    private var stairSharesScrollBottom: Bool {
-        if #available(iOS 26, *) { return false }
-        return true
-    }
 
     init() {
         let completed = Self.storedCompletedDay()
@@ -101,13 +76,13 @@ struct JourneyView: View {
         let catalog = activeCatalog
         switch ceremony {
         case .idle:
-            JourneyPathLook.resting(completedDay: displayedCompletedDay, catalog: catalog)
+            return JourneyPathLook.resting(completedDay: displayedCompletedDay, catalog: catalog)
         case .check(let finished):
-            JourneyPathLook.sealing(finishedDay: finished, drawProgress: nil, catalog: catalog)
+            return JourneyPathLook.sealing(finishedDay: finished, drawProgress: nil, catalog: catalog)
         case .draw(let finished, let progress):
-            JourneyPathLook.sealing(finishedDay: finished, drawProgress: progress, catalog: catalog)
+            return JourneyPathLook.sealing(finishedDay: finished, drawProgress: progress, catalog: catalog)
         case .awaken(let finished):
-            JourneyPathLook.resting(
+            return JourneyPathLook.resting(
                 completedDay: finished,
                 awakeningDay: finished < catalog.count ? finished + 1 : nil,
                 catalog: catalog
@@ -124,61 +99,56 @@ struct JourneyView: View {
         }
     }
 
+    /// The journey shows one Catechism part at a time. Bible readings keep the nativity.
+    private var footerScene: JourneyPixelScene {
+        guard readingText == .catechism, let part = pathLook.days.first?.part else {
+            return .nativity
+        }
+        return JourneyPixelScene.forPart(part)
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                JourneyWindingPath(
-                    look: pathLook,
-                    selectedDayNumber: selectedLessonDay?.number,
-                    onSelect: { day in
-                        ColumnaSound.tap.play()
-                        withAnimation(.snappy(duration: 0.22)) {
-                            if selectedLessonDay?.number == day.number {
-                                selectedLessonDay = nil
-                            } else {
-                                selectedLessonDay = day
+                VStack(spacing: 0) {
+                    JourneyWindingPath(
+                        look: pathLook,
+                        selectedDayNumber: selectedLessonDay?.number,
+                        onSelect: { day in
+                            ColumnaSound.tap.play()
+                            withAnimation(.snappy(duration: 0.22)) {
+                                if selectedLessonDay?.number == day.number {
+                                    selectedLessonDay = nil
+                                } else {
+                                    selectedLessonDay = day
+                                }
                             }
+                        },
+                        onDismiss: {
+                            withAnimation(.snappy(duration: 0.22)) {
+                                selectedLessonDay = nil
+                            }
+                        },
+                        onStart: { day in
+                            guard day.isCurrent || day.isCompleted else { return }
+                            startReading(day)
                         }
-                    },
-                    onDismiss: {
-                        withAnimation(.snappy(duration: 0.22)) {
-                            selectedLessonDay = nil
-                        }
-                    },
-                    onStart: { day in
-                        guard day.isCurrent || day.isCompleted else { return }
-                        startReading(day)
+                    )
+                    .padding(.top, Self.pathTopPadding)
+                    .background(alignment: .top) {
+                        JourneyScrollProbe(sample: scrollSample)
+                            .frame(width: 1, height: 1)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
                     }
-                )
-                .padding(.top, Self.pathTopPadding)
-                .padding(.bottom, 80)
-                .background(alignment: .top) {
-                    JourneyScrollProbe(sample: scrollSample)
-                        .frame(width: 1, height: 1)
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
+
+                    JourneySceneFooter(scene: footerScene)
                 }
                 .legacyRestingOffset(pathScroll)
             }
             .modernRestingOffset(pathScroll)
             .scrollIndicators(.hidden)
             .softTopScrollEdge()
-            .background(alignment: .bottom) {
-                ScreenBottomGapReader { gap in
-                    screenBottomGap = gap
-                }
-                .frame(width: 1, height: 1)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-            }
-            .overlay(alignment: .bottom) {
-                JourneyStairFooter()
-                    .offset(y: stairFooterDrop)
-                    .opacity(stairFooterIsPlaced ? 1 : 0)
-                    .animation(nil, value: screenBottomGap)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
             .overlay(alignment: .bottom) {
                 ReturnToPlaceArrow(
                     sample: scrollSample,
@@ -188,7 +158,7 @@ struct JourneyView: View {
                     ColumnaSound.tap.play()
                     scrollToCurrentLesson()
                 }
-                .padding(.bottom, stairSharesScrollBottom ? 8 + JourneyStairFooter.bandHeight : 8)
+                .padding(.bottom, 8)
                 .fixedSize()
             }
             .pinnedTopBar(spacing: 0) {
@@ -597,104 +567,6 @@ struct JourneyView: View {
     }
 }
 
-/// Repeating bronze stairs along the bottom of the journey scroll view.
-/// Each motif is three hard-edged steps climbing to the right, matching the
-/// pixel border under the journey tab.
-private struct JourneyStairFooter: View {
-    /// Height of the three stacked steps.
-    static let bandHeight: CGFloat = 24
-
-    var body: some View {
-        Canvas { context, size in
-            let stepW: CGFloat = 10
-            let stepH: CGFloat = 8
-            let gap: CGFloat = 14
-            let motif = stepW * 3
-            let pitch = motif + gap
-            guard size.width > 1, pitch > 0 else { return }
-
-            let count = max(1, Int(((size.width + gap) / pitch).rounded(.down)))
-            let used = CGFloat(count) * pitch - gap
-            var x = ((size.width - used) / 2).rounded()
-            let y = (size.height - stepH * 3).rounded()
-            let fill = GraphicsContext.Shading.color(ColumnaPalette.bronze)
-
-            for _ in 0..<count {
-                for level in 0..<3 {
-                    let rect = CGRect(
-                        x: x + CGFloat(level) * stepW,
-                        y: y + CGFloat(2 - level) * stepH,
-                        width: stepW,
-                        height: stepH
-                    )
-                    context.fill(Path(rect), with: fill)
-                }
-                x += pitch
-            }
-        }
-        .frame(height: Self.bandHeight)
-        .frame(maxWidth: .infinity)
-        .accessibilityHidden(true)
-    }
-}
-
-/// Reports how far this view’s bottom edge sits above the screen bottom.
-private struct ScreenBottomGapReader: UIViewRepresentable {
-    var onChange: (CGFloat) -> Void
-
-    func makeUIView(context: Context) -> Probe {
-        Probe()
-    }
-
-    func updateUIView(_ uiView: Probe, context: Context) {
-        uiView.onChange = onChange
-        uiView.report()
-    }
-
-    final class Probe: UIView {
-        var onChange: ((CGFloat) -> Void)?
-        private var lastGap: CGFloat = -1
-
-        override init(frame: CGRect) {
-            super.init(frame: frame)
-            isUserInteractionEnabled = false
-            backgroundColor = .clear
-            isAccessibilityElement = false
-        }
-
-        required init?(coder: NSCoder) {
-            fatalError("init(coder:) has not been implemented")
-        }
-
-        override func didMoveToWindow() {
-            super.didMoveToWindow()
-            // The stairs slide into the strip under the floating tab bar, past
-            // this view’s container. Leave the scroll view itself clipped.
-            if let container = superview, !(container is UIScrollView) {
-                container.clipsToBounds = false
-            }
-            report()
-        }
-
-        override func layoutSubviews() {
-            super.layoutSubviews()
-            report()
-        }
-
-        func report() {
-            guard let window else { return }
-            let frame = convert(bounds, to: window)
-            let gap = max(0, window.bounds.maxY - frame.maxY)
-            guard abs(gap - lastGap) > 0.5 else { return }
-            lastGap = gap
-            let reportGap = gap
-            DispatchQueue.main.async { [weak self] in
-                self?.onChange?(reportGap)
-            }
-        }
-    }
-}
-
 private struct JourneyWindingPath: View {
     let look: JourneyPathLook
     let selectedDayNumber: Int?
@@ -745,7 +617,6 @@ private struct JourneyWindingPath: View {
 
                 ForEach(Array(days.enumerated()), id: \.element.id) { index, day in
                     let node = positions[index]
-                    let placeBelow = shouldPlaceCalloutBelow(index: index, nodeY: node.y)
                     JourneyDayNode(
                         day: day,
                         playsSeal: look.sealingDay == day.number,
@@ -753,20 +624,26 @@ private struct JourneyWindingPath: View {
                     ) {
                         onSelect(day)
                     }
-                    .overlay(alignment: placeBelow ? .top : .bottom) {
-                        if day.number == selectedDayNumber {
-                            anchoredCallout(
-                                day: day,
-                                node: node,
-                                placeBelow: placeBelow,
-                                width: width
-                            )
-                        }
-                    }
                     .geometryGroup()
                     .position(node)
                     .zIndex(elevatedDays.contains(day.number) || day.number == selectedDayNumber ? 2 : 0)
                     .animation(nil, value: width)
+                }
+            }
+            .overlay(alignment: .topLeading) {
+                // Each positioned day fills this stack, so a later day paints
+                // over a card attached to an earlier node. Anchors stay mounted
+                // so opening a card only scales it; inserting the anchor would
+                // animate its offset down from the top of the path.
+                ForEach(Array(days.enumerated()), id: \.element.id) { index, day in
+                    let node = positions[index]
+                    lessonCalloutAnchor(
+                        day: day,
+                        node: node,
+                        placeBelow: shouldPlaceCalloutBelow(index: index, nodeY: node.y),
+                        showsCallout: day.number == selectedDayNumber,
+                        width: width
+                    )
                 }
             }
             .onChange(of: selectedDayNumber) { oldValue, newValue in
@@ -907,6 +784,41 @@ private struct JourneyWindingPath: View {
         }
     }
 
+    private func lessonCalloutAnchor(
+        day: JourneyDay,
+        node: CGPoint,
+        placeBelow: Bool,
+        showsCallout: Bool,
+        width: CGFloat
+    ) -> some View {
+        let size = calloutAnchorSize(for: day)
+        return Color.clear
+            .frame(width: size.width, height: size.height)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .overlay(alignment: placeBelow ? .top : .bottom) {
+                if showsCallout {
+                    anchoredCallout(
+                        day: day,
+                        node: node,
+                        placeBelow: placeBelow,
+                        width: width
+                    )
+                }
+            }
+            .geometryGroup()
+            .offset(x: node.x - size.width / 2, y: node.y - size.height / 2)
+            .animation(nil, value: width)
+            .allowsHitTesting(showsCallout)
+    }
+
+    /// Matches `JourneyDayNode`'s laid-out frame so the card keeps the same
+    /// anchor it had when it was an overlay of that node.
+    private func calloutAnchorSize(for day: JourneyDay) -> CGSize {
+        let height = calloutFrameHeight(for: day)
+        return CGSize(width: height - JourneyDayNode.lipDepth * 2, height: height)
+    }
+
     @ViewBuilder
     private func anchoredCallout(day: JourneyDay, node: CGPoint, placeBelow: Bool, width: CGFloat) -> some View {
         let calloutX = clampedCalloutX(nodeX: node.x, width: width, calloutWidth: calloutWidth)
@@ -930,7 +842,10 @@ private struct JourneyWindingPath: View {
             }
         }
         .fixedSize()
-        .transition(.scale(scale: 0.86, anchor: placeBelow ? .top : .bottom).combined(with: .opacity))
+        .transition(
+            .scale(scale: 0.86, anchor: placeBelow ? .top : .bottom)
+                .combined(with: .opacity)
+        )
         .alignmentGuide(HorizontalAlignment.center) { dimensions in
             dimensions[HorizontalAlignment.center] - xShift
         }

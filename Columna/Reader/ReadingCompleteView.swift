@@ -11,20 +11,9 @@ struct ReadingCompleteView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var appeared = false
-    @State private var showingComposer = false
-    @State private var didSaveReflection = false
 
     private var suggestedTitle: String {
-        if let dayNumber, let readingTitle, !readingTitle.isEmpty {
-            return "Day \(dayNumber) · \(readingTitle)"
-        }
-        if let readingTitle, !readingTitle.isEmpty {
-            return readingTitle
-        }
-        if let dayNumber {
-            return "Day \(dayNumber)"
-        }
-        return "Today’s sitting"
+        ReadingReflectionCopy.suggestedTitle(readingTitle: readingTitle, dayNumber: dayNumber)
     }
 
     private static func elapsedClock(_ interval: TimeInterval) -> String {
@@ -60,7 +49,6 @@ struct ReadingCompleteView: View {
         celebrationContent
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(ColumnaPalette.parchment.ignoresSafeArea())
-            .animation(.snappy, value: didSaveReflection)
             .onAppear {
                 if reduceMotion {
                     appeared = true
@@ -71,18 +59,6 @@ struct ReadingCompleteView: View {
                 }
             }
             .sensoryFeedback(.success, trigger: appeared)
-            .sheet(isPresented: $showingComposer) {
-                AddReflectionSheet(
-                    suggestedTitle: suggestedTitle,
-                    dayNumber: dayNumber,
-                    sourceURLString: sourceURL.absoluteString,
-                    onSave: {
-                        withAnimation(.snappy) {
-                            didSaveReflection = true
-                        }
-                    }
-                )
-            }
             .accessibilityAddTraits(.isModal)
     }
 
@@ -90,14 +66,8 @@ struct ReadingCompleteView: View {
         VStack(spacing: 0) {
             Spacer(minLength: 8)
 
-            ZStack {
-                CelebrationBurst(isActive: appeared && !reduceMotion)
-                    .frame(height: 220)
-                    .allowsHitTesting(false)
-
-                heroBadge
-            }
-            .frame(height: 220)
+            heroBadge
+                .frame(height: 220)
 
             VStack(spacing: 10) {
                 Text("Congratulations!")
@@ -110,17 +80,6 @@ struct ReadingCompleteView: View {
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(ColumnaPalette.inkMuted)
                     .multilineTextAlignment(.center)
-
-                if let readingTitle, !readingTitle.isEmpty {
-                    Text(dayNumber.map { "Day \($0)  ·  \(readingTitle)" } ?? readingTitle)
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(ColumnaPalette.bronzeDeep)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
-                        .background(ColumnaPalette.bronze.opacity(0.16), in: Capsule(style: .continuous))
-                        .padding(.top, 6)
-                }
             }
             .padding(.horizontal, 28)
             .opacity(appeared ? 1 : 0)
@@ -139,32 +98,28 @@ struct ReadingCompleteView: View {
             .padding(.horizontal, 24)
             .opacity(appeared ? 1 : 0)
 
+            if let readingTitle, !readingTitle.isEmpty {
+                Text(dayNumber.map { "Day \($0)  ·  \(readingTitle)" } ?? readingTitle)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(ColumnaPalette.bronzeDeep)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                    .background(ColumnaPalette.bronze.opacity(0.16), in: Capsule(style: .continuous))
+                    .padding(.top, 18)
+                    .padding(.horizontal, 28)
+                    .opacity(appeared ? 1 : 0)
+            }
+
             Spacer(minLength: 20)
 
-            if didSaveReflection {
-                Label("Saved to Reflections", systemImage: "checkmark.circle.fill")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(ColumnaPalette.completed)
-                    .padding(.bottom, 8)
-                    .transition(.opacity.combined(with: .move(edge: .bottom)))
-            }
-
-            VStack(spacing: 12) {
-                Button("Continue") {
-                    ColumnaSound.tap.play()
-                    onContinue()
-                }
-                .buttonStyle(ColumnaPrimaryButtonStyle())
-                .accessibilityHint("Closes this sitting.")
-
-                Button(didSaveReflection ? "Add another reflection" : "Add a reflection") {
-                    showingComposer = true
-                }
-                .buttonStyle(ColumnaSecondaryButtonStyle())
-                .accessibilityHint("Writes a note that is saved in Reflections.")
-            }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 28)
+            ReadingFinishToolbar(
+                suggestedTitle: suggestedTitle,
+                dayNumber: dayNumber,
+                sourceURL: sourceURL,
+                continueHint: "Shows your progress in this reading.",
+                onContinue: onContinue
+            )
             .opacity(appeared ? 1 : 0)
             .offset(y: appeared ? 0 : 24)
         }
@@ -219,9 +174,109 @@ struct CompleteStatChip: View {
         .accessibilityLabel(accessibilityLabel ?? "\(value) \(label)")
         .background(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(ColumnaPalette.surface)
-                .shadow(color: ColumnaPalette.ink.opacity(0.07), radius: 8, y: 3)
+                .fill(ColumnaPalette.parchmentDeep)
         )
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(ColumnaPalette.stone, lineWidth: 1.5)
+        )
+        .padding(.bottom, 4)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(ColumnaPalette.stone)
+        )
+    }
+}
+
+enum ReadingReflectionCopy {
+    static func suggestedTitle(readingTitle: String?, dayNumber: Int?) -> String {
+        if let dayNumber, let readingTitle, !readingTitle.isEmpty {
+            return "Day \(dayNumber) · \(readingTitle)"
+        }
+        if let readingTitle, !readingTitle.isEmpty {
+            return readingTitle
+        }
+        if let dayNumber {
+            return "Day \(dayNumber)"
+        }
+        return "Today’s sitting"
+    }
+}
+
+struct ReadingFinishToolbar: View {
+    let suggestedTitle: String
+    let dayNumber: Int?
+    let sourceURL: URL
+    var continueHint = "Closes this sitting."
+    let onContinue: () -> Void
+
+    @State private var showingComposer = false
+    @State private var didSaveReflection = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if didSaveReflection {
+                Label("Saved to Reflections", systemImage: "checkmark.circle.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(ColumnaPalette.completed)
+                    .padding(.bottom, 8)
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+            }
+
+            HStack(spacing: 12) {
+                Button {
+                    showingComposer = true
+                } label: {
+                    Image(systemName: "square.and.pencil")
+                }
+                .buttonStyle(ReflectionCircleButtonStyle())
+                .accessibilityLabel(didSaveReflection ? "Add another reflection" : "Add a reflection")
+                .accessibilityHint("Writes a note that is saved in Reflections.")
+
+                Button("Continue") {
+                    ColumnaSound.tap.play()
+                    onContinue()
+                }
+                .buttonStyle(ColumnaPrimaryButtonStyle())
+                .accessibilityHint(continueHint)
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 12)
+        }
+        .animation(.snappy, value: didSaveReflection)
+        .sheet(isPresented: $showingComposer) {
+            AddReflectionSheet(
+                suggestedTitle: suggestedTitle,
+                dayNumber: dayNumber,
+                sourceURLString: sourceURL.absoluteString,
+                onSave: {
+                    withAnimation(.snappy) {
+                        didSaveReflection = true
+                    }
+                }
+            )
+        }
+    }
+}
+
+private struct ReflectionCircleButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+    private let lipDepth: CGFloat = 4
+    private let diameter: CGFloat = 56
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.title3.weight(.semibold))
+            .foregroundStyle(ColumnaPalette.ink)
+            .frame(width: diameter, height: diameter)
+            .background(Circle().fill(ColumnaPalette.parchmentDeep))
+            .overlay(Circle().stroke(ColumnaPalette.stone, lineWidth: 1.5))
+            .offset(y: configuration.isPressed ? lipDepth : 0)
+            .padding(.bottom, lipDepth)
+            .background(Circle().fill(ColumnaPalette.stone))
+            .contentShape(Circle())
+            .opacity(isEnabled ? 1 : 0.45)
+            .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
     }
 }
 

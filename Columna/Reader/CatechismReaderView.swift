@@ -22,6 +22,7 @@ struct CatechismReaderView: View {
             .fullScreenCover(item: $sittingFinish) { finish in
                 PostReadingCover(
                     finish: finish,
+                    readingText: .catechism,
                     readingTitle: readingTitle,
                     dayNumber: dayNumber,
                     sourceURL: url,
@@ -129,21 +130,34 @@ struct CatechismReaderView: View {
         return (completion, ReadingXP.awardSectionBonus())
     }
 
+    private func recordReadingPace(elapsed: TimeInterval) {
+        let sitting: CurriculumDay?
+        if let canonical = resolvedCanonicalDay {
+            sitting = CatechismCatalog.days.first { $0.canonicalDay == canonical }
+        } else if let dayNumber {
+            sitting = CatechismCatalog.day(dayNumber)
+        } else {
+            sitting = nil
+        }
+        guard let sitting, let part = CatechismCatalog.part(containingDay: sitting.day) else { return }
+        let done = JourneyProgress.completedCanonicalDays()
+        let hadPrior = CatechismCatalog.days.contains {
+            part.contains(day: $0.day) && done.contains($0.canonicalDay) && $0.canonicalDay != sitting.canonicalDay
+        }
+        ReadingPace.record(
+            sittingID: ReadingPace.catechismSittingID(sitting.canonicalDay),
+            containerID: ReadingPace.catechismContainerID(part.name),
+            duration: elapsed,
+            isFirstInContainer: !hadPrior
+        )
+    }
+
     private var resolvedCanonicalDay: Int? {
         canonicalDay ?? dayNumber.flatMap { CatechismCatalog.day($0)?.canonicalDay }
     }
 
-    private var canMarkComplete: Bool {
-        guard let canonical = resolvedCanonicalDay else { return true }
-        return !JourneyProgress.completedCanonicalDays().contains(canonical)
-    }
-
     private var bottomBar: some View {
-        Button(canMarkComplete ? "Mark complete" : "Done") {
-            guard canMarkComplete else {
-                dismiss()
-                return
-            }
+        Button("Mark complete") {
             guard pageLoad == .ready else { return }
             ColumnaSound.complete.play()
             let elapsed = Date.now.timeIntervalSince(readingStartedAt)
@@ -173,6 +187,7 @@ struct CatechismReaderView: View {
                     sectionBonusXP = result.1
                 }
             }
+            recordReadingPace(elapsed: elapsed)
             sittingFinish = SittingFinish(
                 earnedXP: earnedXP,
                 elapsedTime: elapsed,
@@ -184,17 +199,13 @@ struct CatechismReaderView: View {
             )
         }
         .buttonStyle(ColumnaPrimaryButtonStyle())
-        .disabled(canMarkComplete && pageLoad != .ready)
+        .disabled(pageLoad != .ready)
         .zoomTransitionSource(id: "sittingComplete", in: completeTransition)
         .padding(.horizontal, 20)
         .padding(.top, 8)
         .padding(.bottom, 12)
         .padding(.top, Self.inwardRadius)
-        .accessibilityHint(
-            canMarkComplete
-                ? "Shows a confirmation that this reading is finished."
-                : "Closes this reading."
-        )
+        .accessibilityHint("Shows a confirmation that this reading is finished.")
         .background {
             ReaderChromeInwardEdge(radius: Self.inwardRadius, edge: .top)
                 .fill(ColumnaPalette.parchment)
@@ -218,6 +229,7 @@ struct SittingFinish: Identifiable {
 
 struct PostReadingCover: View {
     let finish: SittingFinish
+    let readingText: ReadingText
     let readingTitle: String?
     let dayNumber: Int?
     let sourceURL: URL
@@ -225,9 +237,11 @@ struct PostReadingCover: View {
     let onDismissReader: () -> Void
 
     @State private var phase = Phase.sitting
+    @State private var journeyProgress: ReadingJourneyProgress?
 
     private enum Phase {
         case sitting
+        case progress
         case section
         case streak
     }
@@ -245,6 +259,16 @@ struct PostReadingCover: View {
                     onContinue: continueAfterSitting
                 )
                 .zoomNavigationTransition(sourceID: "sittingComplete", in: completeTransition)
+            case .progress:
+                if let journeyProgress {
+                    ReadingProgressView(
+                        progress: journeyProgress,
+                        readingTitle: readingTitle,
+                        dayNumber: dayNumber,
+                        sourceURL: sourceURL,
+                        onContinue: continueAfterProgress
+                    )
+                }
             case .section:
                 if let completion = finish.sectionCompletion {
                     SectionCompleteView(
@@ -271,6 +295,17 @@ struct PostReadingCover: View {
     }
 
     private func continueAfterSitting() {
+        if let journeyProgress = ReadingJourneyProgress.current(text: readingText, dayNumber: dayNumber) {
+            self.journeyProgress = journeyProgress
+            withAnimation(.easeInOut(duration: 0.28)) {
+                phase = .progress
+            }
+        } else {
+            continueAfterProgress()
+        }
+    }
+
+    private func continueAfterProgress() {
         if finish.sectionCompletion != nil {
             withAnimation(.easeInOut(duration: 0.28)) {
                 phase = .section

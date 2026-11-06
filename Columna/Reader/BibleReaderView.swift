@@ -29,10 +29,6 @@ struct BibleReaderView: View {
 
     private static let inwardRadius: CGFloat = 24
 
-    private var canMarkComplete: Bool {
-        !BibleCourse.isComplete(day: reading.dayNumber)
-    }
-
     var body: some View {
         let passage = BibleText.passage(forDay: reading.dayNumber)
         VStack(spacing: 0) {
@@ -69,6 +65,7 @@ struct BibleReaderView: View {
         .fullScreenCover(item: $sittingFinish) { finish in
             PostReadingCover(
                 finish: finish,
+                readingText: .bible,
                 readingTitle: reading.title,
                 dayNumber: reading.dayNumber,
                 sourceURL: BibleCourse.sourceURL(forDay: reading.dayNumber),
@@ -134,17 +131,23 @@ struct BibleReaderView: View {
     }
 
     private var bottomBar: some View {
-        Button(canMarkComplete ? "Mark complete" : "Done") {
-            guard canMarkComplete else {
-                dismiss()
-                return
-            }
+        Button("Mark complete") {
             ColumnaSound.complete.play()
             let elapsed = Date.now.timeIntervalSince(readingStartedAt)
             let didExtendStreak = !ReadingStreak.snapshot().completedToday
             ReadingStreak.recordCompletion()
             let earnedXP = ReadingXP.awardCompletion()
             BibleCourse.recordDayCompletion(reading.dayNumber)
+            if let sitting = BibleCatalog.day(reading.dayNumber),
+               let book = BibleText.book(id: sitting.page) {
+                let hadPrior = BibleCatalog.days.contains { $0.page == book.id && $0.day < sitting.day }
+                ReadingPace.record(
+                    sittingID: ReadingPace.bibleSittingID(sitting.day),
+                    containerID: ReadingPace.bibleContainerID(book.id),
+                    duration: elapsed,
+                    isFirstInContainer: !hadPrior
+                )
+            }
             var streakCount = 0
             var streakDays: [Date] = []
             if didExtendStreak {
@@ -168,11 +171,7 @@ struct BibleReaderView: View {
         .padding(.top, 8)
         .padding(.bottom, 12)
         .padding(.top, Self.inwardRadius)
-        .accessibilityHint(
-            canMarkComplete
-                ? "Shows a confirmation that this reading is finished."
-                : "Closes this reading."
-        )
+        .accessibilityHint("Shows a confirmation that this reading is finished.")
         .background {
             ReaderChromeInwardEdge(radius: Self.inwardRadius, edge: .top)
                 .fill(ColumnaPalette.parchment)

@@ -72,6 +72,12 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    NavigationLink("Preview illustrations") {
+                        JourneyIllustrationPreview()
+                    }
+                }
+
+                Section {
                     DatePicker(
                         "Daily reminder",
                         selection: reminderDate,
@@ -148,10 +154,49 @@ struct SettingsView: View {
         JourneyProgress.resetStartDate()
         ReadingStreak.reset()
         ReadingXP.reset()
+        ReadingPace.reset()
         completionDaysRaw = ""
         gracePromptDay = ""
         completedCurriculumDay = 0
         totalXP = 0
+    }
+}
+
+private struct JourneyIllustrationPreview: View {
+    private struct Item: Identifiable {
+        let title: String
+        let scene: JourneyPixelScene
+        var id: String { title }
+    }
+
+    private let items = [
+        Item(title: CatechismPart.professionOfFaith.title, scene: .nativity),
+        Item(title: CatechismPart.celebrationOfMystery.title, scene: .altar),
+        Item(title: CatechismPart.lifeInChrist.title, scene: .way),
+        Item(title: CatechismPart.christianPrayer.title, scene: .oratory),
+    ]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 36) {
+                ForEach(items) { item in
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(item.title)
+                            .font(.headline)
+                            .foregroundStyle(ColumnaPalette.ink)
+                            .padding(.horizontal, 20)
+                        JourneySceneFooter(scene: item.scene)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .padding(.top, 20)
+            .padding(.bottom, 32)
+        }
+        .softTopScrollEdge()
+        .background(ColumnaPalette.parchment.ignoresSafeArea())
+        .navigationTitle("Illustrations")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
