@@ -251,10 +251,8 @@ struct JourneyView: View {
                     Button {
                         showingReadingChoice = true
                     } label: {
-                        Image(systemName: readingText.symbol)
-                            .contentTransition(.symbolEffect(.replace))
+                        journeyBarIcon(readingText.symbol, animatesChange: true)
                     }
-                    .padding(.trailing, -4)
                     .accessibilityLabel("Reading")
                     .accessibilityValue(readingText.title)
                     .accessibilityHint("Opens the choice between the Catechism and the Bible.")
@@ -262,9 +260,8 @@ struct JourneyView: View {
                     Button {
                         showingPillars = true
                     } label: {
-                        Image(systemName: ColumnaSymbol.pillars)
+                        journeyBarIcon(ColumnaSymbol.pillars)
                     }
-                    .padding(.leading, -4)
                     .accessibilityLabel("Pillars")
                     .accessibilityHint("Opens the four parts of the Catechism.")
                 }
@@ -519,6 +516,14 @@ struct JourneyView: View {
         } catch {
             return false
         }
+    }
+
+    private func journeyBarIcon(_ systemName: String, animatesChange: Bool = false) -> some View {
+        Image(systemName: systemName)
+            .font(.body)
+            .contentTransition(animatesChange ? .symbolEffect(.replace) : .identity)
+            .frame(height: 24)
+            .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] }
     }
 
     private var streakAccessibility: String {
