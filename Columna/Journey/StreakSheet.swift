@@ -3,6 +3,7 @@ import SwiftUI
 struct StreakSheet: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(ReadingStreak.completionDaysKey) private var completionDaysRaw = ""
+    @State private var showingExplainer = false
 
     private var snapshot: ReadingStreak.Snapshot {
         ReadingStreak.snapshot(stored: completionDaysRaw)
@@ -51,10 +52,22 @@ struct StreakSheet: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Done") { dismiss() }
                 }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showingExplainer = true
+                    } label: {
+                        Image(systemName: "eye")
+                    }
+                    .accessibilityLabel("How streaks work")
+                    .accessibilityHint("Opens an explanation of how the streak stays lit.")
+                }
+            }
+            .navigationDestination(isPresented: $showingExplainer) {
+                StreakExplainerView()
             }
         }
         .tint(ColumnaPalette.bronze)
-        .presentationDetents([.medium])
+        .presentationDetents(showingExplainer ? [.large] : [.medium])
     }
 
     private var message: String {
@@ -145,6 +158,75 @@ private struct StreakWeekStrip: View {
     }
 }
 
+private struct StreakExplainerView: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("The flame stays lit as long as you don't miss two days in a row.")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(ColumnaPalette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                VStack(spacing: 10) {
+                    ruleRow(
+                        symbol: "checkmark.circle.fill",
+                        title: "A sitting counts",
+                        detail: "Finish the day's reading and that day adds one to your streak."
+                    )
+                    ruleRow(
+                        symbol: "calendar",
+                        title: "One day off holds",
+                        detail: "Miss a single day and the flame stays lit. Come back the next day and it continues."
+                    )
+                    ruleRow(
+                        symbol: "flame.fill",
+                        title: "Two days in a row puts it out",
+                        detail: "Skip a second day without a sitting in between and the streak goes out. The next sitting starts it again at one."
+                    )
+                }
+            }
+            .padding(24)
+        }
+        .background(ColumnaPalette.parchment.ignoresSafeArea())
+        .navigationTitle("How it works")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func ruleRow(symbol: String, title: String, detail: String) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            Image(systemName: symbol)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(ColumnaPalette.bronze)
+                .frame(width: 28, height: 28)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(ColumnaPalette.ink)
+                Text(detail)
+                    .font(.subheadline)
+                    .foregroundStyle(ColumnaPalette.inkMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(ColumnaPalette.surface)
+        )
+        .accessibilityElement(children: .combine)
+    }
+}
+
 #Preview {
     StreakSheet()
+}
+
+#Preview("How it works") {
+    NavigationStack {
+        StreakExplainerView()
+    }
+    .tint(ColumnaPalette.bronze)
 }
