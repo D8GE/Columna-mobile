@@ -270,31 +270,43 @@ private struct WeekStrip: View {
 
     @ViewBuilder
     private func cell(isToday: Bool, isComplete: Bool) -> some View {
-        if isComplete {
-            ZStack {
+        let diameter: CGFloat = 34
+        let lipDepth: CGFloat = 3
+
+        Group {
+            if isComplete {
+                ZStack(alignment: .top) {
+                    Circle()
+                        .fill(ColumnaPalette.bronzeEdge)
+                        .frame(width: diameter, height: diameter)
+                        .offset(y: lipDepth)
+
+                    ZStack {
+                        Circle()
+                            .fill(ColumnaPalette.bronzeDeep)
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 14, weight: .heavy))
+                            .foregroundStyle(ColumnaPalette.onBronze)
+                    }
+                    .frame(width: diameter, height: diameter)
+                }
+                .scaleEffect(revealed ? 1 : 0.4)
+                .animation(
+                    reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.5).delay(0.4),
+                    value: revealed
+                )
+            } else if isToday {
                 Circle()
-                    .fill(ColumnaPalette.bronze)
-                    .shadow(color: ColumnaPalette.bronze.opacity(0.45), radius: 8, y: 3)
-                Image(systemName: "checkmark")
-                    .font(.system(size: 14, weight: .heavy))
-                    .foregroundStyle(ColumnaPalette.onBronze)
+                    .stroke(ColumnaPalette.bronze, style: StrokeStyle(lineWidth: 2.5, dash: [4, 3]))
+                    .frame(width: diameter, height: diameter)
+            } else {
+                Circle()
+                    .fill(ColumnaPalette.stoneMuted)
+                    .overlay(Circle().stroke(ColumnaPalette.stone.opacity(0.5), lineWidth: 1))
+                    .frame(width: diameter, height: diameter)
             }
-            .frame(width: 34, height: 34)
-            .scaleEffect(revealed ? 1 : 0.4)
-            .animation(
-                reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.5).delay(0.4),
-                value: revealed
-            )
-        } else if isToday {
-            Circle()
-                .stroke(ColumnaPalette.bronze, style: StrokeStyle(lineWidth: 2.5, dash: [4, 3]))
-                .frame(width: 34, height: 34)
-        } else {
-            Circle()
-                .fill(ColumnaPalette.stoneMuted)
-                .overlay(Circle().stroke(ColumnaPalette.stone.opacity(0.5), lineWidth: 1))
-                .frame(width: 34, height: 34)
         }
+        .frame(width: diameter, height: diameter + lipDepth, alignment: .top)
     }
 
     private var weekAccessibility: String {
