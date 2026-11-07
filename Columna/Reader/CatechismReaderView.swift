@@ -18,7 +18,7 @@ struct CatechismReaderView: View {
 
     var body: some View {
         readingPage
-            .background(ColumnaPalette.parchment.ignoresSafeArea())
+            .background(ColumnaPalette.vaticanField.ignoresSafeArea())
             .fullScreenCover(item: $sittingFinish) { finish in
                 PostReadingCover(
                     finish: finish,
@@ -59,10 +59,6 @@ struct CatechismReaderView: View {
 
     private static let inwardRadius: CGFloat = 24
 
-    private var chromeShadow: Color {
-        pageLoad == .unavailable ? .clear : ColumnaPalette.ink.opacity(0.08)
-    }
-
     private var readingPage: some View {
         VStack(spacing: 0) {
             topBar
@@ -97,12 +93,12 @@ struct CatechismReaderView: View {
                 if let dayNumber {
                     Text("Day \(dayNumber)")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(ColumnaPalette.ink)
+                        .foregroundStyle(ColumnaPalette.inkLight)
                 }
                 if let readingTitle, !readingTitle.isEmpty {
                     Text(readingTitle)
                         .font(.caption.weight(.medium))
-                        .foregroundStyle(ColumnaPalette.inkMuted)
+                        .foregroundStyle(ColumnaPalette.inkLight.opacity(0.72))
                         .lineLimit(1)
                 }
             }
@@ -113,8 +109,7 @@ struct CatechismReaderView: View {
         .padding(.bottom, Self.inwardRadius)
         .background {
             ReaderChromeInwardEdge(radius: Self.inwardRadius, edge: .bottom)
-                .fill(ColumnaPalette.parchment)
-                .shadow(color: chromeShadow, radius: 10, y: 4)
+                .fill(ColumnaPalette.vaticanField)
                 .ignoresSafeArea(edges: .top)
         }
         .contentShape(ReaderChromeInwardEdge(radius: Self.inwardRadius, edge: .bottom))
@@ -208,8 +203,7 @@ struct CatechismReaderView: View {
         .accessibilityHint("Shows a confirmation that this reading is finished.")
         .background {
             ReaderChromeInwardEdge(radius: Self.inwardRadius, edge: .top)
-                .fill(ColumnaPalette.parchment)
-                .shadow(color: chromeShadow, radius: 10, y: -4)
+                .fill(ColumnaPalette.vaticanField)
                 .ignoresSafeArea(edges: .bottom)
         }
         .contentShape(ReaderChromeInwardEdge(radius: Self.inwardRadius, edge: .top))
@@ -418,13 +412,13 @@ struct CatechismWebView: View {
         VStack(spacing: 14) {
             Image(systemName: "wifi.slash")
                 .font(.title2)
-                .foregroundStyle(ColumnaPalette.inkMuted)
+                .foregroundStyle(ColumnaPalette.inkLight.opacity(0.72))
             Text("Could not connect")
                 .font(.headline)
-                .foregroundStyle(ColumnaPalette.ink)
+                .foregroundStyle(ColumnaPalette.inkLight)
             Text("The Holy See's page didn't respond. Check your connection and try again.")
                 .font(.footnote)
-                .foregroundStyle(ColumnaPalette.inkMuted)
+                .foregroundStyle(ColumnaPalette.inkLight.opacity(0.72))
                 .multilineTextAlignment(.center)
             Button("Try again") {
                 ColumnaSound.tap.play()
@@ -437,7 +431,42 @@ struct CatechismWebView: View {
         }
         .padding(.horizontal, 32)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(ColumnaPalette.parchment)
+        .background(ColumnaPalette.vaticanField)
+    }
+}
+
+private enum VaticanPageField {
+    static let script = """
+    (function () {
+      var css = 'html, body { background-color: #EFD49D !important; background-image: none !important; }';
+      var style = document.getElementById('columna-page-field');
+      if (!style) {
+        style = document.createElement('style');
+        style.id = 'columna-page-field';
+        (document.head || document.documentElement).appendChild(style);
+      }
+      style.textContent = css;
+      var body = document.body;
+      if (!body) { return; }
+      body.removeAttribute('background');
+      body.bgColor = '#EFD49D';
+    })();
+    """
+
+    static func apply(to webView: WKWebView) {
+        let field = UIColor(ColumnaPalette.vaticanField)
+        webView.isOpaque = true
+        webView.backgroundColor = field
+        webView.underPageBackgroundColor = field
+        let scrollView = webView.scrollView
+        scrollView.backgroundColor = field
+        scrollView.alwaysBounceHorizontal = false
+        if #available(iOS 26, *) {
+            scrollView.topEdgeEffect.isHidden = true
+            scrollView.bottomEdgeEffect.isHidden = true
+            scrollView.leftEdgeEffect.isHidden = true
+            scrollView.rightEdgeEffect.isHidden = true
+        }
     }
 }
 
@@ -454,14 +483,12 @@ private struct CatechismWebViewRepresentable: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
         configuration.defaultWebpagePreferences.preferredContentMode = .mobile
-        context.coordinator.installTextSizeScript(in: configuration.userContentController)
+        context.coordinator.installUserScripts(in: configuration.userContentController)
 
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = context.coordinator
         webView.allowsBackForwardNavigationGestures = true
-        webView.isOpaque = true
-        webView.backgroundColor = UIColor(ColumnaPalette.parchment)
-        webView.scrollView.backgroundColor = UIColor(ColumnaPalette.parchment)
+        VaticanPageField.apply(to: webView)
         context.coordinator.beginLoad(in: webView)
         return webView
     }
@@ -469,14 +496,15 @@ private struct CatechismWebViewRepresentable: UIViewRepresentable {
     func updateUIView(_ webView: WKWebView, context: Context) {
         context.coordinator.pageLoad = $pageLoad
         context.coordinator.url = url
+        VaticanPageField.apply(to: webView)
         if context.coordinator.retryID != retryID {
             context.coordinator.retryID = retryID
             context.coordinator.beginLoad(in: webView)
         }
         if context.coordinator.readingSize != readingSize {
             context.coordinator.readingSize = readingSize
-            context.coordinator.installTextSizeScript(in: webView.configuration.userContentController)
-            context.coordinator.applyTextSize(to: webView)
+            context.coordinator.installUserScripts(in: webView.configuration.userContentController)
+            context.coordinator.applyPageScripts(to: webView)
         }
     }
 
@@ -515,15 +543,20 @@ private struct CatechismWebViewRepresentable: UIViewRepresentable {
             ReaderZoom.textSizeScript(percent: ReaderZoom.textSizePercent(for: readingSize))
         }
 
-        func installTextSizeScript(in controller: WKUserContentController) {
+        func installUserScripts(in controller: WKUserContentController) {
             controller.removeAllUserScripts()
             controller.addUserScript(
                 WKUserScript(source: textSizeScript, injectionTime: .atDocumentStart, forMainFrameOnly: false)
             )
+            controller.addUserScript(
+                WKUserScript(source: VaticanPageField.script, injectionTime: .atDocumentStart, forMainFrameOnly: true)
+            )
         }
 
-        func applyTextSize(to webView: WKWebView) {
+        func applyPageScripts(to webView: WKWebView) {
             webView.evaluateJavaScript(textSizeScript)
+            webView.evaluateJavaScript(VaticanPageField.script)
+            VaticanPageField.apply(to: webView)
         }
 
         func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
@@ -536,7 +569,7 @@ private struct CatechismWebViewRepresentable: UIViewRepresentable {
             guard !gaveUp else { return }
             timeoutItem?.cancel()
             hasDisplayedPage = true
-            applyTextSize(to: webView)
+            applyPageScripts(to: webView)
             pageLoad.wrappedValue = .ready
         }
 
