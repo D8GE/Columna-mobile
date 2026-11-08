@@ -131,7 +131,6 @@ private struct StreakWeekStrip: View {
             ZStack {
                 Circle()
                     .fill(ColumnaPalette.bronze)
-                    .shadow(color: ColumnaPalette.bronze.opacity(0.45), radius: 8, y: 3)
                 Image(systemName: "checkmark")
                     .font(.system(size: 14, weight: .heavy))
                     .foregroundStyle(ColumnaPalette.onBronze)
