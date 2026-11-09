@@ -175,6 +175,7 @@ struct ReadingProgressView: View {
     let onContinue: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var appeared = false
     @State private var draw: Double = 0
     @State private var insight: ReadingInsight?
@@ -203,10 +204,20 @@ struct ReadingProgressView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
+        DuoProgressContainer { verticalBars in
+            progressScreen(verticalBars: verticalBars)
+        }
+    }
+
+    private func progressScreen(verticalBars: Bool) -> some View {
+        let layout = ProgressLayout.choosing(
+            verticalBars: verticalBars,
+            verticalSizeClass: verticalSizeClass
+        )
+        return VStack(spacing: 0) {
             GeometryReader { geo in
                 ScrollView {
-                    progressContent
+                    progressContent(layout: layout)
                         .frame(maxWidth: .infinity, minHeight: geo.size.height)
                 }
                 .scrollIndicators(.hidden)
@@ -247,28 +258,45 @@ struct ReadingProgressView: View {
         .accessibilityAddTraits(.isModal)
     }
 
-    private var progressContent: some View {
+    private func progressContent(layout: ProgressLayout) -> some View {
         VStack(spacing: 0) {
-            Spacer(minLength: 8)
+            Spacer(minLength: layout.topSpacer)
 
-            header
-                .padding(.horizontal, 28)
-                .opacity(appeared ? 1 : 0)
-                .offset(y: appeared ? 0 : 18)
+            if layout.placesDetailsBesideHero {
+                HStack(alignment: .center, spacing: 16) {
+                    VStack(spacing: 0) {
+                        header(layout: layout)
+                        hero(layout: layout)
+                            .padding(.top, layout.heroTop)
+                    }
+                    .frame(maxWidth: .infinity)
 
-            hero
-                .padding(.top, 24)
-                .padding(.horizontal, 28)
-                .opacity(appeared ? 1 : 0)
-                .scaleEffect(appeared || reduceMotion ? 1 : 0.9)
-
-            detailsCard
-                .padding(.top, 28)
-                .padding(.horizontal, 24)
+                    detailsCard(layout: layout)
+                        .frame(maxWidth: .infinity)
+                }
+                .padding(.horizontal, 20)
                 .opacity(appeared ? 1 : 0)
                 .offset(y: appeared ? 0 : 14)
+            } else {
+                header(layout: layout)
+                    .padding(.horizontal, 28)
+                    .opacity(appeared ? 1 : 0)
+                    .offset(y: appeared ? 0 : 18)
 
-            Spacer(minLength: 20)
+                hero(layout: layout)
+                    .padding(.top, layout.heroTop)
+                    .padding(.horizontal, 28)
+                    .opacity(appeared ? 1 : 0)
+                    .scaleEffect(appeared || reduceMotion ? 1 : 0.9)
+
+                detailsCard(layout: layout)
+                    .padding(.top, layout.detailsTop)
+                    .padding(.horizontal, 24)
+                    .opacity(appeared ? 1 : 0)
+                    .offset(y: appeared ? 0 : 14)
+            }
+
+            Spacer(minLength: layout.bottomSpacer)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilitySummary)
@@ -280,8 +308,8 @@ struct ReadingProgressView: View {
             .joined(separator: ". ")
     }
 
-    private var header: some View {
-        VStack(spacing: 6) {
+    private func header(layout: ProgressLayout) -> some View {
+        VStack(spacing: layout.headerSpacing) {
             if let position = progress.positionLabel {
                 Text(position.uppercased())
                     .font(.caption.weight(.bold))
@@ -289,7 +317,7 @@ struct ReadingProgressView: View {
                     .foregroundStyle(ColumnaPalette.bronzeDeep)
             }
             Text(progress.containerTitle)
-                .font(.system(.largeTitle, design: .rounded).weight(.heavy))
+                .font(layout.title)
                 .foregroundStyle(ColumnaPalette.ink)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.7)
@@ -297,21 +325,21 @@ struct ReadingProgressView: View {
         }
     }
 
-    private var hero: some View {
-        VStack(spacing: 18) {
+    private func hero(layout: ProgressLayout) -> some View {
+        VStack(spacing: layout.heroSpacing) {
             ZStack {
                 ProgressRing(fraction: progress.fraction * reveal, tint: accent)
-                    .frame(width: 184, height: 184)
+                    .frame(width: layout.ring, height: layout.ring)
 
                 VStack(spacing: 2) {
                     if progress.isComplete {
                         Image(systemName: "checkmark")
-                            .font(.system(size: 44, weight: .heavy))
+                            .font(.system(size: layout.checkSize, weight: .heavy))
                             .foregroundStyle(ColumnaPalette.completed)
                             .symbolEffect(.bounce, value: appeared)
                     } else {
                         Text("\(progress.percent)%")
-                            .font(.system(size: 48, weight: .heavy, design: .rounded))
+                            .font(.system(size: layout.percentSize, weight: .heavy, design: .rounded))
                             .foregroundStyle(ColumnaPalette.ink)
                             .monospacedDigit()
                             .contentTransition(.numericText())
@@ -322,7 +350,7 @@ struct ReadingProgressView: View {
                         .monospacedDigit()
                 }
                 .minimumScaleFactor(0.7)
-                .padding(.horizontal, 30)
+                .padding(.horizontal, layout.ring * 0.16)
             }
 
             Text(progress.remainingPhrase)
@@ -335,10 +363,10 @@ struct ReadingProgressView: View {
         .accessibilityHidden(true)
     }
 
-    private var detailsCard: some View {
+    private func detailsCard(layout: ProgressLayout) -> some View {
         VStack(spacing: 0) {
             if let insight {
-                StatRow(symbol: insight.symbol, eyebrow: insight.eyebrow) {
+                StatRow(symbol: insight.symbol, eyebrow: insight.eyebrow, verticalPadding: layout.rowVertical) {
                     Text(insight.value)
                         .font(.system(.title3, design: .rounded).weight(.bold))
                         .foregroundStyle(ColumnaPalette.ink)
@@ -348,7 +376,7 @@ struct ReadingProgressView: View {
                 rowDivider
             }
 
-            StatRow(symbol: "books.vertical.fill", eyebrow: progress.course.shortTitle) {
+            StatRow(symbol: "books.vertical.fill", eyebrow: progress.course.shortTitle, verticalPadding: layout.rowVertical) {
                 Text("\(progress.course.percent)%")
                     .font(.system(.title3, design: .rounded).weight(.bold))
                     .foregroundStyle(ColumnaPalette.ink)
@@ -358,14 +386,15 @@ struct ReadingProgressView: View {
                     tint: ColumnaPalette.completed,
                     height: 8
                 )
-                .padding(.top, 6)
+                .padding(.top, layout.trackTop)
             }
 
             if let nextTitle = progress.nextTitle, !nextTitle.isEmpty {
                 rowDivider
                 StatRow(
                     symbol: "arrow.right",
-                    eyebrow: progress.nextLabel ?? "Up next"
+                    eyebrow: progress.nextLabel ?? "Up next",
+                    verticalPadding: layout.rowVertical
                 ) {
                     Text(nextTitle)
                         .font(.headline.weight(.bold))
@@ -408,6 +437,7 @@ private extension ReadingJourneyProgress {
 private struct StatRow<Content: View>: View {
     let symbol: String
     let eyebrow: String
+    var verticalPadding: CGFloat = 14
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -428,7 +458,7 @@ private struct StatRow<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 14)
+        .padding(.vertical, verticalPadding)
     }
 }
 
@@ -467,6 +497,103 @@ private struct JourneyProgressTrack: View {
             }
         }
         .frame(height: height)
+    }
+}
+
+/// Progress-block metrics. `.duo` and `.duoShort` apply only when iPhone Duo
+/// reports a vertical bar; other phones keep `.standard`.
+private struct ProgressLayout {
+    var ring: CGFloat
+    var percentSize: CGFloat
+    var checkSize: CGFloat
+    var headerSpacing: CGFloat
+    var heroSpacing: CGFloat
+    var heroTop: CGFloat
+    var detailsTop: CGFloat
+    var trackTop: CGFloat
+    var topSpacer: CGFloat
+    var bottomSpacer: CGFloat
+    var rowVertical: CGFloat
+    var title: Font
+    var placesDetailsBesideHero: Bool
+
+    static let standard = ProgressLayout(
+        ring: 184,
+        percentSize: 48,
+        checkSize: 44,
+        headerSpacing: 6,
+        heroSpacing: 18,
+        heroTop: 24,
+        detailsTop: 28,
+        trackTop: 6,
+        topSpacer: 8,
+        bottomSpacer: 20,
+        rowVertical: 14,
+        title: .system(.largeTitle, design: .rounded).weight(.heavy),
+        placesDetailsBesideHero: false
+    )
+
+    /// Regular-height Duo poses. A shorter ring and tighter gaps keep the card's last row on screen.
+    static let duo = ProgressLayout(
+        ring: 148,
+        percentSize: 40,
+        checkSize: 36,
+        headerSpacing: 4,
+        heroSpacing: 10,
+        heroTop: 12,
+        detailsTop: 12,
+        trackTop: 4,
+        topSpacer: 4,
+        bottomSpacer: 8,
+        rowVertical: 8,
+        title: .system(.title, design: .rounded).weight(.heavy),
+        placesDetailsBesideHero: false
+    )
+
+    /// Compact-height Duo poses. The ring and the card sit side by side so the stack fits.
+    static let duoShort = ProgressLayout(
+        ring: 116,
+        percentSize: 32,
+        checkSize: 30,
+        headerSpacing: 2,
+        heroSpacing: 6,
+        heroTop: 6,
+        detailsTop: 0,
+        trackTop: 4,
+        topSpacer: 4,
+        bottomSpacer: 4,
+        rowVertical: 6,
+        title: .system(.title3, design: .rounded).weight(.heavy),
+        placesDetailsBesideHero: true
+    )
+
+    static func choosing(verticalBars: Bool, verticalSizeClass: UserInterfaceSizeClass?) -> ProgressLayout {
+        guard verticalBars else { return .standard }
+        if verticalSizeClass == .compact { return .duoShort }
+        return .duo
+    }
+}
+
+/// `toolbarVerticalEdge` is set only when bars can sit on a vertical axis.
+private struct DuoProgressContainer<Content: View>: View {
+    @ViewBuilder var content: (Bool) -> Content
+
+    var body: some View {
+        if #available(iOS 27.1, *) {
+            DuoProgressBarsReader(content: content)
+        } else {
+            content(false)
+        }
+    }
+}
+
+@available(iOS 27.1, *)
+private struct DuoProgressBarsReader<Content: View>: View {
+    @Environment(\.toolbarVerticalEdge) private var toolbarVerticalEdge
+    @ViewBuilder var content: (Bool) -> Content
+
+    var body: some View {
+        content(toolbarVerticalEdge != nil)
     }
 }
 
