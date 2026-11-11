@@ -54,7 +54,7 @@ struct BibleReaderView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .scrollIndicators(.hidden)
-            .background(ColumnaPalette.parchmentLight)
+            .background { BibleReaderPageBackground() }
             .padding(.top, -Self.inwardRadius)
             .padding(.bottom, -Self.inwardRadius)
             .zIndex(-1)
@@ -178,6 +178,98 @@ struct BibleReaderView: View {
                 .ignoresSafeArea(edges: .bottom)
         }
         .contentShape(ReaderChromeInwardEdge(radius: Self.inwardRadius, edge: .top))
+    }
+}
+
+/// Reading-page fill. The page itself stays on the light parchment. On iPhone Duo,
+/// `toolbarVerticalEdge` names the safe-area edge the vertical bar occupies.
+/// Apple's iPhone Duo guidance is to keep foreground content inside that safe
+/// area and extend the surrounding background behind the bar with
+/// `ignoresSafeArea`, so the column uses the same chrome color as the rest of the app.
+private struct BibleReaderPageBackground: View {
+    var body: some View {
+        if #available(iOS 27.1, *) {
+            BibleReaderDuoPageBackground()
+        } else {
+            ColumnaPalette.parchmentLight
+        }
+    }
+}
+
+@available(iOS 27.1, *)
+private struct BibleReaderDuoPageBackground: View {
+    @Environment(\.toolbarVerticalEdge) private var toolbarVerticalEdge
+
+    var body: some View {
+        if let edge = BibleReaderVerticalEdge(toolbarEdge: toolbarVerticalEdge) {
+            BibleReaderBarPagedBackground(edge: edge)
+        } else {
+            ColumnaPalette.parchmentLight
+        }
+    }
+}
+
+@available(iOS 27.1, *)
+private struct BibleReaderBarPagedBackground: View {
+    var edge: BibleReaderVerticalEdge
+
+    var body: some View {
+        GeometryReader { proxy in
+            let margins = BibleReaderBarMargins.resolving(
+                edge: edge,
+                safeLeading: proxy.safeAreaInsets.leading,
+                safeTrailing: proxy.safeAreaInsets.trailing
+            )
+            ZStack {
+                ColumnaPalette.parchment
+                ColumnaPalette.parchmentLight
+                    .padding(.leading, margins.leading)
+                    .padding(.trailing, margins.trailing)
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height)
+        }
+        .ignoresSafeArea(.container, edges: .horizontal)
+    }
+}
+
+enum BibleReaderVerticalEdge: Equatable {
+    case leading
+    case trailing
+}
+
+extension BibleReaderVerticalEdge {
+    @available(iOS 27.1, *)
+    init?(toolbarEdge: HorizontalEdge?) {
+        if toolbarEdge == .leading {
+            self = .leading
+        } else if toolbarEdge == .trailing {
+            self = .trailing
+        } else {
+            return nil
+        }
+    }
+}
+
+/// How far the light reading page stays clear of a vertical bar.
+struct BibleReaderBarMargins: Equatable {
+    var leading: CGFloat
+    var trailing: CGFloat
+
+    static let none = BibleReaderBarMargins(leading: 0, trailing: 0)
+
+    static func resolving(
+        edge: BibleReaderVerticalEdge?,
+        safeLeading: CGFloat,
+        safeTrailing: CGFloat
+    ) -> BibleReaderBarMargins {
+        switch edge {
+        case .leading:
+            return BibleReaderBarMargins(leading: max(safeLeading, 0), trailing: 0)
+        case .trailing:
+            return BibleReaderBarMargins(leading: 0, trailing: max(safeTrailing, 0))
+        case nil:
+            return .none
+        }
     }
 }
 
