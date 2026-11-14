@@ -2,7 +2,22 @@ import Combine
 import SwiftData
 import SwiftUI
 
+private struct ReadingLaunchBlockers: OptionSet {
+    let rawValue: Int
+
+    static let settings = ReadingLaunchBlockers(rawValue: 1 << 0)
+    static let streak = ReadingLaunchBlockers(rawValue: 1 << 1)
+    static let pillars = ReadingLaunchBlockers(rawValue: 1 << 2)
+    static let readingChoice = ReadingLaunchBlockers(rawValue: 1 << 3)
+    static let grace = ReadingLaunchBlockers(rawValue: 1 << 4)
+    static let sections = ReadingLaunchBlockers(rawValue: 1 << 5)
+    static let catechism = ReadingLaunchBlockers(rawValue: 1 << 6)
+    static let bible = ReadingLaunchBlockers(rawValue: 1 << 7)
+}
+
 struct JourneyView: View {
+    var readingLaunchID: Int
+
     @State private var presentedLink: CatechismLink?
     @State private var presentedBible: BibleReading?
     @State private var selectedLessonDay: JourneyDay?
@@ -14,6 +29,9 @@ struct JourneyView: View {
     @State private var readingTransitionID = 0
     @State private var showingGraceSheet = false
     @State private var startReadingAfterGrace = false
+    @State private var isOpeningFromNotification = false
+    @State private var launchBlockers: ReadingLaunchBlockers = []
+    @State private var handledReadingLaunchID = 0
     @State private var pathScroll: PathScrollRequest
     @State private var displayedCompletedDay: Int
     @State private var ceremony: PathCeremony = .idle
@@ -37,7 +55,8 @@ struct JourneyView: View {
 
     private static let todayLead: CGFloat = 128
 
-    init() {
+    init(readingLaunchID: Int = 0) {
+        self.readingLaunchID = readingLaunchID
         let completed = Self.storedCompletedDay()
         _displayedCompletedDay = State(initialValue: completed)
         let offset = Self.restingOffset(completedDay: completed)
@@ -194,7 +213,10 @@ struct JourneyView: View {
                 SectionsView(completedDay: catechismCompletedDay)
             }
             .onChange(of: showingSections) { _, showing in
-                if !showing { noteCoverEnded() }
+                if !showing {
+                    noteCoverEnded()
+                    clearedLaunchBlocker(.sections)
+                }
             }
             .onChange(of: showingPillars) { _, shown in
                 if !shown { noteCoverEnded() }
@@ -300,18 +322,18 @@ struct JourneyView: View {
                 }
             }
         }
-        .sheet(isPresented: $showingSettings) {
+        .sheet(isPresented: $showingSettings, onDismiss: { clearedLaunchBlocker(.settings) }) {
             SettingsView()
         }
-        .sheet(isPresented: $showingStreak) {
+        .sheet(isPresented: $showingStreak, onDismiss: { clearedLaunchBlocker(.streak) }) {
             StreakSheet()
         }
-        .sheet(isPresented: $showingReadingChoice) {
+        .sheet(isPresented: $showingReadingChoice, onDismiss: { clearedLaunchBlocker(.readingChoice) }) {
             ReadingChoiceSheet { text in
                 beginReadingTransition(to: text)
             }
         }
-        .sheet(isPresented: $showingPillars) {
+        .sheet(isPresented: $showingPillars, onDismiss: { clearedLaunchBlocker(.pillars) }) {
             PillarsView()
                 .presentationDetents([.medium])
                 .presentationBackground(ColumnaPalette.parchment)
@@ -321,13 +343,14 @@ struct JourneyView: View {
                 startReadingAfterGrace = false
                 startAvailableReading()
             }
+            clearedLaunchBlocker(.grace)
         }) {
             StreakGraceSheet(streak: displayedStreak) {
                 startReadingAfterGrace = true
                 showingGraceSheet = false
             }
         }
-        .fullScreenCover(item: $presentedLink) { link in
+        .fullScreenCover(item: $presentedLink, onDismiss: { clearedLaunchBlocker(.catechism) }) { link in
             CatechismReaderView(
                 url: link.url,
                 readingTitle: link.title,
@@ -336,7 +359,7 @@ struct JourneyView: View {
             )
                 .presentationBackground(ColumnaPalette.vaticanField)
         }
-        .fullScreenCover(item: $presentedBible) { reading in
+        .fullScreenCover(item: $presentedBible, onDismiss: { clearedLaunchBlocker(.bible) }) { reading in
             BibleReaderView(reading: reading)
                 .presentationBackground(ColumnaPalette.parchment)
         }
@@ -347,7 +370,11 @@ struct JourneyView: View {
             }
             catechismCompletedDay = JourneyProgress.completedDay()
             bibleCompletedDay = BibleCourse.completedDay()
+            consumeReadingLaunch()
             considerGracePrompt()
+        }
+        .onChange(of: readingLaunchID) { _, _ in
+            consumeReadingLaunch()
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
@@ -424,6 +451,56 @@ struct JourneyView: View {
         startReading(day)
     }
 
+    private func consumeReadingLaunch() {
+        guard readingLaunchID != 0, readingLaunchID != handledReadingLaunchID else { return }
+        handledReadingLaunchID = readingLaunchID
+        openReadingFromNotification()
+    }
+
+    /// Dismiss anything covering the journey, then open the next sitting once
+    /// those presentations have finished leaving the screen.
+    private func openReadingFromNotification() {
+        var blockers = ReadingLaunchBlockers()
+        if showingSettings { blockers.insert(.settings) }
+        if showingStreak { blockers.insert(.streak) }
+        if showingPillars { blockers.insert(.pillars) }
+        if showingReadingChoice { blockers.insert(.readingChoice) }
+        if showingGraceSheet { blockers.insert(.grace) }
+        if showingSections { blockers.insert(.sections) }
+        if presentedLink != nil { blockers.insert(.catechism) }
+        if presentedBible != nil { blockers.insert(.bible) }
+        isOpeningFromNotification = true
+        launchBlockers = blockers
+        showingSettings = false
+        showingStreak = false
+        showingPillars = false
+        showingReadingChoice = false
+        showingGraceSheet = false
+        showingSections = false
+        readingTransition = nil
+        presentedLink = nil
+        presentedBible = nil
+        let delay: Duration = blockers.isEmpty ? .milliseconds(80) : .milliseconds(650)
+        Task { @MainActor in
+            try? await Task.sleep(for: delay)
+            finishNotificationLaunch()
+        }
+    }
+
+    private func clearedLaunchBlocker(_ blocker: ReadingLaunchBlockers) {
+        guard isOpeningFromNotification else { return }
+        launchBlockers.remove(blocker)
+        guard launchBlockers.isEmpty else { return }
+        finishNotificationLaunch()
+    }
+
+    private func finishNotificationLaunch() {
+        guard isOpeningFromNotification else { return }
+        isOpeningFromNotification = false
+        launchBlockers = []
+        startAvailableReading()
+    }
+
     private func startReading(_ day: JourneyDay) {
         selectedLessonDay = nil
         switch readingText {
@@ -440,6 +517,7 @@ struct JourneyView: View {
     }
 
     private func considerGracePrompt() {
+        guard !isOpeningFromNotification else { return }
         guard presentedLink == nil, presentedBible == nil else { return }
         guard readingTransition == nil else { return }
         guard !showingSettings, !showingStreak, !showingPillars, !showingReadingChoice, !showingGraceSheet else { return }

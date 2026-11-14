@@ -61,10 +61,7 @@ enum DailyReadingNotification {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [identifier])
 
-        let content = UNMutableNotificationContent()
-        content.title = "Time to sit down"
-        content.body = "Today’s sitting is waiting — a few minutes with the Catechism."
-        content.sound = .default
+        let content = makeContent()
 
         let value = clamped(minutes)
         var components = DateComponents()
@@ -75,6 +72,15 @@ enum DailyReadingNotification {
         let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
         try? await center.add(request)
         await StreakNightNotification.sync()
+    }
+
+    static func makeContent() -> UNMutableNotificationContent {
+        let content = UNMutableNotificationContent()
+        content.title = "Time to sit down"
+        content.body = "Today’s sitting is waiting — a few minutes with the Catechism."
+        content.sound = .default
+        content.userInfo = ReadingLaunch.userInfo
+        return content
     }
 
     private static func clamped(_ minutes: Int) -> Int {
@@ -139,14 +145,20 @@ enum StreakNightNotification {
     private static func schedule(at fire: Date, center: UNUserNotificationCenter, calendar: Calendar) async {
         center.removePendingNotificationRequests(withIdentifiers: [identifier])
 
-        let content = UNMutableNotificationContent()
-        content.title = "The flame is waiting"
-        content.body = "You haven’t finished today’s reading. A few minutes keeps your streak going."
-        content.sound = .default
+        let content = makeContent()
 
         let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
         let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
         let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
         try? await center.add(request)
+    }
+
+    static func makeContent() -> UNMutableNotificationContent {
+        let content = UNMutableNotificationContent()
+        content.title = "The flame is waiting"
+        content.body = "You haven’t finished today’s reading. A few minutes keeps your streak going."
+        content.sound = .default
+        content.userInfo = ReadingLaunch.userInfo
+        return content
     }
 }
