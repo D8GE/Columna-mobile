@@ -8,10 +8,19 @@ private enum AppTab: Hashable {
 
 struct ContentView: View {
     @State private var selectedTab: AppTab = .journey
+    @State private var readingLaunchID: Int
+    @State private var forwardedLaunchID: Int
+    @ObservedObject private var readingLaunches = PendingReadingLaunch.shared
+
+    init() {
+        let generation = PendingReadingLaunch.shared.generation
+        _readingLaunchID = State(initialValue: generation)
+        _forwardedLaunchID = State(initialValue: generation)
+    }
 
     var body: some View {
         TabView(selection: $selectedTab) {
-            JourneyView()
+            JourneyView(readingLaunchID: readingLaunchID)
                 .tabItem {
                     Label("Journey", systemImage: "map")
                 }
@@ -25,6 +34,18 @@ struct ContentView: View {
         }
         .tint(ColumnaPalette.bronze)
         .sensoryFeedback(.selection, trigger: selectedTab)
+        .onAppear(perform: forwardReadingLaunch)
+        .onChange(of: readingLaunches.generation) { _, _ in
+            forwardReadingLaunch()
+        }
+    }
+
+    private func forwardReadingLaunch() {
+        let generation = readingLaunches.generation
+        guard generation != forwardedLaunchID else { return }
+        forwardedLaunchID = generation
+        selectedTab = .journey
+        readingLaunchID = generation
     }
 }
 

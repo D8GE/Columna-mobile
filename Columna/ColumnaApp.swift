@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import UserNotifications
 
 @main
 struct ColumnaApp: App {
@@ -8,6 +9,7 @@ struct ColumnaApp: App {
 
     init() {
         JourneyProgress.prepareStoredProgress()
+        UNUserNotificationCenter.current().delegate = NotificationRouter.shared
     }
 
     var sharedModelContainer: ModelContainer = {
