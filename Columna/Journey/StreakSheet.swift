@@ -1,9 +1,11 @@
 import SwiftUI
+import UIKit
 
 struct StreakSheet: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(ReadingStreak.completionDaysKey) private var completionDaysRaw = ""
     @State private var showingExplainer = false
+    @State private var detent: PresentationDetent = .medium
 
     private var snapshot: ReadingStreak.Snapshot {
         ReadingStreak.snapshot(stored: completionDaysRaw)
@@ -56,9 +58,9 @@ struct StreakSheet: View {
                     Button {
                         showingExplainer = true
                     } label: {
-                        Image(systemName: "eye")
+                        Image(systemName: "info")
                     }
-                    .accessibilityLabel("How streaks work")
+                    .accessibilityLabel("How it works")
                     .accessibilityHint("Opens an explanation of how the streak stays lit.")
                 }
             }
@@ -67,7 +69,29 @@ struct StreakSheet: View {
             }
         }
         .tint(ColumnaPalette.bronze)
-        .presentationDetents(showingExplainer ? [.large] : [.medium])
+        // Medium and large are both registered while the sheet is born.
+        // The old code swapped a one-item detent set inside the same update
+        // as the first push, so the presentation controller laid the explainer
+        // out on the main thread and the navigation transition never started.
+        .presentationDetents([.medium, .large], selection: $detent)
+        .presentationContentInteraction(.scrolls)
+        .onChange(of: showingExplainer) { _, showing in
+            scheduleDetent(showing ? .large : .medium)
+        }
+        .task {
+            StreakExplainerWarmup.warm()
+        }
+    }
+
+    /// The push commits on this turn. Resizing on the next turn keeps that
+    /// transition intact instead of folding the sheet measurement into it.
+    private func scheduleDetent(_ next: PresentationDetent) {
+        DispatchQueue.main.async {
+            guard detent != next else { return }
+            withAnimation(.snappy(duration: 0.32)) {
+                detent = next
+            }
+        }
     }
 
     private var message: String {
@@ -159,36 +183,56 @@ private struct StreakWeekStrip: View {
 
 private struct StreakExplainerView: View {
     var body: some View {
+        StreakExplainerContent()
+            .background(ColumnaPalette.parchment.ignoresSafeArea())
+            .navigationTitle("How it works")
+            .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct StreakExplainerContent: View {
+    fileprivate struct Rule {
+        let symbol: String
+        let title: String
+        let detail: String
+    }
+
+    static let introduction = "The flame stays lit as long as you don't miss two days in a row."
+
+    static let rules = [
+        Rule(
+            symbol: "checkmark.circle.fill",
+            title: "A sitting counts",
+            detail: "Finish the day's reading and that day adds one to your streak."
+        ),
+        Rule(
+            symbol: "calendar",
+            title: "One day off holds",
+            detail: "Miss a single day and the flame stays lit. Come back the next day and it continues."
+        ),
+        Rule(
+            symbol: "flame.fill",
+            title: "Two days in a row puts it out",
+            detail: "Skip a second day without a sitting in between and the streak goes out. The next sitting starts it again at one."
+        ),
+    ]
+
+    var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text("The flame stays lit as long as you don't miss two days in a row.")
+                Text(Self.introduction)
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(ColumnaPalette.ink)
                     .fixedSize(horizontal: false, vertical: true)
 
                 VStack(spacing: 10) {
-                    ruleRow(
-                        symbol: "checkmark.circle.fill",
-                        title: "A sitting counts",
-                        detail: "Finish the day's reading and that day adds one to your streak."
-                    )
-                    ruleRow(
-                        symbol: "calendar",
-                        title: "One day off holds",
-                        detail: "Miss a single day and the flame stays lit. Come back the next day and it continues."
-                    )
-                    ruleRow(
-                        symbol: "flame.fill",
-                        title: "Two days in a row puts it out",
-                        detail: "Skip a second day without a sitting in between and the streak goes out. The next sitting starts it again at one."
-                    )
+                    ForEach(Array(Self.rules.enumerated()), id: \.offset) { _, rule in
+                        ruleRow(symbol: rule.symbol, title: rule.title, detail: rule.detail)
+                    }
                 }
             }
             .padding(24)
         }
-        .background(ColumnaPalette.parchment.ignoresSafeArea())
-        .navigationTitle("How it works")
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func ruleRow(symbol: String, title: String, detail: String) -> some View {
@@ -216,6 +260,61 @@ private struct StreakExplainerView: View {
                 .fill(ColumnaPalette.surface)
         )
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Pays the explainer's one-time text and symbol cost while the streak sheet
+/// is idle, so the first info tap is not the first time those caches are filled.
+private enum StreakExplainerWarmup {
+    private static let lock = NSLock()
+    private static var didStart = false
+
+    static func warm() {
+        lock.lock()
+        let start = !didStart
+        if start { didStart = true }
+        lock.unlock()
+        guard start else { return }
+
+        let texts = [StreakExplainerContent.introduction]
+            + StreakExplainerContent.rules.flatMap { [$0.title, $0.detail] }
+        let symbols = StreakExplainerContent.rules.map(\.symbol)
+
+        DispatchQueue.global(qos: .userInitiated).async {
+            // A phone-width and a half-screen Duo width. The exact break
+            // doesn't matter; this loads the fonts and the line breaker.
+            for width in [320.0, 390.0, 430.0] {
+                measure(texts, width: width)
+            }
+            DispatchQueue.main.async {
+                prepareSymbols(symbols)
+            }
+        }
+    }
+
+    private static func measure(_ texts: [String], width: CGFloat) {
+        let fonts = [UIFont.TextStyle.title3, .subheadline].map {
+            UIFont.preferredFont(forTextStyle: $0)
+        }
+        let bounds = CGSize(width: max(1, width - 48), height: .greatestFiniteMagnitude)
+        for font in fonts {
+            let attributes: [NSAttributedString.Key: Any] = [.font: font]
+            for text in texts {
+                _ = (text as NSString).boundingRect(
+                    with: bounds,
+                    options: [.usesLineFragmentOrigin, .usesFontLeading],
+                    attributes: attributes,
+                    context: nil
+                )
+            }
+        }
+    }
+
+    private static func prepareSymbols(_ names: [String]) {
+        let configuration = UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold)
+        for name in names {
+            _ = UIImage(systemName: name, withConfiguration: configuration)
+        }
     }
 }
 
