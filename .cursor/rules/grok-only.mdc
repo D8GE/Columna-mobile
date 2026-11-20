@@ -1,0 +1,13 @@
+---
+description: Grok-only rule for agents, subagents, and model calls
+alwaysApply: true
+---
+
+# Grok models only
+
+Subagents and model calls must use Grok models only. Never launch Claude, Gemini, GPT, or other non-Grok models; they bill at API price.
+
+- Every `Task` / subagent call passes a Grok model slug (`grok-4.7` by default). Omit `model` only when the parent chat itself runs on Grok.
+- Review panels, arena runners, interrogate adversaries, cross-judges, and second opinions all run on `grok-4.7`. Get diversity from different prompts, angles, or reasoning levels, never from another vendor.
+- This overrides pstack skill defaults and any line in `~/.cursor/rules/pstack-models.mdc` that names a non-Grok model.
+- If a skill or tool would need a non-Grok model, skip that step and say so instead.
