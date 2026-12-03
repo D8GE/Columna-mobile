@@ -23,22 +23,20 @@ enum ReadingStreak {
         }
         days.append(today)
         save(days, in: defaults)
-        rescheduleNightReminder(now: now, calendar: calendar, defaults: defaults)
+        Task {
+            await DailyReadingNotification.handleCompletion(
+                now: now,
+                calendar: calendar,
+                defaults: defaults
+            )
+        }
     }
 
     static func reset(in defaults: UserDefaults = .standard) {
         defaults.set("", forKey: completionDaysKey)
         defaults.set("", forKey: gracePromptDayKey)
-        rescheduleNightReminder(defaults: defaults)
-    }
-
-    private static func rescheduleNightReminder(
-        now: Date = .now,
-        calendar: Calendar = .current,
-        defaults: UserDefaults = .standard
-    ) {
         Task {
-            await StreakNightNotification.sync(now: now, calendar: calendar, defaults: defaults)
+            await DailyReadingNotification.schedule(defaults: defaults)
         }
     }
 

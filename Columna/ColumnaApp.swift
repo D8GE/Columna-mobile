@@ -65,7 +65,7 @@ private struct AppRootView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active, hasSeenOnboarding else { return }
-            Task { await StreakNightNotification.sync() }
+            Task { await DailyReadingNotification.schedule() }
         }
         .onChange(of: hasSeenOnboarding) { _, seen in
             if seen {
