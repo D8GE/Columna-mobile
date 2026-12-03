@@ -20,7 +20,12 @@ final class ReadingLaunchTests: XCTestCase {
     }
 
     func testAlreadyDeliveredRemindersStillOpenTheNextSitting() {
-        for identifier in [DailyReadingNotification.identifier, StreakNightNotification.identifier] {
+        let dated = DailyReadingNotification.identifierPrefix + "2026-03-15"
+        for identifier in [
+            DailyReadingNotification.identifier,
+            dated,
+            StreakNightNotification.identifier,
+        ] {
             XCTAssertTrue(
                 ReadingLaunch.requestsStart(
                     identifier: identifier,

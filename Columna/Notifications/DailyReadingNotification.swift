@@ -1,9 +1,30 @@
 import Foundation
 import UserNotifications
 
+/// Injectable clearing + scheduling surface so unit tests can assert
+/// pending/delivered removals without talking to the system center.
+protocol DailyReadingNotificationCenter: AnyObject {
+    func removePendingNotificationRequests(withIdentifiers identifiers: [String])
+    func removeDeliveredNotifications(withIdentifiers identifiers: [String])
+    func add(_ request: UNNotificationRequest) async throws
+}
+
+extension UNUserNotificationCenter: DailyReadingNotificationCenter {}
+
 enum DailyReadingNotification {
     static let minutesKey = "readingReminderMinutes"
+    /// Legacy single repeating request id (pre per-day schedule). Cleared on reschedule.
     static let identifier = "columna.daily-sitting"
+    static let identifierPrefix = "columna.daily-sitting."
+    /// Rolling window of dated non-repeating requests. Refilled on launch / foreground / time change.
+    static let scheduleHorizonDays = 14
+
+    /// Injected in tests; production always uses `UNUserNotificationCenter.current()`.
+    static var center: DailyReadingNotificationCenter = UNUserNotificationCenter.current()
+
+    static func resetCenter() {
+        center = UNUserNotificationCenter.current()
+    }
 
     static func storedMinutes(in defaults: UserDefaults = .standard) -> Int {
         if defaults.object(forKey: minutesKey) != nil {
@@ -32,16 +53,52 @@ enum DailyReadingNotification {
         date(from: minutes).formatted(date: .omitted, time: .shortened)
     }
 
+    static func identifier(for day: Date, calendar: Calendar = .current) -> String {
+        identifierPrefix + ReadingStreak.dayKey(for: day, calendar: calendar)
+    }
+
+    static func isDailyReminderIdentifier(_ identifier: String) -> Bool {
+        identifier == Self.identifier || identifier.hasPrefix(identifierPrefix)
+    }
+
+    /// Shared helper (Solace `TaskReminderNotifications.removePendingAndDelivered`):
+    /// drop both pending requests and already-delivered banners for the given ids.
+    static func removePendingAndDelivered(identifiers: [String]) {
+        guard !identifiers.isEmpty else { return }
+        center.removePendingNotificationRequests(withIdentifiers: identifiers)
+        center.removeDeliveredNotifications(withIdentifiers: identifiers)
+    }
+
+    /// Clears today's delivered banner and pending request without touching other days.
+    static func clearToday(
+        now: Date = .now,
+        calendar: Calendar = .current
+    ) {
+        let todayID = identifier(for: now, calendar: calendar)
+        removePendingAndDelivered(identifiers: [todayID, identifier])
+    }
+
+    /// Complete-reading path: clear today's delivered + pending, then refill the
+    /// future dated window (today skipped because the streak snapshot is complete).
+    static func handleCompletion(
+        now: Date = .now,
+        calendar: Calendar = .current,
+        defaults: UserDefaults = .standard
+    ) async {
+        clearToday(now: now, calendar: calendar)
+        await schedule(now: now, calendar: calendar, defaults: defaults)
+    }
+
     static func requestAndSchedule(minutes: Int) async {
-        let center = UNUserNotificationCenter.current()
+        let systemCenter = UNUserNotificationCenter.current()
         let granted: Bool
         do {
-            granted = try await center.requestAuthorization(options: [.alert, .sound])
+            granted = try await systemCenter.requestAuthorization(options: [.alert, .sound])
         } catch {
             return
         }
         guard granted else { return }
-        await addRequest(minutes: minutes)
+        await schedule(minutes: minutes)
     }
 
     static func syncOnLaunch() async {
@@ -51,27 +108,64 @@ enum DailyReadingNotification {
         case .notDetermined:
             await requestAndSchedule(minutes: minutes)
         case .authorized, .provisional, .ephemeral:
-            await addRequest(minutes: minutes)
+            await schedule(minutes: minutes)
         default:
+            removePendingAndDelivered(identifiers: managedIdentifiers())
             await StreakNightNotification.removePending()
         }
     }
 
-    static func addRequest(minutes: Int) async {
-        let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: [identifier])
+    /// Rebuilds a rolling window of dated, non-repeating daily reminders.
+    /// Skips today when the sitting is already complete or the reminder time has passed.
+    static func schedule(
+        minutes: Int? = nil,
+        now: Date = .now,
+        calendar: Calendar = .current,
+        defaults: UserDefaults = .standard
+    ) async {
+        let value = clamped(minutes ?? storedMinutes(in: defaults))
+        let completedToday = ReadingStreak.snapshot(
+            now: now,
+            calendar: calendar,
+            defaults: defaults
+        ).completedToday
+
+        removePendingAndDelivered(identifiers: managedIdentifiers(now: now, calendar: calendar))
 
         let content = makeContent()
+        let hour = value / 60
+        let minute = value % 60
 
-        let value = clamped(minutes)
-        var components = DateComponents()
-        components.hour = value / 60
-        components.minute = value % 60
+        for offset in 0..<scheduleHorizonDays {
+            guard let day = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: now)) else {
+                continue
+            }
+            guard let fire = fireDate(on: day, hour: hour, minute: minute, calendar: calendar) else {
+                continue
+            }
+            if fire <= now { continue }
+            if offset == 0, completedToday { continue }
 
-        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
-        let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
-        try? await center.add(request)
-        await StreakNightNotification.sync()
+            let request = UNNotificationRequest(
+                identifier: identifier(for: day, calendar: calendar),
+                content: content,
+                trigger: UNCalendarNotificationTrigger(
+                    dateMatching: calendar.dateComponents(
+                        [.year, .month, .day, .hour, .minute],
+                        from: fire
+                    ),
+                    repeats: false
+                )
+            )
+            try? await center.add(request)
+        }
+
+        await StreakNightNotification.sync(now: now, calendar: calendar, defaults: defaults)
+    }
+
+    /// Kept for call sites / tests that still name the old entry point.
+    static func addRequest(minutes: Int) async {
+        await schedule(minutes: minutes)
     }
 
     static func makeContent() -> UNMutableNotificationContent {
@@ -81,6 +175,34 @@ enum DailyReadingNotification {
         content.sound = .default
         content.userInfo = ReadingLaunch.userInfo
         return content
+    }
+
+    /// Identifiers this feature owns: legacy repeating id + rolling dated window around `now`.
+    static func managedIdentifiers(
+        now: Date = .now,
+        calendar: Calendar = .current
+    ) -> [String] {
+        var ids = [identifier]
+        for offset in -1..<scheduleHorizonDays {
+            guard let day = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: now)) else {
+                continue
+            }
+            ids.append(identifier(for: day, calendar: calendar))
+        }
+        return ids
+    }
+
+    private static func fireDate(
+        on day: Date,
+        hour: Int,
+        minute: Int,
+        calendar: Calendar
+    ) -> Date? {
+        var components = calendar.dateComponents([.year, .month, .day], from: day)
+        components.hour = hour
+        components.minute = minute
+        components.second = 0
+        return calendar.date(from: components)
     }
 
     private static func clamped(_ minutes: Int) -> Int {
