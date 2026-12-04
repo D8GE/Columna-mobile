@@ -9,7 +9,7 @@ The Catechism every day. Columna is an iPhone app that walks you through the Cat
 - A daily Journey through the Catechism. Each sitting is a short range of official paragraphs, about five minutes of reading.
 - The Catechism text itself is not in the app. Tapping a day opens the matching English page on vatican.va.
 - Pillars lets you browse by the four parts of the Catechism: the Creed, the sacraments, the moral life, and prayer.
-- A bundled 1899 Challoner Douay-Rheims, with a reading plan that covers the whole Bible in about a year.
+- A bundled 1899 Challoner Douay-Rheims, with a reading plan that covers the whole Bible in about a year. (coming soon)
 - Streaks, including a one-day grace if you miss a sitting, and optional daily reminders.
 - Private reflections, stored on the device.
 - First-launch onboarding, and a dark mode setting.
