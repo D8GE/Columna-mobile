@@ -470,6 +470,40 @@ private enum VaticanPageField {
     }
 }
 
+private enum VaticanTextAutosizePin {
+    static let script = """
+    (function () {
+      var root = document.documentElement;
+      if (root) {
+        var adjust = root.style.getPropertyValue('-webkit-text-size-adjust');
+        if (adjust) {
+          root.style.setProperty('text-size-adjust', adjust, 'important');
+        }
+      }
+      var css = [
+        'font[size="1"], font[size="-2"] { font-size: 0.63em !important; }',
+        'font[size="2"], font[size="-1"] { font-size: 0.82em !important; }',
+        'font[size="3"] { font-size: 1em !important; }',
+        'font[size="4"], font[size="+1"] { font-size: 1.17em !important; }',
+        'font[size="5"], font[size="+2"] { font-size: 1.5em !important; }',
+        'font[size="6"], font[size="+3"] { font-size: 2em !important; }',
+        'font[size="7"], font[size="+4"] { font-size: 3em !important; }',
+        'font[size="2"] a, font[size="-1"] a { font-size: inherit !important; }',
+        'center > font[size="2"] { font-size: 0.82em !important; }',
+        'sup { font-size: 0.75em !important; vertical-align: super !important; }',
+        'p.MsoNormal > b { font-size: 1em !important; }'
+      ].join('\\n');
+      var style = document.getElementById('columna-autosize-pin');
+      if (!style) {
+        style = document.createElement('style');
+        style.id = 'columna-autosize-pin';
+        (document.head || document.documentElement).appendChild(style);
+      }
+      style.textContent = css;
+    })();
+    """
+}
+
 private struct CatechismWebViewRepresentable: UIViewRepresentable {
     let url: URL
     var readingSize: Double
@@ -551,11 +585,23 @@ private struct CatechismWebViewRepresentable: UIViewRepresentable {
             controller.addUserScript(
                 WKUserScript(source: VaticanPageField.script, injectionTime: .atDocumentStart, forMainFrameOnly: true)
             )
+            if #available(iOS 27.3, *) {
+                controller.addUserScript(
+                    WKUserScript(
+                        source: VaticanTextAutosizePin.script,
+                        injectionTime: .atDocumentStart,
+                        forMainFrameOnly: true
+                    )
+                )
+            }
         }
 
         func applyPageScripts(to webView: WKWebView) {
             webView.evaluateJavaScript(textSizeScript)
             webView.evaluateJavaScript(VaticanPageField.script)
+            if #available(iOS 27.3, *) {
+                webView.evaluateJavaScript(VaticanTextAutosizePin.script)
+            }
             VaticanPageField.apply(to: webView)
         }
 
