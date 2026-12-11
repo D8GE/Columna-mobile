@@ -80,14 +80,42 @@ enum BibleBundle {
 }
 
 enum BibleCatalog {
-    static let curriculum: JourneyCurriculumFile = BibleBundle.load("bible-curriculum")
+    /// Legacy 4-chapter plan kept for migration and golden-file tests.
+    static let bundledCurriculum: JourneyCurriculumFile = BibleBundle.load("bible-curriculum")
 
-    static var days: [CurriculumDay] { curriculum.days }
+    static var curriculum: JourneyCurriculumFile {
+        let chapters = BibleChaptersPerDay.current()
+        return JourneyCurriculumFile(
+            chunkingRule: BibleCurriculumBuilder.chunkingRule(chaptersPerDay: chapters),
+            days: days(chaptersPerDay: chapters)
+        )
+    }
+
+    static var days: [CurriculumDay] {
+        days(chaptersPerDay: BibleChaptersPerDay.current())
+    }
+
+    static func days(chaptersPerDay: Int) -> [CurriculumDay] {
+        let clamped = BibleChaptersPerDay.clamp(chaptersPerDay)
+        if let cached = cache, cached.chaptersPerDay == clamped {
+            return cached.days
+        }
+        let built = BibleCurriculumBuilder.build(books: BibleText.books, chaptersPerDay: clamped)
+        cache = (clamped, built)
+        return built
+    }
 
     static func day(_ number: Int) -> CurriculumDay? {
-        guard number >= 1, number <= days.count else { return nil }
-        return days[number - 1]
+        let plan = days
+        guard number >= 1, number <= plan.count else { return nil }
+        return plan[number - 1]
     }
+
+    static func clearCache() {
+        cache = nil
+    }
+
+    private static var cache: (chaptersPerDay: Int, days: [CurriculumDay])?
 }
 
 enum BibleText {
@@ -114,6 +142,16 @@ enum BibleText {
             day.page == id && (day.from...day.to).contains(chapter)
         }), let book = book(id: id) else {
             return nil
+        }
+        return passage(for: sitting, book: book)
+    }
+
+    static func passage(for sitting: CurriculumDay) -> BiblePassage {
+        guard let book = book(id: sitting.page) else {
+            return BiblePassage(
+                reference: sitting.title,
+                paragraphs: ["This sitting is not in the bundled Douay-Rheims."]
+            )
         }
         return passage(for: sitting, book: book)
     }

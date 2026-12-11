@@ -100,7 +100,6 @@ private struct ReflectionCard: View {
             .background(
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
                     .fill(ColumnaPalette.surface)
-                    .shadow(color: ColumnaPalette.ink.opacity(0.08), radius: 8, y: 3)
             )
         }
         .buttonStyle(.plain)
@@ -132,13 +131,12 @@ private struct ReflectionDetailView: View {
             .navigationTitle(note.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
-                }
+                SheetDismissToolbarItem(placement: .topBarTrailing) { dismiss() }
             }
         }
         .tint(ColumnaPalette.bronze)
-        .presentationDetents([.medium, .large])
+        .columnaSheetDetents([.medium, .large])
+        .presentationBackground(ColumnaPalette.parchment)
     }
 }
 

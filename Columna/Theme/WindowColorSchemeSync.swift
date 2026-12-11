@@ -50,6 +50,10 @@ private final class WindowColorSchemeView: UIView {
         }
         for scene in scenes {
             for window in scene.windows {
+                // Never set window.backgroundColor here. Settings re-applies this
+                // sync when its sheet opens; an opaque window fill blanks the sheet.
+                // Duo’s vertical-bar column is covered by AppRootView / ContentView
+                // parchment fills instead.
                 window.overrideUserInterfaceStyle = style
             }
         }

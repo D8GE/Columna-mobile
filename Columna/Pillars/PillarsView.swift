@@ -40,9 +40,7 @@ struct PillarsView: View {
             .navigationTitle("Pillars")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }
-                }
+                SheetDismissToolbarItem { dismiss() }
             }
             .navigationDestination(item: $selectedPart) { part in
                 PillarSearchSheet(part: part)

@@ -158,7 +158,9 @@ struct ReadingJourneyProgress: Equatable {
                 total: path.count
             ),
             pace: ReadingPace.snapshot(
-                sittingIDs: completedSittings.map { ReadingPace.bibleSittingID($0.day) },
+                sittingIDs: completedSittings.map {
+                    ReadingPace.bibleSittingID(page: $0.page, from: $0.from, to: $0.to)
+                },
                 containerID: ReadingPace.bibleContainerID(book.id),
                 remainingSittings: bookDays.count - completedSittings.count,
                 containerKind: "book"

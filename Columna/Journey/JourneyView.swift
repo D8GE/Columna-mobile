@@ -46,6 +46,7 @@ struct JourneyView: View {
     @AppStorage(JourneyProgress.startDateKey) private var startTimestamp: Double = 0
     @AppStorage(JourneyProgress.completedDayKey) private var catechismCompletedDay = 0
     @AppStorage(BibleCourse.completedDayKey) private var bibleCompletedDay = 0
+    @AppStorage(BibleChaptersPerDay.storageKey) private var bibleChaptersPerDay = BibleChaptersPerDay.defaultValue
     @AppStorage(ReadingText.storageKey) private var readingTextRaw = ReadingText.catechism.rawValue
     @AppStorage(JourneyPartOrder.prayerFirstKey) private var startsWithChristianPrayer = false
     @AppStorage(ReadingStreak.completionDaysKey) private var completionDaysRaw = ""
@@ -335,7 +336,7 @@ struct JourneyView: View {
         }
         .sheet(isPresented: $showingPillars, onDismiss: { clearedLaunchBlocker(.pillars) }) {
             PillarsView()
-                .presentationDetents([.medium])
+                .columnaSheetDetents([.medium])
                 .presentationBackground(ColumnaPalette.parchment)
         }
         .sheet(isPresented: $showingGraceSheet, onDismiss: {
@@ -372,6 +373,11 @@ struct JourneyView: View {
             bibleCompletedDay = BibleCourse.completedDay()
             consumeReadingLaunch()
             considerGracePrompt()
+        }
+        .onChange(of: bibleChaptersPerDay) { _, _ in
+            BibleCourse.syncCompletedDayWithCurrentPlan()
+            bibleCompletedDay = BibleCourse.completedDay()
+            displayedCompletedDay = completedDay
         }
         .onChange(of: readingLaunchID) { _, _ in
             consumeReadingLaunch()
@@ -960,39 +966,40 @@ private struct JourneyWindingPath: View {
 
     @ViewBuilder
     private func anchoredCallout(day: JourneyDay, node: CGPoint, placeBelow: Bool, width: CGFloat) -> some View {
-        let calloutX = clampedCalloutX(nodeX: node.x, width: width, calloutWidth: calloutWidth)
-        let xShift = calloutX - node.x
+        let placement = JourneyCalloutPlacement.resolving(
+            nodeX: node.x,
+            containerWidth: width,
+            preferredWidth: calloutWidth
+        )
         let drop = calloutFrameHeight(for: day) / 2 + calloutCenterClearance(for: day)
         let bubble = LessonStartCallout(
             day: day,
-            caretOffset: -xShift,
+            caretOffset: placement.caretOffset,
             caretOnTop: placeBelow,
             onStart: { onStart(day) }
         )
-        .frame(width: calloutWidth)
+        .frame(width: placement.cardWidth)
 
         VStack(spacing: 0) {
             if placeBelow {
-                calloutSpacer(height: drop)
+                calloutSpacer(width: placement.cardWidth, height: drop)
                 bubble
             } else {
                 bubble
-                calloutSpacer(height: drop)
+                calloutSpacer(width: placement.cardWidth, height: drop)
             }
         }
         .fixedSize()
+        .offset(x: placement.xShift)
         .transition(
             .scale(scale: 0.86, anchor: placeBelow ? .top : .bottom)
                 .combined(with: .opacity)
         )
-        .alignmentGuide(HorizontalAlignment.center) { dimensions in
-            dimensions[HorizontalAlignment.center] - xShift
-        }
     }
 
-    private func calloutSpacer(height: CGFloat) -> some View {
+    private func calloutSpacer(width: CGFloat, height: CGFloat) -> some View {
         Color.clear
-            .frame(width: calloutWidth, height: height)
+            .frame(width: width, height: height)
             .accessibilityHidden(true)
             .allowsHitTesting(false)
     }
@@ -1017,11 +1024,37 @@ private struct JourneyWindingPath: View {
         if nodeY < 168 { return true }
         return index < days.count - 2
     }
+}
 
-    private func clampedCalloutX(nodeX: CGFloat, width: CGFloat, calloutWidth: CGFloat) -> CGFloat {
-        let half = calloutWidth / 2
-        let margin: CGFloat = 16
-        return min(max(nodeX, half + margin), width - half - margin)
+struct JourneyCalloutPlacement: Equatable {
+    let cardWidth: CGFloat
+    let xShift: CGFloat
+    let caretOffset: CGFloat
+
+    static func resolving(
+        nodeX: CGFloat,
+        containerWidth: CGFloat,
+        preferredWidth: CGFloat = 252,
+        margin: CGFloat = 16,
+        cornerRadius: CGFloat = 22,
+        caretWidth: CGFloat = 22
+    ) -> JourneyCalloutPlacement {
+        let availableWidth = max(0, containerWidth - margin * 2)
+        let cardWidth = min(preferredWidth, availableWidth)
+        let half = cardWidth / 2
+        let minCenter = half + margin
+        let maxCenter = containerWidth - half - margin
+        let cardCenterX = minCenter <= maxCenter
+            ? min(max(nodeX, minCenter), maxCenter)
+            : containerWidth / 2
+        let xShift = cardCenterX - nodeX
+        let maxCaretOffset = max(0, half - cornerRadius - caretWidth / 2)
+        let caretOffset = min(max(-xShift, -maxCaretOffset), maxCaretOffset)
+        return JourneyCalloutPlacement(
+            cardWidth: cardWidth,
+            xShift: xShift,
+            caretOffset: caretOffset
+        )
     }
 }
 

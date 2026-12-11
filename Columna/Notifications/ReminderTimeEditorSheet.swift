@@ -3,6 +3,7 @@ import SwiftUI
 struct ReminderTimeEditorSheet: View {
     @Binding var minutes: Int
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.prefersVerticalSheetChrome) private var prefersVerticalSheetChrome
     @State private var date: Date = .now
 
     var body: some View {
@@ -18,21 +19,35 @@ struct ReminderTimeEditorSheet: View {
             .navigationTitle("Reminder time")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
-                        ColumnaSound.tap.play()
-                        minutes = DailyReadingNotification.minutes(from: date)
-                        dismiss()
+                if #available(iOS 27.1, *), prefersVerticalSheetChrome {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(role: .confirm) {
+                            confirm()
+                        }
                     }
-                    .fontWeight(.semibold)
-                    .buttonStyle(ColumnaTapHapticStyle())
+                    .axisBehavior(.verticalPreferred)
+                } else {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") {
+                            confirm()
+                        }
+                        .fontWeight(.semibold)
+                        .buttonStyle(ColumnaTapHapticStyle())
+                    }
                 }
             }
         }
         .tint(ColumnaPalette.bronze)
-        .presentationDetents([.medium])
+        .columnaSheetDetents([.medium])
+        .presentationBackground(ColumnaPalette.parchment)
         .onAppear {
             date = DailyReadingNotification.date(from: minutes)
         }
+    }
+
+    private func confirm() {
+        ColumnaSound.tap.play()
+        minutes = DailyReadingNotification.minutes(from: date)
+        dismiss()
     }
 }

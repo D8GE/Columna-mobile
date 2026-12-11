@@ -14,6 +14,11 @@ struct VaticanPageRange: Decodable {
 struct JourneyCurriculumFile: Decodable {
     let chunkingRule: String
     let days: [CurriculumDay]
+
+    init(chunkingRule: String, days: [CurriculumDay]) {
+        self.chunkingRule = chunkingRule
+        self.days = days
+    }
 }
 
 struct CurriculumDay: Decodable, Identifiable, Hashable {

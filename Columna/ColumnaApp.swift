@@ -25,6 +25,7 @@ struct ColumnaApp: App {
     var body: some Scene {
         WindowGroup {
             AppRootView(hasSeenOnboarding: $hasSeenOnboarding)
+                .propagateVerticalBarEnvironment()
                 .appearancePreference(isDarkMode: isDarkMode)
                 .modifier(ReaderPreferencesBootstrap())
                 .task(id: hasSeenOnboarding) {
@@ -52,6 +53,11 @@ private struct AppRootView: View {
 
     var body: some View {
         ZStack {
+            // Always paint parchment edge-to-edge so iPhone Duo's vertical bar
+            // column never falls through to the system white window fill.
+            ColumnaPalette.parchment
+                .ignoresSafeArea()
+
             if showMainApp {
                 ContentView()
             } else {

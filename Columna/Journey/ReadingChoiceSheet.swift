@@ -88,13 +88,11 @@ struct ReadingChoiceSheet: View {
             .navigationTitle("Reading")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { confirm() }
-                }
+                SheetDismissToolbarItem { confirm() }
             }
         }
         .tint(ColumnaPalette.bronze)
-        .presentationDetents([.medium])
+        .columnaSheetDetents([.medium])
         .presentationBackground(ColumnaPalette.parchment)
     }
 

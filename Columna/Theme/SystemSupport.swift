@@ -15,7 +15,88 @@ struct PathScrollRequest: Equatable {
     var animates: Bool = true
 }
 
+private struct PrefersVerticalSheetChromeKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// True when the active window pose uses iPhone Duo's native vertical bar
+    /// (`toolbarVerticalEdge != nil` on iOS 27.1+). Propagated from the root
+    /// view so modal sheets know before resolving detents whether to present
+    /// full-height and host their toolbar items in the vertical bar.
+    var prefersVerticalSheetChrome: Bool {
+        get { self[PrefersVerticalSheetChromeKey.self] }
+        set { self[PrefersVerticalSheetChromeKey.self] = newValue }
+    }
+}
+
+struct SheetDismissToolbarItem: ToolbarContent {
+    @Environment(\.prefersVerticalSheetChrome) private var prefersVerticalSheetChrome
+
+    let title: String
+    let placement: ToolbarItemPlacement
+    let action: () -> Void
+
+    init(
+        _ title: String = "Done",
+        placement: ToolbarItemPlacement = .topBarLeading,
+        action: @escaping () -> Void
+    ) {
+        self.title = title
+        self.placement = placement
+        self.action = action
+    }
+
+    var body: some ToolbarContent {
+        if #available(iOS 27.1, *), prefersVerticalSheetChrome {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(role: .close, action: action)
+            }
+            .axisBehavior(.verticalPreferred)
+        } else {
+            ToolbarItem(placement: placement) {
+                Button(title, action: action)
+            }
+        }
+    }
+}
+
+extension ToolbarContent {
+    @ToolbarContentBuilder
+    func preferVerticalBar() -> some ToolbarContent {
+        if #available(iOS 27.1, *) {
+            axisBehavior(.verticalPreferred)
+        } else {
+            self
+        }
+    }
+}
+
 extension View {
+    @ViewBuilder
+    func propagateVerticalBarEnvironment() -> some View {
+        if #available(iOS 27.1, *) {
+            modifier(VerticalBarEnvironmentPropagator())
+        } else {
+            self
+        }
+    }
+
+    /// On iPhone Duo poses with a vertical bar, sheets present at `.large`
+    /// detent so the native vertical bar hosts their toolbar items. On other
+    /// devices, keeps the requested detents.
+    func columnaSheetDetents(_ detents: Set<PresentationDetent>) -> some View {
+        modifier(ColumnaSheetDetentsModifier(detents: detents))
+    }
+
+    /// Paints the tab bar with parchment so iPhone Duo’s vertical bar column
+    /// matches the rest of the chrome (Apple: `toolbarBackground(_:for:)`).
+    /// Do not tint `.navigationBar` — a custom nav background replaces Liquid
+    /// Glass and the soft scroll-edge fade, clipping content under the top bar.
+    func columnaBarChrome() -> some View {
+        toolbarBackground(ColumnaPalette.parchment, for: .tabBar)
+    }
+
     @ViewBuilder
     func softTopScrollEdge() -> some View {
         if #available(iOS 26, *) {
@@ -75,6 +156,28 @@ extension View {
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
+        }
+    }
+}
+
+@available(iOS 27.1, *)
+private struct VerticalBarEnvironmentPropagator: ViewModifier {
+    @Environment(\.toolbarVerticalEdge) private var toolbarVerticalEdge
+
+    func body(content: Content) -> some View {
+        content.environment(\.prefersVerticalSheetChrome, toolbarVerticalEdge != nil)
+    }
+}
+
+private struct ColumnaSheetDetentsModifier: ViewModifier {
+    @Environment(\.prefersVerticalSheetChrome) private var prefersVerticalSheetChrome
+    let detents: Set<PresentationDetent>
+
+    func body(content: Content) -> some View {
+        if prefersVerticalSheetChrome {
+            content.presentationDetents([.large])
+        } else {
+            content.presentationDetents(detents)
         }
     }
 }

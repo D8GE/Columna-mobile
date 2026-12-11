@@ -8,13 +8,14 @@ enum AppearancePreference {
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
-    @Query private var preferences: [ReaderPreferences]
     @AppStorage(AppearancePreference.darkModeKey) private var isDarkMode = false
     @AppStorage(JourneyPartOrder.prayerFirstKey) private var startsWithChristianPrayer = false
     @AppStorage(ReadingStreak.completionDaysKey) private var completionDaysRaw = ""
     @AppStorage(ReadingStreak.gracePromptDayKey) private var gracePromptDay = ""
     @AppStorage(ReadingXP.totalKey) private var totalXP = 0
-    @AppStorage(JourneyProgress.completedDayKey) private var completedCurriculumDay = 0
+    @AppStorage(JourneyProgress.completedDayKey) private var catechismCompletedDay = 0
+    @AppStorage(BibleCourse.completedDayKey) private var bibleCompletedDay = 0
+    @AppStorage(BibleChaptersPerDay.storageKey) private var chaptersPerDay = BibleChaptersPerDay.defaultValue
     @AppStorage(DailyReadingNotification.minutesKey) private var reminderMinutes =
         ReadingMoment.morning.defaultReminderMinutes
     @State private var showingRestartConfirmation = false
@@ -32,8 +33,6 @@ struct SettingsView: View {
         )
     }
 
-    private var totalSittings: Int { max(CatechismCatalog.days.count, 1) }
-    private var completedSittings: Int { min(max(completedCurriculumDay, 0), totalSittings) }
     private var streak: Int { ReadingStreak.currentCount(stored: completionDaysRaw) }
 
     var body: some View {
@@ -41,8 +40,8 @@ struct SettingsView: View {
             List {
                 Section {
                     SettingsHero(
-                        completedSittings: completedSittings,
-                        totalSittings: totalSittings,
+                        catechismCompletedDay: catechismCompletedDay,
+                        bibleCompletedDay: bibleCompletedDay,
                         streak: streak,
                         totalXP: totalXP
                     )
@@ -52,11 +51,12 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    ReadingSizeControl(zoom: ReaderPreferencesStore.sizeBinding(in: modelContext, preferences: preferences))
-                    Toggle("Dark Mode", isOn: $isDarkMode)
-                        .tint(ColumnaPalette.column)
-                } header: {
-                    Text("Reading")
+                    NavigationLink("Appearance") {
+                        AppearanceSettingsView(
+                            chaptersPerDay: chaptersPerDayBinding,
+                            isDarkMode: $isDarkMode
+                        )
+                    }
                 }
 
                 Section {
@@ -126,9 +126,7 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }
-                }
+                SheetDismissToolbarItem { dismiss() }
             }
             .onAppear {
                 _ = ReaderPreferencesStore.current(in: modelContext)
@@ -150,15 +148,76 @@ struct SettingsView: View {
         .presentationBackground(ColumnaPalette.parchment)
     }
 
+    private var chaptersPerDayBinding: Binding<Int> {
+        Binding(
+            get: { BibleChaptersPerDay.clamp(chaptersPerDay) },
+            set: { newValue in
+                BibleCourse.setChaptersPerDay(newValue)
+                chaptersPerDay = BibleChaptersPerDay.clamp(newValue)
+                bibleCompletedDay = BibleCourse.completedDay()
+            }
+        )
+    }
+
     private func restartJourney() {
         JourneyProgress.resetStartDate()
         ReadingStreak.reset()
         ReadingXP.reset()
         ReadingPace.reset()
+        BibleCourse.reset()
         completionDaysRaw = ""
         gracePromptDay = ""
-        completedCurriculumDay = 0
+        catechismCompletedDay = 0
+        bibleCompletedDay = 0
         totalXP = 0
+    }
+}
+
+private struct AppearanceSettingsView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Query private var preferences: [ReaderPreferences]
+    @Binding var chaptersPerDay: Int
+    @Binding var isDarkMode: Bool
+
+    var body: some View {
+        List {
+            Section {
+                ReadingSizeControl(
+                    zoom: ReaderPreferencesStore.sizeBinding(in: modelContext, preferences: preferences)
+                )
+            } header: {
+                Text("Catechism")
+            }
+
+            Section {
+                Picker("Chapters per day", selection: $chaptersPerDay) {
+                    ForEach(BibleChaptersPerDay.range, id: \.self) { count in
+                        Text("\(count)").tag(count)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
+                .accessibilityLabel("Chapters per day")
+                .accessibilityValue("\(chaptersPerDay)")
+            } header: {
+                Text("Bible")
+            } footer: {
+                Text("How many Bible chapters each day’s sitting includes. Your place in the text is kept.")
+            }
+
+            Section {
+                Toggle("Dark Mode", isOn: $isDarkMode)
+                    .tint(ColumnaPalette.column)
+            }
+        }
+        .softTopScrollEdge()
+        .scrollContentBackground(.hidden)
+        .background(ColumnaPalette.parchment.ignoresSafeArea())
+        .navigationTitle("Appearance")
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            _ = ReaderPreferencesStore.current(in: modelContext)
+        }
     }
 }
 
@@ -284,10 +343,34 @@ private struct RestartJourneyConfirmationSheet: View {
 }
 
 private struct SettingsHero: View {
-    let completedSittings: Int
-    let totalSittings: Int
+    let catechismCompletedDay: Int
+    let bibleCompletedDay: Int
     let streak: Int
     let totalXP: Int
+
+    @State private var focusedText: ReadingText
+
+    init(
+        catechismCompletedDay: Int,
+        bibleCompletedDay: Int,
+        streak: Int,
+        totalXP: Int
+    ) {
+        self.catechismCompletedDay = catechismCompletedDay
+        self.bibleCompletedDay = bibleCompletedDay
+        self.streak = streak
+        self.totalXP = totalXP
+        _focusedText = State(initialValue: ReadingCourse.storedText())
+    }
+
+    private var totalSittings: Int {
+        max(ReadingCourse.days(for: focusedText).count, 1)
+    }
+
+    private var completedSittings: Int {
+        let completed = focusedText == .bible ? bibleCompletedDay : catechismCompletedDay
+        return min(max(completed, 0), totalSittings)
+    }
 
     private var fraction: Double {
         guard totalSittings > 0 else { return 0 }
@@ -305,22 +388,29 @@ private struct SettingsHero: View {
                 }
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("YOUR JOURNEY")
+                    Text(focusedText.title.uppercased())
                         .font(.caption2.weight(.bold))
                         .tracking(1.4)
                         .foregroundStyle(ColumnaPalette.onBronze.opacity(0.78))
+                        .contentTransition(.opacity)
+                        .animation(.snappy(duration: 0.22), value: focusedText)
+
                     Text("\(completedSittings) of \(totalSittings) sittings")
                         .font(.system(.title3, design: .rounded).weight(.heavy))
                         .foregroundStyle(ColumnaPalette.onBronze)
                         .monospacedDigit()
                         .contentTransition(.numericText(value: Double(completedSittings)))
                         .animation(.snappy(duration: 0.22), value: completedSittings)
+                        .accessibilityLabel(
+                            "\(focusedText.title): \(completedSittings) of \(totalSittings) sittings finished. \(streak) day streak. \(totalXP) total XP."
+                        )
                 }
 
                 Spacer(minLength: 0)
             }
 
             progressTrack
+                .accessibilityHidden(true)
 
             HStack(spacing: 0) {
                 stat(symbol: "flame.fill", value: "\(streak)", label: "Day streak")
@@ -329,6 +419,9 @@ private struct SettingsHero: View {
                 rule
                 stat(symbol: "book.closed.fill", value: "\(Int((fraction * 100).rounded()))%", label: "Complete")
             }
+            .accessibilityHidden(true)
+
+            SettingsJourneyPicker(selection: $focusedText)
         }
         .padding(20)
         .background(
@@ -344,10 +437,6 @@ private struct SettingsHero: View {
                 .strokeBorder(ColumnaPalette.onBronze.opacity(0.18), lineWidth: 1)
         )
         .shadow(color: ColumnaPalette.bronzeEdge.opacity(0.28), radius: 12, y: 6)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(
-            "\(completedSittings) of \(totalSittings) sittings finished. \(streak) day streak. \(totalXP) total XP."
-        )
     }
 
     private var progressTrack: some View {
@@ -362,7 +451,6 @@ private struct SettingsHero: View {
                         .animation(.snappy(duration: 0.3), value: fraction)
                 }
             }
-            .accessibilityHidden(true)
     }
 
     private var rule: some View {
@@ -388,6 +476,53 @@ private struct SettingsHero: View {
                 .foregroundStyle(ColumnaPalette.onBronze.opacity(0.74))
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+private struct SettingsJourneyPicker: View {
+    @Binding var selection: ReadingText
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(ReadingText.allCases) { text in
+                Button {
+                    guard selection != text else { return }
+                    ColumnaSound.tap.play()
+                    withAnimation(.snappy(duration: 0.22)) {
+                        selection = text
+                    }
+                } label: {
+                    Text(text.title)
+                        .font(.caption.weight(.bold))
+                        .tracking(1.1)
+                        .textCase(.uppercase)
+                        .foregroundStyle(
+                            selection == text
+                                ? ColumnaPalette.bronzeDeep
+                                : ColumnaPalette.onBronze.opacity(0.72)
+                        )
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 9)
+                        .background {
+                            if selection == text {
+                                Capsule(style: .continuous)
+                                    .fill(ColumnaPalette.onBronze)
+                                    .shadow(color: ColumnaPalette.bronzeEdge.opacity(0.2), radius: 2, y: 1)
+                            }
+                        }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(text.title)
+                .accessibilityAddTraits(selection == text ? [.isSelected, .isButton] : .isButton)
+            }
+        }
+        .padding(4)
+        .background(ColumnaPalette.onBronze.opacity(0.18), in: Capsule(style: .continuous))
+        .frame(maxWidth: .infinity)
+        .sensoryFeedback(.selection, trigger: selection)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Journey progress")
+        .accessibilityHint("Shows Catechism or Bible progress without changing your reading path.")
     }
 }
 

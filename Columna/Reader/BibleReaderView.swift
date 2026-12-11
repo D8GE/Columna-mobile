@@ -43,7 +43,7 @@ struct BibleReaderView: View {
                     ForEach(Array(passage.paragraphs.enumerated()), id: \.offset) { _, paragraph in
                         Text(paragraph)
                             .font(.system(size: passagePointSize, weight: .regular, design: .serif))
-                            .foregroundStyle(ColumnaPalette.inkLight)
+                            .foregroundStyle(ColumnaPalette.ink)
                             .lineSpacing(8 * passagePointSize / 21)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -142,7 +142,11 @@ struct BibleReaderView: View {
                let book = BibleText.book(id: sitting.page) {
                 let hadPrior = BibleCatalog.days.contains { $0.page == book.id && $0.day < sitting.day }
                 ReadingPace.record(
-                    sittingID: ReadingPace.bibleSittingID(sitting.day),
+                    sittingID: ReadingPace.bibleSittingID(
+                        page: sitting.page,
+                        from: sitting.from,
+                        to: sitting.to
+                    ),
                     containerID: ReadingPace.bibleContainerID(book.id),
                     duration: elapsed,
                     isFirstInContainer: !hadPrior
@@ -181,7 +185,7 @@ struct BibleReaderView: View {
     }
 }
 
-/// Reading-page fill. The page itself stays on the light parchment. On iPhone Duo,
+/// Reading-page fill — same adaptive parchment as the rest of the app. On iPhone Duo,
 /// `toolbarVerticalEdge` names the safe-area edge the vertical bar occupies.
 /// Apple's iPhone Duo guidance is to keep foreground content inside that safe
 /// area and extend the surrounding background behind the bar with
@@ -191,7 +195,7 @@ private struct BibleReaderPageBackground: View {
         if #available(iOS 27.1, *) {
             BibleReaderDuoPageBackground()
         } else {
-            ColumnaPalette.parchmentLight
+            ColumnaPalette.parchment
         }
     }
 }
@@ -201,34 +205,13 @@ private struct BibleReaderDuoPageBackground: View {
     @Environment(\.toolbarVerticalEdge) private var toolbarVerticalEdge
 
     var body: some View {
-        if let edge = BibleReaderVerticalEdge(toolbarEdge: toolbarVerticalEdge) {
-            BibleReaderBarPagedBackground(edge: edge)
+        if BibleReaderVerticalEdge(toolbarEdge: toolbarVerticalEdge) != nil {
+            // Extend adaptive parchment behind the vertical bar.
+            ColumnaPalette.parchment
+                .ignoresSafeArea(.container, edges: .horizontal)
         } else {
-            ColumnaPalette.parchmentLight
+            ColumnaPalette.parchment
         }
-    }
-}
-
-@available(iOS 27.1, *)
-private struct BibleReaderBarPagedBackground: View {
-    var edge: BibleReaderVerticalEdge
-
-    var body: some View {
-        GeometryReader { proxy in
-            let margins = BibleReaderBarMargins.resolving(
-                edge: edge,
-                safeLeading: proxy.safeAreaInsets.leading,
-                safeTrailing: proxy.safeAreaInsets.trailing
-            )
-            ZStack {
-                ColumnaPalette.parchment
-                ColumnaPalette.parchmentLight
-                    .padding(.leading, margins.leading)
-                    .padding(.trailing, margins.trailing)
-            }
-            .frame(width: proxy.size.width, height: proxy.size.height)
-        }
-        .ignoresSafeArea(.container, edges: .horizontal)
     }
 }
 
@@ -250,7 +233,7 @@ extension BibleReaderVerticalEdge {
     }
 }
 
-/// How far the light reading page stays clear of a vertical bar.
+/// How far the reading page stays clear of a vertical bar.
 struct BibleReaderBarMargins: Equatable {
     var leading: CGFloat
     var trailing: CGFloat

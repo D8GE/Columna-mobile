@@ -3,6 +3,7 @@ import UIKit
 
 struct StreakSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.prefersVerticalSheetChrome) private var prefersVerticalSheetChrome
     @AppStorage(ReadingStreak.completionDaysKey) private var completionDaysRaw = ""
     @State private var showingExplainer = false
     @State private var detent: PresentationDetent = .medium
@@ -51,9 +52,7 @@ struct StreakSheet: View {
             .navigationTitle("Streak")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }
-                }
+                SheetDismissToolbarItem { dismiss() }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         showingExplainer = true
@@ -63,6 +62,7 @@ struct StreakSheet: View {
                     .accessibilityLabel("How it works")
                     .accessibilityHint("Opens an explanation of how the streak stays lit.")
                 }
+                .preferVerticalBar()
             }
             .navigationDestination(isPresented: $showingExplainer) {
                 StreakExplainerView()
@@ -73,9 +73,14 @@ struct StreakSheet: View {
         // The old code swapped a one-item detent set inside the same update
         // as the first push, so the presentation controller laid the explainer
         // out on the main thread and the navigation transition never started.
-        .presentationDetents([.medium, .large], selection: $detent)
+        .presentationDetents(
+            prefersVerticalSheetChrome ? [.large] : [.medium, .large],
+            selection: prefersVerticalSheetChrome ? .constant(.large) : $detent
+        )
+        .presentationBackground(ColumnaPalette.parchment)
         .presentationContentInteraction(.scrolls)
         .onChange(of: showingExplainer) { _, showing in
+            guard !prefersVerticalSheetChrome else { return }
             scheduleDetent(showing ? .large : .medium)
         }
         .task {

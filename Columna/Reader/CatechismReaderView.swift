@@ -93,12 +93,12 @@ struct CatechismReaderView: View {
                 if let dayNumber {
                     Text("Day \(dayNumber)")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(ColumnaPalette.inkLight)
+                        .foregroundStyle(ColumnaPalette.ink)
                 }
                 if let readingTitle, !readingTitle.isEmpty {
                     Text(readingTitle)
                         .font(.caption.weight(.medium))
-                        .foregroundStyle(ColumnaPalette.inkLight.opacity(0.72))
+                        .foregroundStyle(ColumnaPalette.inkMuted)
                         .lineLimit(1)
                 }
             }
@@ -385,6 +385,7 @@ enum CatechismPageLoad: Equatable {
 struct CatechismWebView: View {
     let url: URL
     @Binding var pageLoad: CatechismPageLoad
+    @Environment(\.colorScheme) private var colorScheme
     @Query private var preferences: [ReaderPreferences]
     @State private var retryID = UUID()
 
@@ -397,6 +398,7 @@ struct CatechismWebView: View {
             CatechismWebViewRepresentable(
                 url: url,
                 readingSize: readingSize,
+                colorScheme: colorScheme,
                 retryID: retryID,
                 pageLoad: $pageLoad
             )
@@ -412,13 +414,13 @@ struct CatechismWebView: View {
         VStack(spacing: 14) {
             Image(systemName: "wifi.slash")
                 .font(.title2)
-                .foregroundStyle(ColumnaPalette.inkLight.opacity(0.72))
+                .foregroundStyle(ColumnaPalette.inkMuted)
             Text("Could not connect")
                 .font(.headline)
-                .foregroundStyle(ColumnaPalette.inkLight)
+                .foregroundStyle(ColumnaPalette.ink)
             Text("The Holy See's page didn't respond. Check your connection and try again.")
                 .font(.footnote)
-                .foregroundStyle(ColumnaPalette.inkLight.opacity(0.72))
+                .foregroundStyle(ColumnaPalette.inkMuted)
                 .multilineTextAlignment(.center)
             Button("Try again") {
                 ColumnaSound.tap.play()
@@ -436,25 +438,40 @@ struct CatechismWebView: View {
 }
 
 private enum VaticanPageField {
-    static let script = """
-    (function () {
-      var css = 'html, body { background-color: #EFD49D !important; background-image: none !important; }';
-      var style = document.getElementById('columna-page-field');
-      if (!style) {
-        style = document.createElement('style');
-        style.id = 'columna-page-field';
-        (document.head || document.documentElement).appendChild(style);
-      }
-      style.textContent = css;
-      var body = document.body;
-      if (!body) { return; }
-      body.removeAttribute('background');
-      body.bgColor = '#EFD49D';
-    })();
-    """
+    private static let lightFieldHex = "EFD49D"
+    private static let darkFieldHex = "1F1A14"
+    private static let darkInkHex = "F0E8DB"
+    private static let darkLinkHex = "C79452"
 
-    static func apply(to webView: WKWebView) {
-        let field = UIColor(ColumnaPalette.vaticanField)
+    static func script(isDark: Bool) -> String {
+        let fieldHex = isDark ? darkFieldHex : lightFieldHex
+        let css: String
+        if isDark {
+            css = "html, body { background-color: #\(fieldHex) !important; background-image: none !important; color: #\(darkInkHex) !important; } font, p, td, div, span, center, b, i, strong, em, li, h1, h2, h3, h4, h5, h6 { color: #\(darkInkHex) !important; } a, a font { color: #\(darkLinkHex) !important; }"
+        } else {
+            css = "html, body { background-color: #\(fieldHex) !important; background-image: none !important; }"
+        }
+        return """
+        (function () {
+          var css = '\(css)';
+          var style = document.getElementById('columna-page-field');
+          if (!style) {
+            style = document.createElement('style');
+            style.id = 'columna-page-field';
+            (document.head || document.documentElement).appendChild(style);
+          }
+          style.textContent = css;
+          var body = document.body;
+          if (!body) { return; }
+          body.removeAttribute('background');
+          body.bgColor = '#\(fieldHex)';
+        })();
+        """
+    }
+
+    static func apply(to webView: WKWebView, isDark: Bool) {
+        let traits = UITraitCollection(userInterfaceStyle: isDark ? .dark : .light)
+        let field = UIColor(ColumnaPalette.vaticanField).resolvedColor(with: traits)
         webView.isOpaque = true
         webView.backgroundColor = field
         webView.underPageBackgroundColor = field
@@ -507,11 +524,18 @@ private enum VaticanTextAutosizePin {
 private struct CatechismWebViewRepresentable: UIViewRepresentable {
     let url: URL
     var readingSize: Double
+    var colorScheme: ColorScheme
     var retryID: UUID
     @Binding var pageLoad: CatechismPageLoad
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(url: url, pageLoad: $pageLoad, readingSize: readingSize, retryID: retryID)
+        Coordinator(
+            url: url,
+            pageLoad: $pageLoad,
+            readingSize: readingSize,
+            isDark: colorScheme == .dark,
+            retryID: retryID
+        )
     }
 
     func makeUIView(context: Context) -> WKWebView {
@@ -522,7 +546,7 @@ private struct CatechismWebViewRepresentable: UIViewRepresentable {
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = context.coordinator
         webView.allowsBackForwardNavigationGestures = true
-        VaticanPageField.apply(to: webView)
+        VaticanPageField.apply(to: webView, isDark: context.coordinator.isDark)
         context.coordinator.beginLoad(in: webView)
         return webView
     }
@@ -530,12 +554,15 @@ private struct CatechismWebViewRepresentable: UIViewRepresentable {
     func updateUIView(_ webView: WKWebView, context: Context) {
         context.coordinator.pageLoad = $pageLoad
         context.coordinator.url = url
-        VaticanPageField.apply(to: webView)
+        let isDark = colorScheme == .dark
+        let appearanceChanged = context.coordinator.isDark != isDark
+        context.coordinator.isDark = isDark
+        VaticanPageField.apply(to: webView, isDark: isDark)
         if context.coordinator.retryID != retryID {
             context.coordinator.retryID = retryID
             context.coordinator.beginLoad(in: webView)
         }
-        if context.coordinator.readingSize != readingSize {
+        if appearanceChanged || context.coordinator.readingSize != readingSize {
             context.coordinator.readingSize = readingSize
             context.coordinator.installUserScripts(in: webView.configuration.userContentController)
             context.coordinator.applyPageScripts(to: webView)
@@ -548,15 +575,23 @@ private struct CatechismWebViewRepresentable: UIViewRepresentable {
         var url: URL
         var pageLoad: Binding<CatechismPageLoad>
         var readingSize: Double
+        var isDark: Bool
         var retryID: UUID
         private var gaveUp = false
         private var hasDisplayedPage = false
         private var timeoutItem: DispatchWorkItem?
 
-        init(url: URL, pageLoad: Binding<CatechismPageLoad>, readingSize: Double, retryID: UUID) {
+        init(
+            url: URL,
+            pageLoad: Binding<CatechismPageLoad>,
+            readingSize: Double,
+            isDark: Bool,
+            retryID: UUID
+        ) {
             self.url = url
             self.pageLoad = pageLoad
             self.readingSize = readingSize
+            self.isDark = isDark
             self.retryID = retryID
         }
 
@@ -577,13 +612,17 @@ private struct CatechismWebViewRepresentable: UIViewRepresentable {
             ReaderZoom.textSizeScript(percent: ReaderZoom.textSizePercent(for: readingSize))
         }
 
+        private var pageFieldScript: String {
+            VaticanPageField.script(isDark: isDark)
+        }
+
         func installUserScripts(in controller: WKUserContentController) {
             controller.removeAllUserScripts()
             controller.addUserScript(
                 WKUserScript(source: textSizeScript, injectionTime: .atDocumentStart, forMainFrameOnly: false)
             )
             controller.addUserScript(
-                WKUserScript(source: VaticanPageField.script, injectionTime: .atDocumentStart, forMainFrameOnly: true)
+                WKUserScript(source: pageFieldScript, injectionTime: .atDocumentStart, forMainFrameOnly: true)
             )
             if #available(iOS 27.3, *) {
                 controller.addUserScript(
@@ -598,11 +637,11 @@ private struct CatechismWebViewRepresentable: UIViewRepresentable {
 
         func applyPageScripts(to webView: WKWebView) {
             webView.evaluateJavaScript(textSizeScript)
-            webView.evaluateJavaScript(VaticanPageField.script)
+            webView.evaluateJavaScript(pageFieldScript)
             if #available(iOS 27.3, *) {
                 webView.evaluateJavaScript(VaticanTextAutosizePin.script)
             }
-            VaticanPageField.apply(to: webView)
+            VaticanPageField.apply(to: webView, isDark: isDark)
         }
 
         func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {

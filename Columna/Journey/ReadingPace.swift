@@ -24,6 +24,10 @@ enum ReadingPace {
         "bible:\(day)"
     }
 
+    static func bibleSittingID(page: String, from: Int, to: Int) -> String {
+        "bible:\(page):\(from)-\(to)"
+    }
+
     static func bibleContainerID(_ bookID: String) -> String {
         "bible:\(bookID)"
     }

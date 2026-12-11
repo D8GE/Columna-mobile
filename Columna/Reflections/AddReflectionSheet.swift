@@ -75,9 +75,7 @@ struct AddReflectionSheet: View {
             .navigationTitle("New reflection")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
+                SheetDismissToolbarItem("Cancel", placement: .cancellationAction) { dismiss() }
             }
             .safeAreaInset(edge: .bottom) {
                 Button("Save reflection") { save() }
@@ -90,6 +88,7 @@ struct AddReflectionSheet: View {
             }
         }
         .tint(ColumnaPalette.bronze)
+        .presentationBackground(ColumnaPalette.parchment)
         .onAppear {
             focusedField = .body
         }

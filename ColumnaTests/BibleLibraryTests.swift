@@ -223,10 +223,21 @@ final class BibleLibraryTests: XCTestCase {
     }
 
     func testCurriculumCoversEveryChapterOnce() throws {
-        let days = BibleCatalog.days
+        let days = BibleCatalog.days(chaptersPerDay: 4)
         XCTAssertEqual(days.count, 374)
-        XCTAssertFalse(BibleCatalog.curriculum.chunkingRule.isEmpty)
-        XCTAssertEqual(Set(BibleCatalog.curriculum.days.map(\.day)), Set(1...374))
+        XCTAssertFalse(BibleCurriculumBuilder.chunkingRule(chaptersPerDay: 4).isEmpty)
+        XCTAssertEqual(Set(days.map(\.day)), Set(1...374))
+
+        let bundled = BibleCatalog.bundledCurriculum.days
+        XCTAssertEqual(days.count, bundled.count)
+        for (built, legacy) in zip(days, bundled) {
+            XCTAssertEqual(built.page, legacy.page)
+            XCTAssertEqual(built.from, legacy.from)
+            XCTAssertEqual(built.to, legacy.to)
+            XCTAssertEqual(built.title, legacy.title)
+            XCTAssertEqual(built.part, legacy.part)
+            XCTAssertEqual(built.paragraphCount, legacy.paragraphCount)
+        }
 
         var seen = Set<String>()
         var previousOrder = 0
@@ -257,30 +268,77 @@ final class BibleLibraryTests: XCTestCase {
         }
         XCTAssertEqual(seen.count, BibleText.library.chapterCount)
 
-        let opening = BibleText.passage(forDay: 1)
+        XCTAssertEqual(days[0].title, "Genesis 1\u{2013}4")
+        let opening = BibleText.passage(for: days[0])
         XCTAssertEqual(opening.reference, "Genesis 1\u{2013}4")
         XCTAssertTrue(opening.paragraphs.contains("Genesis 1"))
         XCTAssertTrue(opening.paragraphs.contains("1 In the beginning God created heaven, and earth."))
         XCTAssertTrue(opening.paragraphs.contains("Genesis 4"))
     }
 
+    func testCurriculumPacksOneThroughFiveChaptersPerDay() {
+        let expectedCounts = [1: 1334, 2: 685, 3: 477, 4: 374, 5: 330]
+        for chapters in BibleChaptersPerDay.range {
+            let days = BibleCatalog.days(chaptersPerDay: chapters)
+            XCTAssertEqual(days.count, expectedCounts[chapters], "chapters \(chapters)")
+            XCTAssertEqual(days.map(\.paragraphCount).max(), chapters)
+            XCTAssertEqual(days.first?.from, 1)
+            XCTAssertEqual(days.first?.page, "GEN")
+
+            var seen = Set<String>()
+            for day in days {
+                XCTAssertLessThanOrEqual(day.paragraphCount, chapters)
+                XCTAssertEqual(day.paragraphCount, day.to - day.from + 1)
+                for chapter in day.from...day.to {
+                    XCTAssertTrue(seen.insert("\(day.page):\(chapter)").inserted)
+                }
+            }
+            XCTAssertEqual(seen.count, BibleText.library.chapterCount)
+        }
+    }
+
     func testBibleCourseUsesTheBiblePlanNotTheCatechism() {
         let defaults = isolatedDefaults()
-        XCTAssertEqual(BibleCatalog.days.count, 374)
-        XCTAssertNotEqual(BibleCatalog.days.count, CatechismCatalog.days.count)
+        BibleChaptersPerDay.set(4, in: defaults)
+        let plan = BibleCatalog.days(chaptersPerDay: 4)
+        XCTAssertEqual(plan.count, 374)
+        XCTAssertNotEqual(plan.count, CatechismCatalog.days.count)
 
         defaults.set(500, forKey: BibleCourse.completedDayKey)
         XCTAssertEqual(BibleCourse.completedDay(in: defaults), 374)
+        XCTAssertEqual(BibleCourse.frontier(in: defaults)?.storageValue, "REV:22")
 
-        defaults.set(0, forKey: BibleCourse.completedDayKey)
+        BibleCourse.reset(in: defaults)
+        BibleChaptersPerDay.set(4, in: defaults)
         BibleCourse.recordDayCompletion(1, defaults: defaults)
         XCTAssertTrue(BibleCourse.isComplete(day: 1, defaults: defaults))
+        XCTAssertEqual(BibleCourse.frontier(in: defaults)?.storageValue, "GEN:4")
         BibleCourse.recordDayCompletion(374, defaults: defaults)
         XCTAssertEqual(BibleCourse.completedDay(in: defaults), 1)
         XCTAssertEqual(
             BibleCourse.sourceURL(forDay: 1).absoluteString,
             "columna://bible/GEN/1-4"
         )
+    }
+
+    func testChangingChaptersPerDayKeepsChapterFrontier() {
+        let defaults = isolatedDefaults()
+        BibleChaptersPerDay.set(4, in: defaults)
+        for day in 1...3 {
+            BibleCourse.recordDayCompletion(day, defaults: defaults)
+        }
+        XCTAssertEqual(BibleCourse.completedDay(in: defaults), 3)
+        XCTAssertEqual(BibleCourse.frontier(in: defaults)?.storageValue, "GEN:12")
+
+        BibleCourse.setChaptersPerDay(1, in: defaults)
+        XCTAssertEqual(BibleChaptersPerDay.current(in: defaults), 1)
+        XCTAssertEqual(BibleCourse.frontier(in: defaults)?.storageValue, "GEN:12")
+        XCTAssertEqual(BibleCourse.completedDay(in: defaults), 12)
+
+        BibleCourse.setChaptersPerDay(5, in: defaults)
+        XCTAssertEqual(BibleCourse.frontier(in: defaults)?.storageValue, "GEN:12")
+        // 5-chapter sittings end at 5, 10, 15… — chapter 12 finishes through day 2 only.
+        XCTAssertEqual(BibleCourse.completedDay(in: defaults), 2)
     }
 
     func testCatechismPathStillOpensOnThePrologue() {

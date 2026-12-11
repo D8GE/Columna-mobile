@@ -25,13 +25,17 @@ struct ContentView: View {
                     Label("Journey", systemImage: "map")
                 }
                 .tag(AppTab.journey)
+                .columnaBarChrome()
 
             ReflectionsView()
                 .tabItem {
                     Label("Reflections", systemImage: "note.text")
                 }
                 .tag(AppTab.reflections)
+                .columnaBarChrome()
         }
+        // Extend parchment under Duo’s vertical bar (asymmetric safe area).
+        .background(ColumnaPalette.parchment.ignoresSafeArea())
         .tint(ColumnaPalette.bronze)
         .sensoryFeedback(.selection, trigger: selectedTab)
         .onAppear(perform: forwardReadingLaunch)
