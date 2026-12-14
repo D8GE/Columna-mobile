@@ -4,7 +4,6 @@ enum ReadingMoment: String, CaseIterable, Identifiable {
     case morning
     case midday
     case evening
-    case whenever
 
     var id: String { rawValue }
 
@@ -13,7 +12,6 @@ enum ReadingMoment: String, CaseIterable, Identifiable {
         case .morning: "Morning"
         case .midday: "Midday"
         case .evening: "Evening"
-        case .whenever: "Whenever it fits"
         }
     }
 
@@ -22,7 +20,6 @@ enum ReadingMoment: String, CaseIterable, Identifiable {
         case .morning: "Before the day gets loud."
         case .midday: "A pause in the middle."
         case .evening: "As the day closes."
-        case .whenever: "No fixed hour."
         }
     }
 
@@ -31,7 +28,6 @@ enum ReadingMoment: String, CaseIterable, Identifiable {
         case .morning: "sunrise.fill"
         case .midday: "sun.max.fill"
         case .evening: "moon.stars.fill"
-        case .whenever: "sparkles"
         }
     }
 
@@ -40,7 +36,6 @@ enum ReadingMoment: String, CaseIterable, Identifiable {
         case .morning: 7 * 60
         case .midday: 12 * 60
         case .evening: 20 * 60
-        case .whenever: 9 * 60
         }
     }
 }

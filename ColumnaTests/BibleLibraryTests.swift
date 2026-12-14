@@ -315,10 +315,17 @@ final class BibleLibraryTests: XCTestCase {
         XCTAssertEqual(BibleCourse.frontier(in: defaults)?.storageValue, "GEN:4")
         BibleCourse.recordDayCompletion(374, defaults: defaults)
         XCTAssertEqual(BibleCourse.completedDay(in: defaults), 1)
+        let expectedEndChapter = BibleChaptersPerDay.current()
         XCTAssertEqual(
             BibleCourse.sourceURL(forDay: 1).absoluteString,
-            "columna://bible/GEN/1-4"
+            "columna://bible/GEN/1-\(expectedEndChapter)"
         )
+    }
+
+    func testDefaultBibleChaptersPerDayIsThree() {
+        let defaults = isolatedDefaults()
+        XCTAssertEqual(BibleChaptersPerDay.defaultValue, 3)
+        XCTAssertEqual(BibleChaptersPerDay.current(in: defaults), 3)
     }
 
     func testChangingChaptersPerDayKeepsChapterFrontier() {

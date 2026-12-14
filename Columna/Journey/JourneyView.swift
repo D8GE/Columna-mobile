@@ -13,6 +13,7 @@ private struct ReadingLaunchBlockers: OptionSet {
     static let sections = ReadingLaunchBlockers(rawValue: 1 << 5)
     static let catechism = ReadingLaunchBlockers(rawValue: 1 << 6)
     static let bible = ReadingLaunchBlockers(rawValue: 1 << 7)
+    static let whatsNew = ReadingLaunchBlockers(rawValue: 1 << 8)
 }
 
 struct JourneyView: View {
@@ -28,6 +29,11 @@ struct JourneyView: View {
     @State private var readingTransition: ReadingText?
     @State private var readingTransitionID = 0
     @State private var showingGraceSheet = false
+    @State private var showingWhatsNew = false
+    @State private var showingReadingSwitchTip = false
+    @State private var pendingReadingSwitchTip = false
+    @State private var switchToBibleAfterWhatsNew = false
+    @State private var switchToBibleAfterSettings = false
     @State private var startReadingAfterGrace = false
     @State private var isOpeningFromNotification = false
     @State private var launchBlockers: ReadingLaunchBlockers = []
@@ -120,10 +126,10 @@ struct JourneyView: View {
         }
     }
 
-    /// The journey shows one Catechism part at a time. Bible readings keep the nativity.
+    /// The journey shows one Catechism part at a time. Bible readings keep Bethlehem.
     private var footerScene: JourneyPixelScene {
         guard readingText == .catechism, let part = pathLook.days.first?.part else {
-            return .nativity
+            return .bethlehem
         }
         return JourneyPixelScene.forPart(part)
     }
@@ -277,6 +283,7 @@ struct JourneyView: View {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     if verticalToolbar {
                         Button {
+                            showingReadingSwitchTip = false
                             showingReadingChoice = true
                         } label: {
                             Image(systemName: readingText.symbol)
@@ -288,6 +295,15 @@ struct JourneyView: View {
                         .accessibilityLabel("Reading")
                         .accessibilityValue(readingText.title)
                         .accessibilityHint("Opens the choice between the Catechism and the Bible.")
+                        .popover(
+                            isPresented: $showingReadingSwitchTip,
+                            attachmentAnchor: .rect(.bounds),
+                            arrowEdge: .trailing
+                        ) {
+                            ReadingSwitchTipPopover {
+                                showingReadingSwitchTip = false
+                            }
+                        }
 
                         Button {
                             showingPillars = true
@@ -301,6 +317,7 @@ struct JourneyView: View {
                         .accessibilityHint("Opens the four parts of the Catechism.")
                     } else {
                         Button {
+                            showingReadingSwitchTip = false
                             showingReadingChoice = true
                         } label: {
                             Image(systemName: readingText.symbol)
@@ -310,6 +327,15 @@ struct JourneyView: View {
                         .accessibilityLabel("Reading")
                         .accessibilityValue(readingText.title)
                         .accessibilityHint("Opens the choice between the Catechism and the Bible.")
+                        .popover(
+                            isPresented: $showingReadingSwitchTip,
+                            attachmentAnchor: .rect(.bounds),
+                            arrowEdge: .top
+                        ) {
+                            ReadingSwitchTipPopover {
+                                showingReadingSwitchTip = false
+                            }
+                        }
 
                         Button {
                             showingPillars = true
@@ -323,8 +349,38 @@ struct JourneyView: View {
                 }
             }
         }
-        .sheet(isPresented: $showingSettings, onDismiss: { clearedLaunchBlocker(.settings) }) {
-            SettingsView()
+        .sheet(isPresented: $showingSettings, onDismiss: {
+            if switchToBibleAfterSettings {
+                switchToBibleAfterSettings = false
+                if readingText != .bible {
+                    beginReadingTransition(to: .bible)
+                }
+            }
+            clearedLaunchBlocker(.settings)
+        }) {
+            SettingsView(onSwitchToBible: {
+                switchToBibleAfterSettings = true
+            })
+        }
+        .sheet(isPresented: $showingWhatsNew, onDismiss: {
+            if switchToBibleAfterWhatsNew {
+                switchToBibleAfterWhatsNew = false
+                if readingText != .bible {
+                    beginReadingTransition(to: .bible)
+                }
+            }
+            if WhatsNewAnnouncement.shouldPresentSwitchTip() {
+                pendingReadingSwitchTip = true
+            }
+            clearedLaunchBlocker(.whatsNew)
+            considerReadingSwitchTip()
+            considerGracePrompt()
+        }) {
+            WhatsNewSheet {
+                if readingText != .bible {
+                    switchToBibleAfterWhatsNew = true
+                }
+            }
         }
         .sheet(isPresented: $showingStreak, onDismiss: { clearedLaunchBlocker(.streak) }) {
             StreakSheet()
@@ -372,6 +428,7 @@ struct JourneyView: View {
             catechismCompletedDay = JourneyProgress.completedDay()
             bibleCompletedDay = BibleCourse.completedDay()
             consumeReadingLaunch()
+            considerWhatsNewPrompt()
             considerGracePrompt()
         }
         .onChange(of: bibleChaptersPerDay) { _, _ in
@@ -397,6 +454,9 @@ struct JourneyView: View {
             if !shown { considerGracePrompt() }
         }
         .onChange(of: showingReadingChoice) { _, shown in
+            if !shown { considerGracePrompt() }
+        }
+        .onChange(of: showingReadingSwitchTip) { _, shown in
             if !shown { considerGracePrompt() }
         }
         .onChange(of: presentedLink) { _, link in
@@ -447,6 +507,7 @@ struct JourneyView: View {
             withAnimation(reduceMotion ? nil : .easeOut(duration: 0.32)) {
                 readingTransition = nil
             }
+            considerReadingSwitchTip()
             considerGracePrompt()
         }
     }
@@ -472,6 +533,7 @@ struct JourneyView: View {
         if showingPillars { blockers.insert(.pillars) }
         if showingReadingChoice { blockers.insert(.readingChoice) }
         if showingGraceSheet { blockers.insert(.grace) }
+        if showingWhatsNew { blockers.insert(.whatsNew) }
         if showingSections { blockers.insert(.sections) }
         if presentedLink != nil { blockers.insert(.catechism) }
         if presentedBible != nil { blockers.insert(.bible) }
@@ -482,6 +544,9 @@ struct JourneyView: View {
         showingPillars = false
         showingReadingChoice = false
         showingGraceSheet = false
+        showingWhatsNew = false
+        showingReadingSwitchTip = false
+        pendingReadingSwitchTip = false
         showingSections = false
         readingTransition = nil
         presentedLink = nil
@@ -522,11 +587,38 @@ struct JourneyView: View {
         }
     }
 
+    private func considerWhatsNewPrompt() {
+        guard !isOpeningFromNotification else { return }
+        guard presentedLink == nil, presentedBible == nil else { return }
+        guard readingTransition == nil else { return }
+        guard !showingSettings, !showingStreak, !showingPillars, !showingReadingChoice, !showingGraceSheet, !showingWhatsNew, !showingSections else { return }
+        guard WhatsNewAnnouncement.shouldAutoPresentWhatsNew() else { return }
+        WhatsNewAnnouncement.markWhatsNewSeen()
+        showingWhatsNew = true
+    }
+
+    private func considerReadingSwitchTip() {
+        guard pendingReadingSwitchTip, WhatsNewAnnouncement.shouldPresentSwitchTip() else { return }
+        guard !isOpeningFromNotification else { return }
+        guard presentedLink == nil, presentedBible == nil else { return }
+        guard readingTransition == nil else { return }
+        guard !showingSettings, !showingStreak, !showingPillars, !showingReadingChoice, !showingGraceSheet, !showingWhatsNew, !showingReadingSwitchTip, !showingSections else { return }
+        pendingReadingSwitchTip = false
+        WhatsNewAnnouncement.markSwitchTipSeen()
+        let delay = reduceMotion ? 120 : 350
+        Task { @MainActor in
+            guard await pause(delay) else { return }
+            guard !isOpeningFromNotification, presentedLink == nil, presentedBible == nil, readingTransition == nil else { return }
+            guard !showingSettings, !showingStreak, !showingPillars, !showingReadingChoice, !showingGraceSheet, !showingWhatsNew, !showingSections else { return }
+            showingReadingSwitchTip = true
+        }
+    }
+
     private func considerGracePrompt() {
         guard !isOpeningFromNotification else { return }
         guard presentedLink == nil, presentedBible == nil else { return }
         guard readingTransition == nil else { return }
-        guard !showingSettings, !showingStreak, !showingPillars, !showingReadingChoice, !showingGraceSheet else { return }
+        guard !showingSettings, !showingStreak, !showingPillars, !showingReadingChoice, !showingGraceSheet, !showingWhatsNew, !showingReadingSwitchTip, !pendingReadingSwitchTip else { return }
         let snapshot = ReadingStreak.snapshot(stored: completionDaysRaw)
         guard snapshot.isInGracePeriod else { return }
         let todayKey = ReadingStreak.dayKey(for: .now)
@@ -636,9 +728,8 @@ struct JourneyView: View {
     }
 
     private var streakAccessibility: String {
-        let unit = displayedStreak == 1 ? "day" : "days"
         let today = streakExtendedToday ? "Extended today." : "Not extended today."
-        return "\(displayedStreak) \(unit) streak. \(today) Opens streak details."
+        return "\(displayedStreak) day streak. \(today) Opens your progress."
     }
 
     private var header: some View {

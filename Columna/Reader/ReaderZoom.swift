@@ -24,11 +24,29 @@ enum ReaderZoom {
     }
 
     static func textSizeScript(percent: Int) -> String {
-        """
+        let css = [
+            "html { -webkit-text-size-adjust: none !important; text-size-adjust: none !important; font-size: \(percent)% !important; }",
+            "table { font-size: inherit; }",
+            "font[size=\"1\"], font[size=\"0\"], font[size=\"-2\"], font[size=\"-3\"] { font-size: 0.625rem !important; }",
+            "font[size=\"2\"], font[size=\"-1\"] { font-size: 0.8125rem !important; }",
+            "font[size=\"3\"], font[size=\"+0\"], font[size=\"-0\"] { font-size: 1rem !important; }",
+            "font[size=\"4\"], font[size=\"+1\"] { font-size: 1.125rem !important; }",
+            "font[size=\"5\"], font[size=\"+2\"] { font-size: 1.5rem !important; }",
+            "font[size=\"6\"], font[size=\"+3\"] { font-size: 2rem !important; }",
+            "font[size=\"7\"], font[size=\"+4\"] { font-size: 3rem !important; }",
+        ].joined(separator: " ")
+        return """
         (function () {
-          var root = document.documentElement;
-          if (!root) { return; }
-          root.style.setProperty('-webkit-text-size-adjust', '\(percent)%', 'important');
+          var css = '\(css)';
+          var style = document.getElementById('columna-text-size');
+          if (!style) {
+            style = document.createElement('style');
+            style.id = 'columna-text-size';
+            var parent = document.head || document.documentElement;
+            if (!parent) { return; }
+            parent.appendChild(style);
+          }
+          style.textContent = css;
         })();
         """
     }

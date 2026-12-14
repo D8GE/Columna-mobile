@@ -165,19 +165,6 @@ struct ReadingInsight: Equatable, Identifiable {
             ))
         }
 
-        if snapshot.durations.count >= 2 {
-            let average = snapshot.durations.reduce(0, +) / Double(snapshot.durations.count)
-            if let typical = formattedDuration(average) {
-                options.append(ReadingInsight(
-                    id: "typical",
-                    symbol: "timer",
-                    eyebrow: "Each sitting",
-                    value: "About \(typical)",
-                    accessibilityLabel: "A sitting in this \(kind) usually takes about \(typical)"
-                ))
-            }
-        }
-
         if let startedAt = snapshot.startedAt {
             let start = calendar.startOfDay(for: startedAt)
             let today = calendar.startOfDay(for: now)

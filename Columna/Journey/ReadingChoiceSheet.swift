@@ -32,6 +32,7 @@ enum ReadingText: String, CaseIterable, Identifiable {
 
 struct ReadingChoiceSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.prefersVerticalSheetChrome) private var prefersVerticalSheetChrome
     @AppStorage(ReadingText.storageKey) private var committedRaw = ReadingText.catechism.rawValue
     @State private var draftRaw: String
 
@@ -88,7 +89,19 @@ struct ReadingChoiceSheet: View {
             .navigationTitle("Reading")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                SheetDismissToolbarItem { confirm() }
+                if #available(iOS 27.1, *), prefersVerticalSheetChrome {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(role: .confirm) {
+                            confirm()
+                        }
+                    }
+                    .axisBehavior(.verticalPreferred)
+                } else {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done", action: confirm)
+                            .fontWeight(.semibold)
+                    }
+                }
             }
         }
         .tint(ColumnaPalette.bronze)

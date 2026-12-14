@@ -162,12 +162,12 @@ struct StreakIgnitionView: View {
                 .animation(reduceMotion ? nil : .spring(duration: 0.55, bounce: 0.4), value: count)
                 .animation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.5), value: phase)
 
-            Text((isLit ? streakCount : count) == 1 ? "day streak" : "days streak")
+            Text("day streak")
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(ColumnaPalette.inkMuted)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(count) \(count == 1 ? "day" : "days") streak")
+        .accessibilityLabel("\(count) day streak")
     }
 
     private var resolvedHeadline: String {

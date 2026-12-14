@@ -289,7 +289,8 @@ struct PostReadingCover: View {
     }
 
     private func continueAfterSitting() {
-        if let journeyProgress = ReadingJourneyProgress.current(text: readingText, dayNumber: dayNumber) {
+        if finish.didExtendStreak,
+           let journeyProgress = ReadingJourneyProgress.current(text: readingText, dayNumber: dayNumber) {
             self.journeyProgress = journeyProgress
             withAnimation(.easeInOut(duration: 0.28)) {
                 phase = .progress
@@ -446,10 +447,11 @@ private enum VaticanPageField {
     static func script(isDark: Bool) -> String {
         let fieldHex = isDark ? darkFieldHex : lightFieldHex
         let css: String
+        let widthFit = "img { max-width: 100%; } table { width: 100% !important; max-width: 100% !important; table-layout: fixed !important; } td, th, li, center, p.MsoNormal > b { overflow-wrap: break-word; }"
         if isDark {
-            css = "html, body { background-color: #\(fieldHex) !important; background-image: none !important; color: #\(darkInkHex) !important; } font, p, td, div, span, center, b, i, strong, em, li, h1, h2, h3, h4, h5, h6 { color: #\(darkInkHex) !important; } a, a font { color: #\(darkLinkHex) !important; }"
+            css = "html, body { background-color: #\(fieldHex) !important; background-image: none !important; color: #\(darkInkHex) !important; } font, p, td, div, span, center, b, i, strong, em, li, h1, h2, h3, h4, h5, h6 { color: #\(darkInkHex) !important; } a, a font { color: #\(darkLinkHex) !important; } \(widthFit)"
         } else {
-            css = "html, body { background-color: #\(fieldHex) !important; background-image: none !important; }"
+            css = "html, body { background-color: #\(fieldHex) !important; background-image: none !important; } \(widthFit)"
         }
         return """
         (function () {
@@ -485,40 +487,6 @@ private enum VaticanPageField {
             scrollView.rightEdgeEffect.isHidden = true
         }
     }
-}
-
-private enum VaticanTextAutosizePin {
-    static let script = """
-    (function () {
-      var root = document.documentElement;
-      if (root) {
-        var adjust = root.style.getPropertyValue('-webkit-text-size-adjust');
-        if (adjust) {
-          root.style.setProperty('text-size-adjust', adjust, 'important');
-        }
-      }
-      var css = [
-        'font[size="1"], font[size="-2"] { font-size: 0.63em !important; }',
-        'font[size="2"], font[size="-1"] { font-size: 0.82em !important; }',
-        'font[size="3"] { font-size: 1em !important; }',
-        'font[size="4"], font[size="+1"] { font-size: 1.17em !important; }',
-        'font[size="5"], font[size="+2"] { font-size: 1.5em !important; }',
-        'font[size="6"], font[size="+3"] { font-size: 2em !important; }',
-        'font[size="7"], font[size="+4"] { font-size: 3em !important; }',
-        'font[size="2"] a, font[size="-1"] a { font-size: inherit !important; }',
-        'center > font[size="2"] { font-size: 0.82em !important; }',
-        'sup { font-size: 0.75em !important; vertical-align: super !important; }',
-        'p.MsoNormal > b { font-size: 1em !important; }'
-      ].join('\\n');
-      var style = document.getElementById('columna-autosize-pin');
-      if (!style) {
-        style = document.createElement('style');
-        style.id = 'columna-autosize-pin';
-        (document.head || document.documentElement).appendChild(style);
-      }
-      style.textContent = css;
-    })();
-    """
 }
 
 private struct CatechismWebViewRepresentable: UIViewRepresentable {
@@ -624,23 +592,11 @@ private struct CatechismWebViewRepresentable: UIViewRepresentable {
             controller.addUserScript(
                 WKUserScript(source: pageFieldScript, injectionTime: .atDocumentStart, forMainFrameOnly: true)
             )
-            if #available(iOS 27.3, *) {
-                controller.addUserScript(
-                    WKUserScript(
-                        source: VaticanTextAutosizePin.script,
-                        injectionTime: .atDocumentStart,
-                        forMainFrameOnly: true
-                    )
-                )
-            }
         }
 
         func applyPageScripts(to webView: WKWebView) {
             webView.evaluateJavaScript(textSizeScript)
             webView.evaluateJavaScript(pageFieldScript)
-            if #available(iOS 27.3, *) {
-                webView.evaluateJavaScript(VaticanTextAutosizePin.script)
-            }
             VaticanPageField.apply(to: webView, isDark: isDark)
         }
 

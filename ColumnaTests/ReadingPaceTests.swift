@@ -75,13 +75,12 @@ final class ReadingPaceTests: XCTestCase {
         let options = ReadingInsight.options(for: snapshot, now: now, calendar: calendar)
         let byID = Dictionary(uniqueKeysWithValues: options.map { ($0.id, $0) })
 
-        XCTAssertEqual(Set(byID.keys), ["spent", "left", "finish", "typical", "days"])
+        XCTAssertEqual(Set(byID.keys), ["spent", "left", "finish", "days"])
         XCTAssertEqual(byID["spent"]?.value, "5 minutes")
         XCTAssertEqual(byID["spent"]?.accessibilityLabel, "You've spent 5 minutes reading this part so far")
         XCTAssertEqual(byID["left"]?.value, "About 10 minutes")
         XCTAssertEqual(byID["left"]?.accessibilityLabel, "You have about 10 minutes left to finish this part")
         XCTAssertEqual(byID["finish"]?.value, "January 5")
-        XCTAssertEqual(byID["typical"]?.value, "About 3 minutes")
         XCTAssertEqual(byID["days"]?.value, "10 days")
         XCTAssertEqual(byID["days"]?.accessibilityLabel, "You've been reading this part for 10 days")
     }

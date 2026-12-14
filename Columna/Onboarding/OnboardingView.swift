@@ -4,6 +4,7 @@ import SwiftUI
 enum OnboardingStep: Int, CaseIterable {
     case welcome
     case moment
+    case bibleChapters
     case zoom
     case reading
     case streak
@@ -35,17 +36,22 @@ struct OnboardingView: View {
             ColumnaPalette.parchment.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                topBar
-                    .padding(.horizontal, 20)
-                    .padding(.top, 8)
-                    .padding(.bottom, 12)
+                if showsProgressBar {
+                    topBar
+                        .padding(.horizontal, 20)
+                        .padding(.top, 8)
+                        .padding(.bottom, 12)
+                        .transition(.opacity.combined(with: .move(edge: .top)))
+                }
 
                 Group {
                     switch step {
                     case .welcome:
                         OnboardingWelcomeStep { move(to: .moment) }
                     case .moment:
-                        OnboardingMomentStep(selection: $readingMomentRaw) { move(to: .zoom) }
+                        OnboardingMomentStep(selection: $readingMomentRaw) { move(to: .bibleChapters) }
+                    case .bibleChapters:
+                        OnboardingBibleChaptersStep { move(to: .zoom) }
                     case .zoom:
                         OnboardingZoomStep { move(to: .reading) }
                     case .reading:
@@ -95,8 +101,12 @@ struct OnboardingView: View {
         }
     }
 
+    private var showsProgressBar: Bool {
+        step != .streak
+    }
+
     private var canGoBack: Bool {
-        step == .moment || step == .zoom || step == .reading
+        step == .moment || step == .bibleChapters || step == .zoom || step == .reading
     }
 
     private func move(to next: OnboardingStep) {
@@ -113,6 +123,7 @@ struct OnboardingView: View {
 
     private func finish() {
         JourneyProgress.markJourneyStartedIfNeeded()
+        WhatsNewAnnouncement.markSeenForNewUser()
         hasSeenOnboarding = true
     }
 }
@@ -148,6 +159,8 @@ private struct OnboardingWelcomeStep: View {
     let onContinue: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var revealed = false
 
     private let facts: [(symbol: String, title: String, detail: String)] = [
@@ -158,28 +171,54 @@ private struct OnboardingWelcomeStep: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Spacer(minLength: 12)
+            GeometryReader { geo in
+                let isCompactHeight = verticalSizeClass == .compact || geo.size.height < 560
 
-            emblem
-                .padding(.bottom, 26)
+                ScrollView {
+                    welcomeContent(isCompactHeight: isCompactHeight)
+                        .frame(maxWidth: .infinity, minHeight: geo.size.height)
+                }
+                .scrollIndicators(.hidden)
+                .scrollBounceBehavior(.basedOnSize)
+            }
+
+            Button("Get started") {
+                ColumnaSound.tap.play()
+                onContinue()
+            }
+            .buttonStyle(ColumnaPrimaryButtonStyle.onboarding)
+            .frame(maxWidth: horizontalSizeClass == .regular ? 520 : .infinity)
+            .padding(.horizontal, 24)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
+        }
+        .onAppear { revealed = true }
+    }
+
+    private func welcomeContent(isCompactHeight: Bool) -> some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: isCompactHeight ? 4 : 12)
+
+            emblem(isCompactHeight: isCompactHeight)
+                .padding(.bottom, isCompactHeight ? 14 : 24)
 
             Text("COLUMNA")
                 .font(.caption.weight(.semibold))
                 .tracking(3)
                 .foregroundStyle(ColumnaPalette.bronze)
-                .padding(.bottom, 10)
+                .padding(.bottom, isCompactHeight ? 6 : 10)
 
             Text("The whole Catechism,\na few minutes a day.")
-                .font(.largeTitle.weight(.semibold))
+                .font((isCompactHeight ? Font.title2 : Font.largeTitle).weight(.semibold))
                 .foregroundStyle(ColumnaPalette.ink)
                 .multilineTextAlignment(.center)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 24)
 
-            Color.clear
-                .frame(height: 22)
-                .padding(.top, 10)
+            Spacer(minLength: isCompactHeight ? 22 : 34)
 
-            VStack(spacing: 14) {
+            VStack(spacing: isCompactHeight ? 18 : 22) {
                 ForEach(facts.indices, id: \.self) { index in
                     factRow(facts[index])
                         .opacity(revealed ? 1 : 0)
@@ -190,28 +229,22 @@ private struct OnboardingWelcomeStep: View {
                         )
                 }
             }
+            .frame(maxWidth: horizontalSizeClass == .regular ? 520 : .infinity)
             .padding(.horizontal, 24)
-            .padding(.top, 30)
 
-            Spacer(minLength: 16)
-
-            Button("Get started") {
-                ColumnaSound.tap.play()
-                onContinue()
-            }
-                .buttonStyle(ColumnaPrimaryButtonStyle.onboarding)
-                .padding(.horizontal, 24)
-                .padding(.bottom, 24)
+            Spacer(minLength: isCompactHeight ? 16 : 24)
         }
-        .onAppear { revealed = true }
     }
 
-    private var emblem: some View {
-        ZStack {
+    private func emblem(isCompactHeight: Bool) -> some View {
+        let outer: CGFloat = isCompactHeight ? 104 : 144
+        let inner: CGFloat = isCompactHeight ? 78 : 108
+        let icon: CGFloat = isCompactHeight ? 34 : 46
+
+        return ZStack {
             Circle()
                 .fill(ColumnaPalette.bronze.opacity(0.18))
-                .frame(width: 148, height: 148)
-                .modifier(BreathingModifier(enabled: !reduceMotion))
+                .frame(width: outer, height: outer)
 
             Circle()
                 .fill(
@@ -221,55 +254,37 @@ private struct OnboardingWelcomeStep: View {
                         endPoint: .bottom
                     )
                 )
-                .frame(width: 110, height: 110)
+                .frame(width: inner, height: inner)
                 .shadow(color: ColumnaPalette.bronze.opacity(0.45), radius: 18, y: 8)
 
             Image(systemName: "building.columns.fill")
-                .font(.system(size: 46, weight: .medium))
+                .font(.system(size: icon, weight: .medium))
                 .foregroundStyle(ColumnaPalette.onBronze)
         }
         .accessibilityHidden(true)
     }
 
     private func factRow(_ fact: (symbol: String, title: String, detail: String)) -> some View {
-        HStack(alignment: .top, spacing: 14) {
+        HStack(alignment: .top, spacing: 16) {
             Image(systemName: fact.symbol)
-                .font(.system(size: 18, weight: .semibold))
+                .font(.system(size: 20, weight: .semibold))
                 .foregroundStyle(ColumnaPalette.bronzeDeep)
-                .frame(width: 40, height: 40)
+                .frame(width: 46, height: 46)
                 .background(ColumnaPalette.bronze.opacity(0.16), in: Circle())
 
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(fact.title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.headline)
                     .foregroundStyle(ColumnaPalette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(fact.detail)
-                    .font(.footnote)
+                    .font(.subheadline)
                     .foregroundStyle(ColumnaPalette.inkMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
-    }
-}
-
-private struct BreathingModifier: ViewModifier {
-    let enabled: Bool
-
-    func body(content: Content) -> some View {
-        if enabled {
-            content
-                .phaseAnimator([false, true]) { view, expanded in
-                    view
-                        .scaleEffect(expanded ? 1.12 : 1.0)
-                        .opacity(expanded ? 0.55 : 1.0)
-                } animation: { _ in
-                    .easeInOut(duration: 1.8)
-                }
-        } else {
-            content
-        }
     }
 }
 

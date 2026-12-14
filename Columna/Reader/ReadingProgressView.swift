@@ -45,10 +45,6 @@ struct ReadingJourneyProgress: Equatable {
         max(0, total - completed)
     }
 
-    var countPhrase: String {
-        "\(completed) of \(total) \(total == 1 ? unit : "\(unit)s")"
-    }
-
     var remainingPhrase: String {
         if isComplete {
             return "Every \(unit) in \(containerTitle) is finished."
@@ -333,7 +329,7 @@ struct ReadingProgressView: View {
                 ProgressRing(fraction: progress.fraction * reveal, tint: accent)
                     .frame(width: layout.ring, height: layout.ring)
 
-                VStack(spacing: 2) {
+                Group {
                     if progress.isComplete {
                         Image(systemName: "checkmark")
                             .font(.system(size: layout.checkSize, weight: .heavy))
@@ -346,10 +342,6 @@ struct ReadingProgressView: View {
                             .monospacedDigit()
                             .contentTransition(.numericText())
                     }
-                    Text(progress.countPhrase)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(ColumnaPalette.inkMuted)
-                        .monospacedDigit()
                 }
                 .minimumScaleFactor(0.7)
                 .padding(.horizontal, layout.ring * 0.16)

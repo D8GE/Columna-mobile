@@ -102,8 +102,25 @@ private struct ReflectionCard: View {
                     .fill(ColumnaPalette.surface)
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ReflectionCardButtonStyle())
         .accessibilityLabel("\(note.title), \(note.preview)")
+    }
+}
+
+private struct ReflectionCardButtonStyle: ButtonStyle {
+    private let lipDepth: CGFloat = 4
+    private let cornerRadius: CGFloat = 22
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .offset(y: configuration.isPressed ? lipDepth : 0)
+            .padding(.bottom, lipDepth)
+            .background {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .fill(ColumnaPalette.stone)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
     }
 }
 

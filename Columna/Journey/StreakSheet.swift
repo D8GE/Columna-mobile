@@ -3,10 +3,11 @@ import UIKit
 
 struct StreakSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.prefersVerticalSheetChrome) private var prefersVerticalSheetChrome
     @AppStorage(ReadingStreak.completionDaysKey) private var completionDaysRaw = ""
+    @AppStorage(ReadingXP.totalKey) private var totalXP = 0
+    @AppStorage(JourneyProgress.completedDayKey) private var catechismCompletedDay = 0
+    @AppStorage(BibleCourse.completedDayKey) private var bibleCompletedDay = 0
     @State private var showingExplainer = false
-    @State private var detent: PresentationDetent = .medium
 
     private var snapshot: ReadingStreak.Snapshot {
         ReadingStreak.snapshot(stored: completionDaysRaw)
@@ -14,42 +15,28 @@ struct StreakSheet: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 16) {
-                Spacer(minLength: 12)
+            ScrollView {
+                VStack(spacing: 18) {
+                    streakHero
+                        .padding(.top, 8)
+                        .padding(.bottom, 4)
 
-                Image(systemName: snapshot.count > 0 ? "flame.fill" : "flame")
-                    .font(.system(size: 52, weight: .semibold))
-                    .foregroundStyle(snapshot.count > 0 ? ColumnaPalette.bronze : ColumnaPalette.stone)
-                    .symbolRenderingMode(.hierarchical)
-                    .symbolEffect(.bounce, value: snapshot.count)
+                    StreakWeekCard(completedDays: snapshot.completedDays)
 
-                Text("\(snapshot.count)")
-                    .font(.system(size: 64, weight: .bold, design: .rounded))
-                    .foregroundStyle(ColumnaPalette.ink)
-                    .monospacedDigit()
-                    .contentTransition(.numericText(value: Double(snapshot.count)))
-                    .animation(.snappy(duration: 0.22), value: snapshot.count)
-
-                Text(snapshot.count == 1 ? "day streak" : "days streak")
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(ColumnaPalette.inkMuted)
-
-                StreakWeekStrip(completedDays: snapshot.completedDays)
-                    .padding(.horizontal, 28)
-                    .padding(.top, 12)
-
-                Text(message)
-                    .font(.body)
-                    .foregroundStyle(ColumnaPalette.inkMuted)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 28)
-                    .padding(.top, 8)
-
-                Spacer(minLength: 12)
+                    ReadingProgressCard(
+                        catechismCompletedDay: catechismCompletedDay,
+                        bibleCompletedDay: bibleCompletedDay,
+                        totalXP: totalXP
+                    )
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 12)
+                .padding(.bottom, 28)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .softTopScrollEdge()
+            .scrollIndicators(.hidden)
             .background(ColumnaPalette.parchment.ignoresSafeArea())
-            .navigationTitle("Streak")
+            .navigationTitle("Your Progress")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 SheetDismissToolbarItem { dismiss() }
@@ -69,34 +56,44 @@ struct StreakSheet: View {
             }
         }
         .tint(ColumnaPalette.bronze)
-        // Medium and large are both registered while the sheet is born.
-        // The old code swapped a one-item detent set inside the same update
-        // as the first push, so the presentation controller laid the explainer
-        // out on the main thread and the navigation transition never started.
-        .presentationDetents(
-            prefersVerticalSheetChrome ? [.large] : [.medium, .large],
-            selection: prefersVerticalSheetChrome ? .constant(.large) : $detent
-        )
         .presentationBackground(ColumnaPalette.parchment)
-        .presentationContentInteraction(.scrolls)
-        .onChange(of: showingExplainer) { _, showing in
-            guard !prefersVerticalSheetChrome else { return }
-            scheduleDetent(showing ? .large : .medium)
-        }
         .task {
             StreakExplainerWarmup.warm()
         }
     }
 
-    /// The push commits on this turn. Resizing on the next turn keeps that
-    /// transition intact instead of folding the sheet measurement into it.
-    private func scheduleDetent(_ next: PresentationDetent) {
-        DispatchQueue.main.async {
-            guard detent != next else { return }
-            withAnimation(.snappy(duration: 0.32)) {
-                detent = next
+    private var streakHero: some View {
+        VStack(spacing: 10) {
+            Image(systemName: snapshot.count > 0 ? "flame.fill" : "flame")
+                .font(.system(size: 48, weight: .semibold))
+                .foregroundStyle(snapshot.count > 0 ? ColumnaPalette.bronze : ColumnaPalette.stone)
+                .symbolRenderingMode(.hierarchical)
+                .symbolEffect(.bounce, value: snapshot.count)
+                .accessibilityHidden(true)
+
+            VStack(spacing: 2) {
+                Text("\(snapshot.count)")
+                    .font(.system(size: 56, weight: .bold, design: .rounded))
+                    .foregroundStyle(ColumnaPalette.ink)
+                    .monospacedDigit()
+                    .contentTransition(.numericText(value: Double(snapshot.count)))
+                    .animation(.snappy(duration: 0.22), value: snapshot.count)
+
+                Text("day streak")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(ColumnaPalette.inkMuted)
             }
+
+            Text(message)
+                .font(.subheadline)
+                .foregroundStyle(ColumnaPalette.inkMuted)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 12)
+                .padding(.top, 2)
         }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
     }
 
     private var message: String {
@@ -113,7 +110,7 @@ struct StreakSheet: View {
     }
 }
 
-private struct StreakWeekStrip: View {
+private struct StreakWeekCard: View {
     let completedDays: [Date]
 
     private var calendar: Calendar { .current }
@@ -135,21 +132,46 @@ private struct StreakWeekStrip: View {
         })
     }
 
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(Array(weekdayOrder.enumerated()), id: \.offset) { _, weekday in
-                let isToday = weekday == todayWeekday
-                let isComplete = completedWeekdays.contains(weekday)
-                VStack(spacing: 8) {
-                    Text(calendar.veryShortStandaloneWeekdaySymbols[weekday - 1])
-                        .font(.caption.weight(isToday ? .bold : .semibold))
-                        .foregroundStyle(isToday ? ColumnaPalette.ink : ColumnaPalette.inkMuted)
+    private var weekCountLabel: String {
+        let done = completedWeekdays.count
+        if done == 7 { return "Every day" }
+        return "\(done) of 7 days"
+    }
 
-                    cell(isToday: isToday, isComplete: isComplete)
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text("THIS WEEK")
+                    .font(.caption.weight(.bold))
+                    .tracking(1.0)
+                    .foregroundStyle(ColumnaPalette.bronzeDeep)
+
+                Spacer(minLength: 8)
+
+                Text(weekCountLabel)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(completedWeekdays.count == 7 ? ColumnaPalette.completed : ColumnaPalette.inkMuted)
+                    .monospacedDigit()
+            }
+
+            HStack(spacing: 0) {
+                ForEach(Array(weekdayOrder.enumerated()), id: \.offset) { _, weekday in
+                    let isToday = weekday == todayWeekday
+                    let isComplete = completedWeekdays.contains(weekday)
+                    VStack(spacing: 8) {
+                        Text(calendar.veryShortStandaloneWeekdaySymbols[weekday - 1])
+                            .font(.caption.weight(isToday ? .bold : .semibold))
+                            .foregroundStyle(isToday ? ColumnaPalette.ink : ColumnaPalette.inkMuted)
+
+                        cell(isToday: isToday, isComplete: isComplete)
+                    }
+                    .frame(maxWidth: .infinity)
                 }
-                .frame(maxWidth: .infinity)
             }
         }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 16)
+        .progressCardSurface()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(weekAccessibility)
     }
@@ -171,8 +193,8 @@ private struct StreakWeekStrip: View {
                 .frame(width: 34, height: 34)
         } else {
             Circle()
-                .fill(ColumnaPalette.stoneMuted)
-                .overlay(Circle().stroke(ColumnaPalette.stone.opacity(0.5), lineWidth: 1))
+                .fill(ColumnaPalette.parchment)
+                .overlay(Circle().stroke(ColumnaPalette.stone.opacity(0.6), lineWidth: 1))
                 .frame(width: 34, height: 34)
         }
     }
@@ -183,6 +205,217 @@ private struct StreakWeekStrip: View {
             return "This week: no sittings completed yet."
         }
         return "This week: \(done) \(done == 1 ? "day" : "days") completed."
+    }
+}
+
+private struct ReadingProgressCard: View {
+    let catechismCompletedDay: Int
+    let bibleCompletedDay: Int
+    let totalXP: Int
+
+    @State private var focusedText: ReadingText
+
+    init(
+        catechismCompletedDay: Int,
+        bibleCompletedDay: Int,
+        totalXP: Int
+    ) {
+        self.catechismCompletedDay = catechismCompletedDay
+        self.bibleCompletedDay = bibleCompletedDay
+        self.totalXP = totalXP
+        _focusedText = State(initialValue: ReadingCourse.storedText())
+    }
+
+    private var totalSittings: Int {
+        max(ReadingCourse.days(for: focusedText).count, 1)
+    }
+
+    private var completedSittings: Int {
+        let completed = focusedText == .bible ? bibleCompletedDay : catechismCompletedDay
+        return min(max(completed, 0), totalSittings)
+    }
+
+    private var fraction: Double {
+        guard totalSittings > 0 else { return 0 }
+        return Double(completedSittings) / Double(totalSittings)
+    }
+
+    private var percent: Int {
+        guard totalSittings > 0 else { return 0 }
+        if completedSittings >= totalSittings { return 100 }
+        if completedSittings <= 0 { return 0 }
+        return min(99, max(1, Int((fraction * 100).rounded())))
+    }
+
+    private var trackTint: Color {
+        completedSittings >= totalSittings ? ColumnaPalette.completed : ColumnaPalette.bronze
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 16) {
+                ProgressJourneyPicker(selection: $focusedText)
+
+                HStack(alignment: .center, spacing: 14) {
+                    Image(systemName: focusedText.symbol)
+                        .font(.body.weight(.bold))
+                        .foregroundStyle(ColumnaPalette.bronzeDeep)
+                        .frame(width: 40, height: 40)
+                        .background(ColumnaPalette.bronze.opacity(0.18), in: Circle())
+                        .contentTransition(.symbolEffect(.replace))
+                        .accessibilityHidden(true)
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(focusedText.title.uppercased())
+                            .font(.caption.weight(.bold))
+                            .tracking(1.0)
+                            .foregroundStyle(ColumnaPalette.bronzeDeep)
+                            .contentTransition(.opacity)
+                            .animation(.snappy(duration: 0.22), value: focusedText)
+
+                        Text("\(completedSittings) of \(totalSittings) sittings")
+                            .font(.system(.headline, design: .rounded).weight(.bold))
+                            .foregroundStyle(ColumnaPalette.ink)
+                            .monospacedDigit()
+                            .contentTransition(.numericText(value: Double(completedSittings)))
+                            .animation(.snappy(duration: 0.22), value: completedSittings)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                    Text("\(percent)%")
+                        .font(.system(.title3, design: .rounded).weight(.heavy))
+                        .foregroundStyle(completedSittings >= totalSittings ? ColumnaPalette.completed : ColumnaPalette.bronzeDeep)
+                        .monospacedDigit()
+                        .contentTransition(.numericText(value: Double(percent)))
+                        .animation(.snappy(duration: 0.22), value: percent)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(
+                    "\(focusedText.title): \(completedSittings) of \(totalSittings) sittings finished, \(percent) percent complete."
+                )
+
+                progressTrack
+                    .accessibilityHidden(true)
+            }
+            .padding(16)
+
+            Rectangle()
+                .fill(ColumnaPalette.stone.opacity(0.6))
+                .frame(height: 1)
+                .padding(.leading, 70)
+
+            HStack(alignment: .center, spacing: 14) {
+                Image(systemName: "star.fill")
+                    .font(.body.weight(.bold))
+                    .foregroundStyle(ColumnaPalette.bronzeDeep)
+                    .frame(width: 40, height: 40)
+                    .background(ColumnaPalette.bronze.opacity(0.18), in: Circle())
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("TOTAL XP")
+                        .font(.caption.weight(.bold))
+                        .tracking(1.0)
+                        .foregroundStyle(ColumnaPalette.bronzeDeep)
+                    Text("Across all sittings")
+                        .font(.subheadline)
+                        .foregroundStyle(ColumnaPalette.inkMuted)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Text("\(totalXP)")
+                    .font(.system(.title3, design: .rounded).weight(.heavy))
+                    .foregroundStyle(ColumnaPalette.ink)
+                    .monospacedDigit()
+            }
+            .padding(16)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(totalXP) total XP across all sittings.")
+        }
+        .progressCardSurface()
+    }
+
+    private var progressTrack: some View {
+        Capsule(style: .continuous)
+            .fill(ColumnaPalette.stone.opacity(0.45))
+            .frame(height: 10)
+            .overlay(alignment: .leading) {
+                GeometryReader { proxy in
+                    Capsule(style: .continuous)
+                        .fill(trackTint)
+                        .frame(width: max(proxy.size.width * fraction, fraction > 0 ? 10 : 0))
+                        .animation(.snappy(duration: 0.3), value: fraction)
+                }
+            }
+    }
+}
+
+private struct ProgressJourneyPicker: View {
+    @Binding var selection: ReadingText
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(ReadingText.allCases) { text in
+                Button {
+                    guard selection != text else { return }
+                    ColumnaSound.tap.play()
+                    withAnimation(.snappy(duration: 0.22)) {
+                        selection = text
+                    }
+                } label: {
+                    Text(text.title)
+                        .font(.caption.weight(.bold))
+                        .tracking(1.0)
+                        .textCase(.uppercase)
+                        .foregroundStyle(
+                            selection == text
+                                ? ColumnaPalette.onBronze
+                                : ColumnaPalette.inkMuted
+                        )
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                        .background {
+                            if selection == text {
+                                Capsule(style: .continuous)
+                                    .fill(ColumnaPalette.bronzeDeep)
+                            }
+                        }
+                        .contentShape(Capsule(style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(text.title)
+                .accessibilityAddTraits(selection == text ? [.isSelected, .isButton] : .isButton)
+            }
+        }
+        .padding(4)
+        .background(ColumnaPalette.parchment, in: Capsule(style: .continuous))
+        .overlay(
+            Capsule(style: .continuous)
+                .stroke(ColumnaPalette.stone.opacity(0.55), lineWidth: 1)
+        )
+        .frame(maxWidth: .infinity)
+        .sensoryFeedback(.selection, trigger: selection)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Journey progress")
+        .accessibilityHint("Shows Catechism or Bible progress without changing your reading path.")
+    }
+}
+
+private extension View {
+    func progressCardSurface() -> some View {
+        background(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(ColumnaPalette.parchmentDeep)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .stroke(ColumnaPalette.stone, lineWidth: 1.5)
+        )
+        .padding(.bottom, 4)
+        .background(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(ColumnaPalette.stone)
+        )
     }
 }
 

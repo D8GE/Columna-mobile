@@ -86,18 +86,19 @@ enum ReadingStreak {
         guard gap <= 2, let latest = unique.max() else { return 0 }
 
         var count = 0
-        var usedGrace = false
+        var missedPreviousDay = false
         var cursor = latest
         while true {
             if unique.contains(cursor) {
                 count += 1
-            } else if !usedGrace {
-                usedGrace = true
+                missedPreviousDay = false
+            } else if !missedPreviousDay {
+                missedPreviousDay = true
             } else {
                 break
             }
             guard let previous = calendar.date(byAdding: .day, value: -1, to: cursor) else { break }
-            cursor = previous
+            cursor = calendar.startOfDay(for: previous)
         }
         return count
     }

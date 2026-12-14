@@ -3,7 +3,7 @@ import Foundation
 enum BibleChaptersPerDay {
     static let storageKey = "bibleChaptersPerDay"
     static let range = 1...5
-    static let defaultValue = 4
+    static let defaultValue = 3
 
     static func clamp(_ value: Int) -> Int {
         min(max(value, range.lowerBound), range.upperBound)
