@@ -31,12 +31,23 @@ enum WhatsNewAnnouncement {
 
 struct WhatsNewSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.prefersVerticalSheetChrome) private var prefersVerticalSheetChrome
     @AppStorage(ReadingText.storageKey) private var readingTextRaw = ReadingText.catechism.rawValue
 
     var onSwitchToBible: () -> Void
 
     private var isReadingBible: Bool {
         ReadingText(rawValue: readingTextRaw) == .bible
+    }
+
+    private var layout: WhatsNewLayout {
+        .choosing(
+            verticalBars: prefersVerticalSheetChrome,
+            horizontalSizeClass: horizontalSizeClass,
+            verticalSizeClass: verticalSizeClass
+        )
     }
 
     private struct Feature: Identifiable {
@@ -63,6 +74,11 @@ struct WhatsNewSheet: View {
             detail: "Tap the book button in the top bar of the Journey page whenever you want to move between the Catechism and the Bible."
         ),
         Feature(
+            symbol: "widget.small",
+            title: "Lock Screen & Home Screen Widgets",
+            detail: "Add Columna to your Lock Screen or Home Screen to keep your streak in view and help you read every day."
+        ),
+        Feature(
             symbol: "sparkles",
             title: "Other Fixes and Improvements",
             detail: "Added dark mode for the Catechism reader, full support for iPhone Duo, and a wide range of bug fixes."
@@ -70,22 +86,35 @@ struct WhatsNewSheet: View {
     ]
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    heroCard
+        let layout = self.layout
 
-                    VStack(spacing: 12) {
-                        ForEach(features) { feature in
-                            featureRow(feature)
+        NavigationStack {
+            GeometryReader { proxy in
+                let safe = proxy.safeAreaInsets
+
+                ScrollView {
+                    VStack(spacing: 0) {
+                        versionHero(layout: layout, safeArea: safe)
+
+                        VStack(alignment: .leading, spacing: layout.contentSpacing) {
+                            heroCard
+
+                            VStack(spacing: 12) {
+                                ForEach(features) { feature in
+                                    featureRow(feature)
+                                }
+                            }
                         }
+                        .frame(maxWidth: layout.contentMaxWidth)
+                        .frame(maxWidth: .infinity)
+                        .padding(.leading, safe.leading + layout.horizontalPadding)
+                        .padding(.trailing, safe.trailing + layout.horizontalPadding)
+                        .padding(.top, layout.heroBottomOverlap)
                     }
+                    .padding(.bottom, 24)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
-                .padding(.bottom, 24)
+                .ignoresSafeArea(edges: [.top, .horizontal])
             }
-            .softTopScrollEdge()
             .scrollIndicators(.hidden)
             .background(ColumnaPalette.parchment.ignoresSafeArea())
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -98,23 +127,24 @@ struct WhatsNewSheet: View {
                         Text(isReadingBible ? "Return to Bible readings" : "Switch to Bible readings")
                     }
                     .buttonStyle(ColumnaPrimaryButtonStyle(pressHaptic: .impact(weight: .medium, intensity: 0.9)))
+                    .frame(maxWidth: layout.contentMaxWidth)
                     .accessibilityHint(
                         isReadingBible
                             ? "Returns to your Bible Journey."
                             : "Switches the Journey page to Bible readings."
                     )
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 28)
-                .padding(.bottom, 16)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, layout.horizontalPadding)
+                .padding(.top, layout.ctaTopPadding)
+                .padding(.bottom, layout.ctaBottomPadding)
                 .background {
                     progressiveBottomBlur
                         .ignoresSafeArea(edges: .bottom)
                         .allowsHitTesting(false)
                 }
             }
-            .navigationTitle("What’s New")
-            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
                 SheetDismissToolbarItem {
                     dismiss()
@@ -125,6 +155,46 @@ struct WhatsNewSheet: View {
         .columnaSheetDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationBackground(ColumnaPalette.parchment)
+    }
+
+    private func versionHero(layout: WhatsNewLayout, safeArea: EdgeInsets) -> some View {
+        let topInset = max(safeArea.top, layout.minimumHeroTopInset)
+        let totalHeight = topInset + layout.heroMaxHeight
+
+        return ZStack(alignment: .bottom) {
+            ColumnaPalette.parchment
+
+            Image("v1.5")
+                .resizable()
+                .scaledToFit()
+                .frame(maxHeight: layout.heroMaxHeight)
+                .padding(.top, topInset)
+                .padding(.leading, safeArea.leading)
+                .padding(.trailing, safeArea.trailing)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: totalHeight)
+        .mask(
+            LinearGradient(
+                stops: [
+                    .init(color: .black, location: 0.0),
+                    .init(color: .black, location: 0.66),
+                    .init(color: .black.opacity(0.65), location: 0.82),
+                    .init(color: .clear, location: 1.0),
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        )
+        .background(alignment: .top) {
+            // Keep top overscroll seamless when pulling down.
+            ColumnaPalette.parchment
+                .frame(height: 240)
+                .offset(y: -240)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Columna Update 1.5")
+        .accessibilityAddTraits(.isHeader)
     }
 
     private var progressiveBottomBlur: some View {
@@ -297,8 +367,90 @@ struct ReadingSwitchTipPopover: View {
     }
 }
 
-#Preview("What's New") {
+private struct WhatsNewLayout: Equatable {
+    var heroMaxHeight: CGFloat
+    var minimumHeroTopInset: CGFloat
+    var heroBottomOverlap: CGFloat
+    var contentSpacing: CGFloat
+    var horizontalPadding: CGFloat
+    var contentMaxWidth: CGFloat
+    var ctaTopPadding: CGFloat
+    var ctaBottomPadding: CGFloat
+
+    static let standard = WhatsNewLayout(
+        heroMaxHeight: 280,
+        minimumHeroTopInset: 20,
+        heroBottomOverlap: -16,
+        contentSpacing: 20,
+        horizontalPadding: 20,
+        contentMaxWidth: .infinity,
+        ctaTopPadding: 28,
+        ctaBottomPadding: 16
+    )
+
+    /// Regular-height iPhone Duo poses with a vertical bar. Keeps the hero and the
+    /// start of the feature card visible above the fold on the shorter cover canvas.
+    static let duo = WhatsNewLayout(
+        heroMaxHeight: 220,
+        minimumHeroTopInset: 12,
+        heroBottomOverlap: -14,
+        contentSpacing: 16,
+        horizontalPadding: 16,
+        contentMaxWidth: .infinity,
+        ctaTopPadding: 22,
+        ctaBottomPadding: 14
+    )
+
+    /// Compact-height poses (e.g. landscape or tabletop/stand Duo poses).
+    static let compactHeight = WhatsNewLayout(
+        heroMaxHeight: 160,
+        minimumHeroTopInset: 8,
+        heroBottomOverlap: -10,
+        contentSpacing: 14,
+        horizontalPadding: 16,
+        contentMaxWidth: 560,
+        ctaTopPadding: 18,
+        ctaBottomPadding: 12
+    )
+
+    /// Regular-width canvases (unfolded iPhone Duo inner display and iPad).
+    static let regularWidth = WhatsNewLayout(
+        heroMaxHeight: 260,
+        minimumHeroTopInset: 16,
+        heroBottomOverlap: -16,
+        contentSpacing: 20,
+        horizontalPadding: 24,
+        contentMaxWidth: 560,
+        ctaTopPadding: 28,
+        ctaBottomPadding: 16
+    )
+
+    static func choosing(
+        verticalBars: Bool,
+        horizontalSizeClass: UserInterfaceSizeClass?,
+        verticalSizeClass: UserInterfaceSizeClass?
+    ) -> WhatsNewLayout {
+        if verticalSizeClass == .compact {
+            return .compactHeight
+        }
+        if verticalBars {
+            return .duo
+        }
+        if horizontalSizeClass == .regular {
+            return .regularWidth
+        }
+        return .standard
+    }
+}
+
+#Preview("What's New (Light)") {
     WhatsNewSheet(onSwitchToBible: {})
+        .preferredColorScheme(.light)
+}
+
+#Preview("What's New (Dark)") {
+    WhatsNewSheet(onSwitchToBible: {})
+        .preferredColorScheme(.dark)
 }
 
 #Preview("Switch Tip") {
