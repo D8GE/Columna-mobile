@@ -10,6 +10,7 @@ struct ColumnaApp: App {
     init() {
         JourneyProgress.prepareStoredProgress()
         UNUserNotificationCenter.current().delegate = NotificationRouter.shared
+        WidgetSync.sync()
     }
 
     var sharedModelContainer: ModelContainer = {
@@ -29,8 +30,13 @@ struct ColumnaApp: App {
                 .appearancePreference(isDarkMode: isDarkMode)
                 .modifier(ReaderPreferencesBootstrap())
                 .task(id: hasSeenOnboarding) {
+                    WidgetSync.sync()
                     guard hasSeenOnboarding else { return }
                     await DailyReadingNotification.syncOnLaunch()
+                }
+                .onOpenURL { url in
+                    guard ReadingLaunch.requestsStart(url: url) else { return }
+                    PendingReadingLaunch.shared.request()
                 }
         }
         .modelContainer(sharedModelContainer)
@@ -70,6 +76,9 @@ private struct AppRootView: View {
                 .allowsHitTesting(veilOpacity > 0.05)
         }
         .onChange(of: scenePhase) { _, phase in
+            if phase == .active || phase == .background {
+                WidgetSync.sync()
+            }
             guard phase == .active, hasSeenOnboarding else { return }
             Task { await DailyReadingNotification.schedule() }
         }

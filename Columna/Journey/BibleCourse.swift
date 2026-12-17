@@ -44,6 +44,9 @@ enum BibleCourse {
         let sitting = plan[day - 1]
         setFrontier(Frontier(bookID: sitting.page, chapter: sitting.to), in: defaults)
         defaults.set(day, forKey: completedDayKey)
+        if defaults === UserDefaults.standard {
+            WidgetSync.sync(from: defaults)
+        }
     }
 
     static func isComplete(day: Int, defaults: UserDefaults = .standard) -> Bool {
@@ -66,6 +69,9 @@ enum BibleCourse {
         BibleChaptersPerDay.set(next, in: defaults)
         BibleCatalog.clearCache()
         syncCompletedDayWithCurrentPlan(in: defaults)
+        if defaults === UserDefaults.standard {
+            WidgetSync.sync(from: defaults)
+        }
     }
 
     /// Recomputes the day index from the chapter frontier against the active plan.
@@ -87,6 +93,9 @@ enum BibleCourse {
     static func reset(in defaults: UserDefaults = .standard) {
         defaults.set(0, forKey: completedDayKey)
         defaults.removeObject(forKey: frontierKey)
+        if defaults === UserDefaults.standard {
+            WidgetSync.sync(from: defaults)
+        }
     }
 
     static func migrateIfNeeded(in defaults: UserDefaults = .standard) {

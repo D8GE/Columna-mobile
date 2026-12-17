@@ -61,7 +61,42 @@ final class ReadingStreakTests: XCTestCase {
         let snapshot = ReadingStreak.snapshot(stored: stored, now: today, calendar: calendar)
 
         XCTAssertEqual(snapshot.count, 2)
+        XCTAssertEqual(snapshot.longestStreak, 2)
         XCTAssertFalse(snapshot.completedToday)
         XCTAssertTrue(snapshot.isInGracePeriod)
+        XCTAssertFalse(snapshot.isReturningAfterBreak)
+    }
+
+    func testLongestStreakAcrossBrokenStretches() {
+        // First stretch: -12...-8 (5 days). Missed -7 and -6. Second stretch: -5, -3, -2 (3 days, single miss on -4).
+        let days = [-12, -11, -10, -9, -8, -5, -3, -2].map { day(offset: $0) }
+        XCTAssertEqual(ReadingStreak.longestStreak(from: days, calendar: calendar), 5)
+    }
+
+    func testLongestStreakEmptyIsZero() {
+        XCTAssertEqual(ReadingStreak.longestStreak(from: [], calendar: calendar), 0)
+    }
+
+    func testReturningAfterBreakSnapshot() {
+        let stored = [-10, -9, -8, -7, -4, -3]
+            .map { ReadingStreak.dayKey(for: day(offset: $0), calendar: calendar) }
+            .joined(separator: ",")
+        let snapshot = ReadingStreak.snapshot(stored: stored, now: today, calendar: calendar)
+
+        XCTAssertEqual(snapshot.count, 0)
+        XCTAssertEqual(snapshot.longestStreak, 4)
+        XCTAssertEqual(snapshot.completedDays.count, 6)
+        XCTAssertFalse(snapshot.completedToday)
+        XCTAssertFalse(snapshot.isInGracePeriod)
+        XCTAssertTrue(snapshot.isReturningAfterBreak)
+    }
+
+    func testFreshUserSnapshotIsNotReturningAfterBreak() {
+        let snapshot = ReadingStreak.snapshot(stored: "", now: today, calendar: calendar)
+
+        XCTAssertEqual(snapshot.count, 0)
+        XCTAssertEqual(snapshot.longestStreak, 0)
+        XCTAssertTrue(snapshot.completedDays.isEmpty)
+        XCTAssertFalse(snapshot.isReturningAfterBreak)
     }
 }

@@ -6,6 +6,10 @@
 	objectVersion = 110;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		B2C2D2E23058F74300F1E004 /* ColumnaWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B2C2D2E23058F74300F1E001 /* ColumnaWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		A1B1B1E13058F74300F1E0A6 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -14,12 +18,51 @@
 			remoteGlobalIDString = F6F8F19E3058F74300F1E013;
 			remoteInfo = Columna;
 		};
+		B2C2D2E23058F74300F1E00A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F6F8F1973058F74300F1E013 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B2C2D2E23058F74300F1E009;
+			remoteInfo = ColumnaWidgets;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		B2C2D2E23058F74300F1E005 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B2C2D2E23058F74300F1E004 /* ColumnaWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		A1B1B1E13058F74300F1E0A1 /* ColumnaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ColumnaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B2C2D2E23058F74300F1E001 /* ColumnaWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ColumnaWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		F6F8F19F3058F74300F1E013 /* Columna.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Columna.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		B2C2D2E23058F74300F1E010 /* Exceptions for "Columna" folder in "Columna" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = F6F8F19E3058F74300F1E013 /* Columna */;
+		};
+		B2C2D2E23058F74300F1E011 /* Exceptions for "ColumnaWidgets" folder in "ColumnaWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = B2C2D2E23058F74300F1E009 /* ColumnaWidgets */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		A1B1B1E13058F74300F1E0A2 /* ColumnaTests */ = {
@@ -27,8 +70,24 @@
 			path = ColumnaTests;
 			sourceTree = "<group>";
 		};
+		B2C2D2E23058F74300F1E002 /* ColumnaWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				B2C2D2E23058F74300F1E011 /* Exceptions for "ColumnaWidgets" folder in "ColumnaWidgets" target */,
+			);
+			path = ColumnaWidgets;
+			sourceTree = "<group>";
+		};
+		B2C2D2E23058F74300F1E003 /* ColumnaShared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ColumnaShared;
+			sourceTree = "<group>";
+		};
 		F6F8F1A13058F74300F1E013 /* Columna */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				B2C2D2E23058F74300F1E010 /* Exceptions for "Columna" folder in "Columna" target */,
+			);
 			path = Columna;
 			sourceTree = "<group>";
 		};
@@ -36,6 +95,11 @@
 
 /* Begin PBXFrameworksBuildPhase section */
 		A1B1B1E13058F74300F1E0A3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		B2C2D2E23058F74300F1E007 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
 			);
@@ -52,6 +116,8 @@
 			isa = PBXGroup;
 			children = (
 				F6F8F1A13058F74300F1E013 /* Columna */,
+				B2C2D2E23058F74300F1E003 /* ColumnaShared */,
+				B2C2D2E23058F74300F1E002 /* ColumnaWidgets */,
 				A1B1B1E13058F74300F1E0A2 /* ColumnaTests */,
 				F6F8F1A03058F74300F1E013 /* Products */,
 			);
@@ -61,6 +127,7 @@
 			isa = PBXGroup;
 			children = (
 				F6F8F19F3058F74300F1E013 /* Columna.app */,
+				B2C2D2E23058F74300F1E001 /* ColumnaWidgets.appex */,
 				A1B1B1E13058F74300F1E0A1 /* ColumnaTests.xctest */,
 			);
 			name = Products;
@@ -90,6 +157,27 @@
 			productReference = A1B1B1E13058F74300F1E0A1 /* ColumnaTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		B2C2D2E23058F74300F1E009 /* ColumnaWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B2C2D2E23058F74300F1E00E /* Build configuration list for PBXNativeTarget "ColumnaWidgets" */;
+			buildPhases = (
+				B2C2D2E23058F74300F1E006 /* Sources */,
+				B2C2D2E23058F74300F1E007 /* Frameworks */,
+				B2C2D2E23058F74300F1E008 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B2C2D2E23058F74300F1E002 /* ColumnaWidgets */,
+				B2C2D2E23058F74300F1E003 /* ColumnaShared */,
+			);
+			name = ColumnaWidgets;
+			productName = ColumnaWidgets;
+			productReference = B2C2D2E23058F74300F1E001 /* ColumnaWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		F6F8F19E3058F74300F1E013 /* Columna */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = F6F8F1AC3058F74300F1E013 /* Build configuration list for PBXNativeTarget "Columna" */;
@@ -97,11 +185,16 @@
 				F6F8F19B3058F74300F1E013 /* Sources */,
 				F6F8F19C3058F74300F1E013 /* Frameworks */,
 				F6F8F19D3058F74300F1E013 /* Resources */,
+				B2C2D2E23058F74300F1E005 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
+			dependencies = (
+				B2C2D2E23058F74300F1E00B /* PBXTargetDependency */,
+			);
 			fileSystemSynchronizedGroups = (
 				F6F8F1A13058F74300F1E013 /* Columna */,
+				B2C2D2E23058F74300F1E003 /* ColumnaShared */,
 			);
 			name = Columna;
 			productName = Columna;
@@ -121,6 +214,9 @@
 					A1B1B1E13058F74300F1E0A5 = {
 						CreatedOnToolsVersion = 27.0;
 						TestTargetID = F6F8F19E3058F74300F1E013;
+					};
+					B2C2D2E23058F74300F1E009 = {
+						CreatedOnToolsVersion = 27.2;
 					};
 					F6F8F19E3058F74300F1E013 = {
 						CreatedOnToolsVersion = 27.0;
@@ -142,6 +238,7 @@
 			projectRoot = "";
 			targets = (
 				F6F8F19E3058F74300F1E013 /* Columna */,
+				B2C2D2E23058F74300F1E009 /* ColumnaWidgets */,
 				A1B1B1E13058F74300F1E0A5 /* ColumnaTests */,
 			);
 		};
@@ -149,6 +246,11 @@
 
 /* Begin PBXResourcesBuildPhase section */
 		A1B1B1E13058F74300F1E0AB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		B2C2D2E23058F74300F1E008 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
 			);
@@ -166,6 +268,11 @@
 			files = (
 			);
 		};
+		B2C2D2E23058F74300F1E006 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
 		F6F8F19B3058F74300F1E013 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			files = (
@@ -178,6 +285,11 @@
 			isa = PBXTargetDependency;
 			target = F6F8F19E3058F74300F1E013 /* Columna */;
 			targetProxy = A1B1B1E13058F74300F1E0A6 /* PBXContainerItemProxy */;
+		};
+		B2C2D2E23058F74300F1E00B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B2C2D2E23058F74300F1E009 /* ColumnaWidgets */;
+			targetProxy = B2C2D2E23058F74300F1E00A /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -235,6 +347,68 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Columna.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Columna";
+			};
+			name = Release;
+		};
+		B2C2D2E23058F74300F1E00C /* Debug configuration for PBXNativeTarget "ColumnaWidgets" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ColumnaWidgets/ColumnaWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 18;
+				DEVELOPMENT_TEAM = L74882LP9L;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ColumnaWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ColumnaWidgets;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.5;
+				PRODUCT_BUNDLE_IDENTIFIER = epochdigital.Columna.Widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		B2C2D2E23058F74300F1E00D /* Release configuration for PBXNativeTarget "ColumnaWidgets" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ColumnaWidgets/ColumnaWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 18;
+				DEVELOPMENT_TEAM = L74882LP9L;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ColumnaWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ColumnaWidgets;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.5;
+				PRODUCT_BUNDLE_IDENTIFIER = epochdigital.Columna.Widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -366,11 +540,13 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Columna/Columna.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_TEAM = L74882LP9L;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Columna/Info.plist;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -399,11 +575,13 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Columna/Columna.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_TEAM = L74882LP9L;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Columna/Info.plist;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -435,6 +613,14 @@
 			buildConfigurations = (
 				A1B1B1E13058F74300F1E0A8 /* Debug configuration for PBXNativeTarget "ColumnaTests" */,
 				A1B1B1E13058F74300F1E0A9 /* Release configuration for PBXNativeTarget "ColumnaTests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		B2C2D2E23058F74300F1E00E /* Build configuration list for PBXNativeTarget "ColumnaWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B2C2D2E23058F74300F1E00C /* Debug configuration for PBXNativeTarget "ColumnaWidgets" */,
+				B2C2D2E23058F74300F1E00D /* Release configuration for PBXNativeTarget "ColumnaWidgets" */,
 			);
 			defaultConfigurationName = Release;
 		};

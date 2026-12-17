@@ -3,12 +3,18 @@ import Foundation
 enum ReadingStreak {
     static let completionDaysKey = "readingCompletionDays"
     static let gracePromptDayKey = "streakGracePromptDay"
+    static let welcomeBackPromptDayKey = "streakWelcomeBackPromptDay"
 
     struct Snapshot {
         let count: Int
+        let longestStreak: Int
         let completedDays: [Date]
         let completedToday: Bool
         let isInGracePeriod: Bool
+
+        var isReturningAfterBreak: Bool {
+            count == 0 && !completedDays.isEmpty
+        }
     }
 
     static func recordCompletion(
@@ -23,6 +29,9 @@ enum ReadingStreak {
         }
         days.append(today)
         save(days, in: defaults)
+        if defaults === UserDefaults.standard {
+            WidgetSync.sync(from: defaults, now: now)
+        }
         Task {
             await DailyReadingNotification.handleCompletion(
                 now: now,
@@ -35,6 +44,10 @@ enum ReadingStreak {
     static func reset(in defaults: UserDefaults = .standard) {
         defaults.set("", forKey: completionDaysKey)
         defaults.set("", forKey: gracePromptDayKey)
+        defaults.set("", forKey: welcomeBackPromptDayKey)
+        if defaults === UserDefaults.standard {
+            WidgetSync.sync(from: defaults)
+        }
         Task {
             await DailyReadingNotification.schedule(defaults: defaults)
         }
@@ -56,8 +69,10 @@ enum ReadingStreak {
         }()
         let completedToday = unique.contains(today)
         let count = currentCount(from: unique, gap: gap, calendar: calendar)
+        let longest = longestStreak(from: unique, calendar: calendar)
         return Snapshot(
             count: count,
+            longestStreak: longest,
             completedDays: days,
             completedToday: completedToday,
             isInGracePeriod: !completedToday && gap == 2 && count > 0
@@ -101,6 +116,28 @@ enum ReadingStreak {
             cursor = calendar.startOfDay(for: previous)
         }
         return count
+    }
+
+    static func longestStreak(from days: [Date], calendar: Calendar = .current) -> Int {
+        let unique = Set(days.map { calendar.startOfDay(for: $0) })
+        return longestStreak(from: unique, calendar: calendar)
+    }
+
+    private static func longestStreak(from unique: Set<Date>, calendar: Calendar) -> Int {
+        guard !unique.isEmpty else { return 0 }
+        let sorted = unique.sorted()
+        var best = 1
+        var run = 1
+        for index in 1..<sorted.count {
+            let gap = calendar.dateComponents([.day], from: sorted[index - 1], to: sorted[index]).day ?? .max
+            if gap <= 2 {
+                run += 1
+                best = max(best, run)
+            } else {
+                run = 1
+            }
+        }
+        return best
     }
 
     static func storedDays(

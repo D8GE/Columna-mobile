@@ -113,6 +113,9 @@ enum JourneyProgress {
         saveCanonicalDays(done, in: defaults)
         let count = consecutiveCompletedCount(of: done, along: CatechismCatalog.days)
         defaults.set(count, forKey: completedDayKey)
+        if defaults === UserDefaults.standard {
+            WidgetSync.sync(from: defaults)
+        }
     }
 
     @discardableResult
@@ -149,6 +152,9 @@ enum JourneyProgress {
         defaults.set(0, forKey: completedDayKey)
         defaults.set("", forKey: completedCanonicalDaysKey)
         defaults.set("", forKey: completedPartsKey)
+        if defaults === UserDefaults.standard {
+            WidgetSync.sync(from: defaults)
+        }
     }
 
     static func syncCompletedDayWithCurrentOrder(in defaults: UserDefaults = .standard) {

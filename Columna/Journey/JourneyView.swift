@@ -35,6 +35,7 @@ struct JourneyView: View {
     @State private var switchToBibleAfterWhatsNew = false
     @State private var switchToBibleAfterSettings = false
     @State private var startReadingAfterGrace = false
+    @State private var startReadingAfterStreak = false
     @State private var isOpeningFromNotification = false
     @State private var launchBlockers: ReadingLaunchBlockers = []
     @State private var handledReadingLaunchID = 0
@@ -57,6 +58,7 @@ struct JourneyView: View {
     @AppStorage(JourneyPartOrder.prayerFirstKey) private var startsWithChristianPrayer = false
     @AppStorage(ReadingStreak.completionDaysKey) private var completionDaysRaw = ""
     @AppStorage(ReadingStreak.gracePromptDayKey) private var gracePromptDay = ""
+    @AppStorage(ReadingStreak.welcomeBackPromptDayKey) private var welcomeBackPromptDay = ""
 
     private static let pathTopPadding: CGFloat = 12
 
@@ -215,6 +217,7 @@ struct JourneyView: View {
                 ceremony = .idle
                 selectedLessonDay = nil
                 scrollToCurrentLesson(animated: readingTransition == nil)
+                Task { await DailyReadingNotification.schedule() }
             }
             .navigationDestination(isPresented: $showingSections) {
                 SectionsView(completedDay: catechismCompletedDay)
@@ -374,7 +377,7 @@ struct JourneyView: View {
             }
             clearedLaunchBlocker(.whatsNew)
             considerReadingSwitchTip()
-            considerGracePrompt()
+            considerStreakPrompt()
         }) {
             WhatsNewSheet {
                 if readingText != .bible {
@@ -382,8 +385,17 @@ struct JourneyView: View {
                 }
             }
         }
-        .sheet(isPresented: $showingStreak, onDismiss: { clearedLaunchBlocker(.streak) }) {
-            StreakSheet()
+        .sheet(isPresented: $showingStreak, onDismiss: {
+            if startReadingAfterStreak {
+                startReadingAfterStreak = false
+                startAvailableReading()
+            }
+            clearedLaunchBlocker(.streak)
+        }) {
+            StreakSheet(onStartToday: {
+                startReadingAfterStreak = true
+                showingStreak = false
+            })
         }
         .sheet(isPresented: $showingReadingChoice, onDismiss: { clearedLaunchBlocker(.readingChoice) }) {
             ReadingChoiceSheet { text in
@@ -429,46 +441,53 @@ struct JourneyView: View {
             bibleCompletedDay = BibleCourse.completedDay()
             consumeReadingLaunch()
             considerWhatsNewPrompt()
-            considerGracePrompt()
+            considerStreakPrompt()
         }
         .onChange(of: bibleChaptersPerDay) { _, _ in
             BibleCourse.syncCompletedDayWithCurrentPlan()
             bibleCompletedDay = BibleCourse.completedDay()
             displayedCompletedDay = completedDay
+            WidgetSync.sync()
+        }
+        .onChange(of: readingTextRaw) { _, _ in
+            WidgetSync.sync()
+        }
+        .onChange(of: startsWithChristianPrayer) { _, _ in
+            WidgetSync.sync()
         }
         .onChange(of: readingLaunchID) { _, _ in
             consumeReadingLaunch()
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
-                considerGracePrompt()
+                considerStreakPrompt()
             }
         }
         .onChange(of: showingSettings) { _, shown in
-            if !shown { considerGracePrompt() }
+            if !shown { considerStreakPrompt() }
         }
         .onChange(of: showingStreak) { _, shown in
-            if !shown { considerGracePrompt() }
+            if !shown { considerStreakPrompt() }
         }
         .onChange(of: showingPillars) { _, shown in
-            if !shown { considerGracePrompt() }
+            if !shown { considerStreakPrompt() }
         }
         .onChange(of: showingReadingChoice) { _, shown in
-            if !shown { considerGracePrompt() }
+            if !shown { considerStreakPrompt() }
         }
         .onChange(of: showingReadingSwitchTip) { _, shown in
-            if !shown { considerGracePrompt() }
+            if !shown { considerStreakPrompt() }
         }
         .onChange(of: presentedLink) { _, link in
             if link == nil {
                 noteCoverEnded()
-                considerGracePrompt()
+                considerStreakPrompt()
             }
         }
         .onChange(of: presentedBible) { _, reading in
             if reading == nil {
                 noteCoverEnded()
-                considerGracePrompt()
+                considerStreakPrompt()
             }
         }
         .overlay {
@@ -508,7 +527,7 @@ struct JourneyView: View {
                 readingTransition = nil
             }
             considerReadingSwitchTip()
-            considerGracePrompt()
+            considerStreakPrompt()
         }
     }
 
@@ -614,17 +633,22 @@ struct JourneyView: View {
         }
     }
 
-    private func considerGracePrompt() {
+    private func considerStreakPrompt() {
         guard !isOpeningFromNotification else { return }
         guard presentedLink == nil, presentedBible == nil else { return }
         guard readingTransition == nil else { return }
-        guard !showingSettings, !showingStreak, !showingPillars, !showingReadingChoice, !showingGraceSheet, !showingWhatsNew, !showingReadingSwitchTip, !pendingReadingSwitchTip else { return }
+        guard !showingSettings, !showingStreak, !showingPillars, !showingReadingChoice, !showingGraceSheet, !showingWhatsNew, !showingReadingSwitchTip, !pendingReadingSwitchTip, !showingSections else { return }
         let snapshot = ReadingStreak.snapshot(stored: completionDaysRaw)
-        guard snapshot.isInGracePeriod else { return }
         let todayKey = ReadingStreak.dayKey(for: .now)
-        guard gracePromptDay != todayKey else { return }
-        gracePromptDay = todayKey
-        showingGraceSheet = true
+        if snapshot.isInGracePeriod {
+            guard gracePromptDay != todayKey else { return }
+            gracePromptDay = todayKey
+            showingGraceSheet = true
+        } else if snapshot.isReturningAfterBreak {
+            guard welcomeBackPromptDay != todayKey else { return }
+            welcomeBackPromptDay = todayKey
+            showingStreak = true
+        }
     }
 
     private static func restingOffset(completedDay: Int) -> CGFloat {

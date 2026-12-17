@@ -132,9 +132,10 @@ enum DailyReadingNotification {
 
         removePendingAndDelivered(identifiers: managedIdentifiers(now: now, calendar: calendar))
 
-        let content = makeContent()
+        let upcoming = upcomingSittings(in: defaults)
         let hour = value / 60
         let minute = value % 60
+        var scheduledIndex = 0
 
         for offset in 0..<scheduleHorizonDays {
             guard let day = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: now)) else {
@@ -145,6 +146,13 @@ enum DailyReadingNotification {
             }
             if fire <= now { continue }
             if offset == 0, completedToday { continue }
+
+            let sittingIndex = upcoming.nextIndex + scheduledIndex
+            let sitting = upcoming.days.indices.contains(sittingIndex)
+                ? upcoming.days[sittingIndex]
+                : nil
+            let content = makeContent(for: sitting, text: upcoming.text)
+            scheduledIndex += 1
 
             let request = UNNotificationRequest(
                 identifier: identifier(for: day, calendar: calendar),
@@ -168,13 +176,81 @@ enum DailyReadingNotification {
         await schedule(minutes: minutes)
     }
 
-    static func makeContent() -> UNMutableNotificationContent {
+    static func makeContent(
+        for sitting: CurriculumDay? = nil,
+        text: ReadingText = .catechism
+    ) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
         content.title = "Time to sit down"
-        content.body = "Today’s sitting is waiting — a few minutes with the Catechism."
+        if let sitting {
+            switch text {
+            case .catechism:
+                content.body = "Day \(sitting.day): \(formattedCatechismTitle(for: sitting))"
+            case .bible:
+                content.body = "\(sitting.title) — a few minutes with Scripture."
+            }
+        } else {
+            switch text {
+            case .catechism:
+                content.body = "Today’s sitting is waiting — a few minutes with the Catechism."
+            case .bible:
+                content.body = "Today’s sitting is waiting — a few minutes with Scripture."
+            }
+        }
         content.sound = .default
         content.userInfo = ReadingLaunch.userInfo
         return content
+    }
+
+    static func upcomingSittings(
+        in defaults: UserDefaults = .standard
+    ) -> (text: ReadingText, days: [CurriculumDay], nextIndex: Int) {
+        let text = ReadingCourse.storedText(in: defaults)
+        switch text {
+        case .catechism:
+            let prayerFirst = JourneyPartOrder.startsWithChristianPrayer(in: defaults)
+            let days = CatechismCatalog.orderedDays(prayerFirst: prayerFirst)
+            let completed: Int
+            if defaults === UserDefaults.standard {
+                completed = JourneyProgress.completedDay(in: defaults)
+            } else {
+                let done = JourneyProgress.completedCanonicalDays(in: defaults)
+                var count = 0
+                for sitting in days {
+                    guard done.contains(sitting.canonicalDay) else { break }
+                    count += 1
+                }
+                completed = count
+            }
+            return (.catechism, days, completed)
+        case .bible:
+            let days = BibleCatalog.days(chaptersPerDay: BibleChaptersPerDay.current(in: defaults))
+            let completed = BibleCourse.completedDay(in: defaults)
+            return (.bible, days, completed)
+        }
+    }
+
+    static func formattedCatechismTitle(for sitting: CurriculumDay) -> String {
+        let trimmed = sitting.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.caseInsensitiveCompare("IN BRIEF") == .orderedSame {
+            let part = sitting.part.trimmingCharacters(in: .whitespacesAndNewlines)
+            return part.isEmpty ? "In Brief" : "\(part) — In Brief"
+        }
+        let stripped = stripLeadingRomanNumeral(from: trimmed)
+        return stripped.isEmpty ? trimmed : stripped
+    }
+
+    private static func stripLeadingRomanNumeral(from title: String) -> String {
+        guard let dotIndex = title.firstIndex(of: ".") else { return title }
+        let prefix = title[..<dotIndex]
+        guard !prefix.isEmpty, prefix.allSatisfy({ "IVXLCDM".contains($0) }) else {
+            return title
+        }
+        let afterDot = title.index(after: dotIndex)
+        guard afterDot < title.endIndex, title[afterDot] == " " else {
+            return title
+        }
+        return title[afterDot...].trimmingCharacters(in: .whitespaces)
     }
 
     /// Identifiers this feature owns: legacy repeating id + rolling dated window around `now`.
@@ -214,6 +290,7 @@ enum StreakNightNotification {
     static let identifier = "columna.streak-night"
     static let hour = 22
     static let minute = 0
+    static let streakMentionThreshold = 3
 
     static func sync(
         now: Date = .now,
@@ -237,7 +314,24 @@ enum StreakNightNotification {
         guard let fire = nextFireDate(completedToday: completedToday, now: now, calendar: calendar) else {
             return
         }
-        await schedule(at: fire, center: center, calendar: calendar)
+        let content = contentForFireDate(fire, calendar: calendar, defaults: defaults)
+        await schedule(at: fire, content: content, center: center, calendar: calendar)
+    }
+
+    static func contentForFireDate(
+        _ fire: Date,
+        calendar: Calendar = .current,
+        defaults: UserDefaults = .standard
+    ) -> UNMutableNotificationContent {
+        let snapshot = ReadingStreak.snapshot(
+            now: fire,
+            calendar: calendar,
+            defaults: defaults
+        )
+        return makeContent(
+            streakCount: snapshot.count,
+            isInGracePeriod: snapshot.isInGracePeriod
+        )
     }
 
     static func removePending() async {
@@ -264,10 +358,13 @@ enum StreakNightNotification {
         return calendar.date(from: components)
     }
 
-    private static func schedule(at fire: Date, center: UNUserNotificationCenter, calendar: Calendar) async {
+    private static func schedule(
+        at fire: Date,
+        content: UNMutableNotificationContent,
+        center: UNUserNotificationCenter,
+        calendar: Calendar
+    ) async {
         center.removePendingNotificationRequests(withIdentifiers: [identifier])
-
-        let content = makeContent()
 
         let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
         let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
@@ -275,10 +372,26 @@ enum StreakNightNotification {
         try? await center.add(request)
     }
 
-    static func makeContent() -> UNMutableNotificationContent {
+    static func makeContent(
+        streakCount: Int = 0,
+        isInGracePeriod: Bool = false
+    ) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
-        content.title = "The flame is waiting"
-        content.body = "You haven’t finished today’s reading. A few minutes keeps your streak going."
+        if isInGracePeriod {
+            content.title = "Keep the flame lit"
+            if streakCount >= streakMentionThreshold {
+                content.body = "Yesterday slipped by — a quick sitting today keeps your \(streakCount)-day flame lit."
+            } else {
+                content.body = "Yesterday slipped by — a quick sitting today keeps your flame lit."
+            }
+        } else {
+            content.title = "The flame is waiting"
+            if streakCount >= streakMentionThreshold {
+                content.body = "You haven’t finished today’s reading. A few minutes keeps your \(streakCount)-day streak going."
+            } else {
+                content.body = "You haven’t finished today’s reading. A few minutes keeps your streak going."
+            }
+        }
         content.sound = .default
         content.userInfo = ReadingLaunch.userInfo
         return content

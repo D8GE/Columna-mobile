@@ -157,15 +157,6 @@ struct CatechismReaderView: View {
             ColumnaSound.complete.play()
             let elapsed = Date.now.timeIntervalSince(readingStartedAt)
             let didExtendStreak = !ReadingStreak.snapshot().completedToday
-            ReadingStreak.recordCompletion()
-            let earnedXP = ReadingXP.awardCompletion()
-            var streakCount = 0
-            var streakDays: [Date] = []
-            if didExtendStreak {
-                let snapshot = ReadingStreak.snapshot()
-                streakCount = snapshot.count
-                streakDays = snapshot.completedDays
-            }
             var sectionCompletion: JourneySectionCompletion?
             var sectionBonusXP = 0
             if let canonical = resolvedCanonicalDay {
@@ -181,6 +172,18 @@ struct CatechismReaderView: View {
                     sectionCompletion = result.0
                     sectionBonusXP = result.1
                 }
+            }
+            ReadingStreak.recordCompletion()
+            if !didExtendStreak {
+                Task { await DailyReadingNotification.schedule() }
+            }
+            let earnedXP = ReadingXP.awardCompletion()
+            var streakCount = 0
+            var streakDays: [Date] = []
+            if didExtendStreak {
+                let snapshot = ReadingStreak.snapshot()
+                streakCount = snapshot.count
+                streakDays = snapshot.completedDays
             }
             recordReadingPace(elapsed: elapsed)
             sittingFinish = SittingFinish(

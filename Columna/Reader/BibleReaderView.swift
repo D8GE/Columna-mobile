@@ -135,9 +135,12 @@ struct BibleReaderView: View {
             ColumnaSound.complete.play()
             let elapsed = Date.now.timeIntervalSince(readingStartedAt)
             let didExtendStreak = !ReadingStreak.snapshot().completedToday
-            ReadingStreak.recordCompletion()
-            let earnedXP = ReadingXP.awardCompletion()
             BibleCourse.recordDayCompletion(reading.dayNumber)
+            ReadingStreak.recordCompletion()
+            if !didExtendStreak {
+                Task { await DailyReadingNotification.schedule() }
+            }
+            let earnedXP = ReadingXP.awardCompletion()
             if let sitting = BibleCatalog.day(reading.dayNumber),
                let book = BibleText.book(id: sitting.page) {
                 let hadPrior = BibleCatalog.days.contains { $0.page == book.id && $0.day < sitting.day }

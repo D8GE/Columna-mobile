@@ -2,6 +2,8 @@ import SwiftUI
 import UIKit
 
 struct StreakSheet: View {
+    var onStartToday: (() -> Void)? = nil
+
     @Environment(\.dismiss) private var dismiss
     @AppStorage(ReadingStreak.completionDaysKey) private var completionDaysRaw = ""
     @AppStorage(ReadingXP.totalKey) private var totalXP = 0
@@ -13,6 +15,14 @@ struct StreakSheet: View {
         ReadingStreak.snapshot(stored: completionDaysRaw)
     }
 
+    private var allTimeSittings: Int {
+        let uniqueCompletedDays = Set(
+            snapshot.completedDays.map { Calendar.current.startOfDay(for: $0) }
+        ).count
+        let courseSittings = max(catechismCompletedDay, 0) + max(bibleCompletedDay, 0)
+        return max(courseSittings, uniqueCompletedDays)
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -20,6 +30,14 @@ struct StreakSheet: View {
                     streakHero
                         .padding(.top, 8)
                         .padding(.bottom, 4)
+
+                    if snapshot.isReturningAfterBreak {
+                        StreakWelcomeBackCard(
+                            totalSittings: allTimeSittings,
+                            longestStreak: snapshot.longestStreak,
+                            onStartToday: onStartToday
+                        )
+                    }
 
                     StreakWeekCard(completedDays: snapshot.completedDays)
 
@@ -62,11 +80,21 @@ struct StreakSheet: View {
         }
     }
 
+    private var flameColor: Color {
+        if snapshot.count > 0 {
+            return ColumnaPalette.bronze
+        }
+        if snapshot.isReturningAfterBreak {
+            return ColumnaPalette.bronze.opacity(0.65)
+        }
+        return ColumnaPalette.stone
+    }
+
     private var streakHero: some View {
         VStack(spacing: 10) {
             Image(systemName: snapshot.count > 0 ? "flame.fill" : "flame")
                 .font(.system(size: 48, weight: .semibold))
-                .foregroundStyle(snapshot.count > 0 ? ColumnaPalette.bronze : ColumnaPalette.stone)
+                .foregroundStyle(flameColor)
                 .symbolRenderingMode(.hierarchical)
                 .symbolEffect(.bounce, value: snapshot.count)
                 .accessibilityHidden(true)
@@ -97,6 +125,9 @@ struct StreakSheet: View {
     }
 
     private var message: String {
+        if snapshot.isReturningAfterBreak {
+            return "A few days away doesn't erase what you've read."
+        }
         if snapshot.count == 0 {
             return "Finish a sitting today to light the flame."
         }
@@ -107,6 +138,97 @@ struct StreakSheet: View {
             return "You missed yesterday. Finish today's sitting — never miss twice."
         }
         return "Read a little today to keep the fire going."
+    }
+}
+
+private struct StreakWelcomeBackCard: View {
+    let totalSittings: Int
+    let longestStreak: Int
+    let onStartToday: (() -> Void)?
+
+    private var promptText: String {
+        let unit = totalSittings == 1 ? "sitting" : "sittings"
+        return "You've finished \(totalSittings) \(unit) so far. Ready to light the flame again?"
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .center, spacing: 12) {
+                Image(systemName: "sun.max.fill")
+                    .font(.body.weight(.bold))
+                    .foregroundStyle(ColumnaPalette.bronzeDeep)
+                    .frame(width: 40, height: 40)
+                    .background(ColumnaPalette.bronze.opacity(0.18), in: Circle())
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("WELCOME BACK")
+                        .font(.caption.weight(.bold))
+                        .tracking(1.0)
+                        .foregroundStyle(ColumnaPalette.bronzeDeep)
+
+                    Text("Your reading stays with you")
+                        .font(.system(.headline, design: .rounded).weight(.bold))
+                        .foregroundStyle(ColumnaPalette.ink)
+                }
+            }
+            .accessibilityElement(children: .combine)
+
+            Text(promptText)
+                .font(.subheadline)
+                .foregroundStyle(ColumnaPalette.inkMuted)
+                .fixedSize(horizontal: false, vertical: true)
+
+            HStack(spacing: 10) {
+                statTile(
+                    value: "\(totalSittings)",
+                    label: totalSittings == 1 ? "Total sitting" : "Total sittings",
+                    accessibilityLabel: "\(totalSittings) all-time \(totalSittings == 1 ? "sitting" : "sittings") completed."
+                )
+
+                statTile(
+                    value: "\(longestStreak) \(longestStreak == 1 ? "day" : "days")",
+                    label: "Longest streak",
+                    accessibilityLabel: "Longest streak: \(longestStreak) \(longestStreak == 1 ? "day" : "days")."
+                )
+            }
+
+            if let onStartToday {
+                Button("Start today's reading", action: onStartToday)
+                    .buttonStyle(ColumnaPrimaryButtonStyle())
+                    .accessibilityHint("Closes this sheet and opens today's reading sitting.")
+            }
+        }
+        .padding(16)
+        .progressCardSurface()
+    }
+
+    private func statTile(value: String, label: String, accessibilityLabel: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(value)
+                .font(.system(.title3, design: .rounded).weight(.heavy))
+                .foregroundStyle(ColumnaPalette.ink)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+
+            Text(label)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(ColumnaPalette.inkMuted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(ColumnaPalette.parchment)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(ColumnaPalette.stone.opacity(0.55), lineWidth: 1)
+        )
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityLabel)
     }
 }
 
@@ -565,4 +687,14 @@ private enum StreakExplainerWarmup {
         StreakExplainerView()
     }
     .tint(ColumnaPalette.bronze)
+}
+
+#Preview("Welcome back card") {
+    StreakWelcomeBackCard(
+        totalSittings: 24,
+        longestStreak: 11,
+        onStartToday: {}
+    )
+    .padding(20)
+    .background(ColumnaPalette.parchment)
 }

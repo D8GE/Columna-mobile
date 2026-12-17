@@ -11,6 +11,7 @@ struct StreakIgnitionView: View {
     let onFinish: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var phase: Phase = .idle
     @State private var count: Int
 
@@ -42,53 +43,8 @@ struct StreakIgnitionView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            Spacer(minLength: 8)
-
-            flame
-                .frame(height: 220)
-
-            counter
-                .padding(.top, 4)
-
-            WeekStrip(
-                isLit: isLit,
-                completedDays: completedDays,
-                revealed: phase >= .weekShown,
-                reduceMotion: reduceMotion
-            )
-                .padding(.horizontal, 28)
-                .padding(.top, 30)
-
-            VStack(spacing: 10) {
-                Text(resolvedHeadline)
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(ColumnaPalette.ink)
-                    .multilineTextAlignment(.center)
-                Text(resolvedMessage)
-                    .font(.body)
-                    .foregroundStyle(ColumnaPalette.inkMuted)
-                    .multilineTextAlignment(.center)
-            }
-            .padding(.horizontal, 32)
-            .padding(.top, 28)
-            .opacity(phase >= .weekShown ? 1 : 0)
-            .offset(y: phase >= .weekShown ? 0 : 12)
-            .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.8), value: phase)
-
-            Spacer(minLength: 16)
-
-            Button(buttonTitle, action: onFinish)
-                .buttonStyle(
-                    ColumnaPrimaryButtonStyle(
-                        pressHaptic: playsButtonHaptic ? .impact(weight: .medium, intensity: 1) : nil
-                    )
-                )
-                .padding(.horizontal, 24)
-                .padding(.bottom, 24)
-                .opacity(phase >= .ready ? 1 : 0)
-                .disabled(phase < .ready)
-                .animation(reduceMotion ? nil : .easeOut(duration: 0.35), value: phase)
+        DuoStreakContainer { verticalBars in
+            streakScreen(verticalBars: verticalBars)
         }
         .sensoryFeedback(trigger: phase) { _, new in
             guard isLit else { return nil }
@@ -102,7 +58,111 @@ struct StreakIgnitionView: View {
         .task { await runSequence() }
     }
 
-    private var flame: some View {
+    private func streakScreen(verticalBars: Bool) -> some View {
+        let layout = StreakLayout.choosing(
+            verticalBars: verticalBars,
+            verticalSizeClass: verticalSizeClass
+        )
+        return VStack(spacing: 0) {
+            GeometryReader { geo in
+                ScrollView {
+                    streakContent(layout: layout)
+                        .frame(maxWidth: .infinity, minHeight: geo.size.height)
+                }
+                .scrollIndicators(.hidden)
+            }
+
+            Button(buttonTitle, action: onFinish)
+                .buttonStyle(
+                    ColumnaPrimaryButtonStyle(
+                        pressHaptic: playsButtonHaptic ? .impact(weight: .medium, intensity: 1) : nil
+                    )
+                )
+                .padding(.horizontal, 24)
+                .padding(.top, 8)
+                .padding(.bottom, layout.buttonBottom)
+                .opacity(phase >= .ready ? 1 : 0)
+                .disabled(phase < .ready)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.35), value: phase)
+        }
+    }
+
+    private func streakContent(layout: StreakLayout) -> some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: layout.topSpacer)
+
+            if layout.placesDetailsBesideHero {
+                HStack(alignment: .center, spacing: 20) {
+                    VStack(spacing: 0) {
+                        flame(layout: layout)
+                            .frame(height: layout.flameHeight)
+
+                        counter(layout: layout)
+                            .padding(.top, layout.counterTop)
+                    }
+                    .frame(maxWidth: .infinity)
+
+                    VStack(spacing: 0) {
+                        WeekStrip(
+                            isLit: isLit,
+                            completedDays: completedDays,
+                            revealed: phase >= .weekShown,
+                            reduceMotion: reduceMotion,
+                            cellDiameter: layout.weekCellDiameter
+                        )
+
+                        copyBlock(layout: layout)
+                            .padding(.horizontal, layout.copyHorizontal)
+                            .padding(.top, layout.copyTop)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .padding(.horizontal, 20)
+            } else {
+                flame(layout: layout)
+                    .frame(height: layout.flameHeight)
+
+                counter(layout: layout)
+                    .padding(.top, layout.counterTop)
+
+                WeekStrip(
+                    isLit: isLit,
+                    completedDays: completedDays,
+                    revealed: phase >= .weekShown,
+                    reduceMotion: reduceMotion,
+                    cellDiameter: layout.weekCellDiameter
+                )
+                    .padding(.horizontal, layout.weekHorizontal)
+                    .padding(.top, layout.weekTop)
+
+                copyBlock(layout: layout)
+                    .padding(.horizontal, layout.copyHorizontal)
+                    .padding(.top, layout.copyTop)
+            }
+
+            Spacer(minLength: layout.bottomSpacer)
+        }
+    }
+
+    private func copyBlock(layout: StreakLayout) -> some View {
+        VStack(spacing: layout.copySpacing) {
+            Text(resolvedHeadline)
+                .font(layout.headlineFont)
+                .foregroundStyle(ColumnaPalette.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(resolvedMessage)
+                .font(layout.messageFont)
+                .foregroundStyle(ColumnaPalette.inkMuted)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .opacity(phase >= .weekShown ? 1 : 0)
+        .offset(y: phase >= .weekShown ? 0 : 12)
+        .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.8), value: phase)
+    }
+
+    private func flame(layout: StreakLayout) -> some View {
         ZStack {
             if isLit {
                 Circle()
@@ -111,23 +171,23 @@ struct StreakIgnitionView: View {
                             colors: [ColumnaPalette.bronze.opacity(0.5), ColumnaPalette.bronze.opacity(0)],
                             center: .center,
                             startRadius: 10,
-                            endRadius: 120
+                            endRadius: layout.glowEndRadius
                         )
                     )
-                    .frame(width: 240, height: 240)
+                    .frame(width: layout.glowSize, height: layout.glowSize)
                     .scaleEffect(phase >= .ignited ? 1 : 0.2)
                     .opacity(phase >= .ignited ? 1 : 0)
 
                 if !reduceMotion && phase >= .ignited {
                     EmberField()
-                        .frame(width: 160, height: 200)
-                        .offset(y: -30)
+                        .frame(width: layout.emberWidth, height: layout.emberHeight)
+                        .offset(y: layout.emberOffsetY)
                         .transition(.opacity)
                 }
             }
 
             Image(systemName: "flame.fill")
-                .font(.system(size: 108, weight: .semibold))
+                .font(.system(size: layout.flameIconSize, weight: .semibold))
                 .foregroundStyle(flameStyle)
                 .shadow(color: isLit ? ColumnaPalette.bronze.opacity(0.55) : .clear, radius: 22, y: 8)
                 .scaleEffect(phase >= .ignited ? 1 : 0.55)
@@ -151,10 +211,10 @@ struct StreakIgnitionView: View {
         return AnyShapeStyle(ColumnaPalette.stone)
     }
 
-    private var counter: some View {
+    private func counter(layout: StreakLayout) -> some View {
         VStack(spacing: 2) {
             Text("\(count)")
-                .font(.system(size: 84, weight: .bold, design: .rounded))
+                .font(.system(size: layout.counterSize, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(isLit && count > 0 ? ColumnaPalette.bronzeDeep : ColumnaPalette.ink)
                 .contentTransition(.numericText(value: Double(count)))
@@ -163,7 +223,7 @@ struct StreakIgnitionView: View {
                 .animation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.5), value: phase)
 
             Text("day streak")
-                .font(.title3.weight(.semibold))
+                .font(layout.counterLabelFont)
                 .foregroundStyle(ColumnaPalette.inkMuted)
         }
         .accessibilityElement(children: .combine)
@@ -173,20 +233,20 @@ struct StreakIgnitionView: View {
     private var resolvedHeadline: String {
         if let headline { return headline }
         if isLit {
-            return streakCount <= 1 ? "Day 1 is done." : "The flame carries on."
+            return streakCount <= 1 ? "You lit the flame!" : "Streak extended!"
         }
-        return "Your flame is waiting."
+        return "Ready to start your streak?"
     }
 
     private var resolvedMessage: String {
         if let message { return message }
         if isLit {
             if streakCount <= 1 {
-                return "Day 2 is already unlocked if you want to keep going. Come back tomorrow and the flame carries on."
+                return "Every great habit starts with Day 1. Come back tomorrow to make it 2."
             }
-            return "That's \(streakCount) days. Come back tomorrow and the flame grows."
+            return "That's \(streakCount) days in a row. Come back tomorrow to keep it alive."
         }
-        return "Finish Day 1 from the Journey to light it. Each sitting unlocks the next."
+        return "Finish your first sitting on the Journey to light it up."
     }
 
     private func runSequence() async {
@@ -218,6 +278,7 @@ private struct WeekStrip: View {
     var completedDays: [Date] = []
     let revealed: Bool
     let reduceMotion: Bool
+    var cellDiameter: CGFloat = 34
 
     private var calendar: Calendar { .current }
 
@@ -270,7 +331,7 @@ private struct WeekStrip: View {
 
     @ViewBuilder
     private func cell(isToday: Bool, isComplete: Bool) -> some View {
-        let diameter: CGFloat = 34
+        let diameter = cellDiameter
         let lipDepth: CGFloat = 3
 
         Group {
@@ -285,7 +346,7 @@ private struct WeekStrip: View {
                         Circle()
                             .fill(ColumnaPalette.bronzeDeep)
                         Image(systemName: "checkmark")
-                            .font(.system(size: 14, weight: .heavy))
+                            .font(.system(size: diameter * 0.41, weight: .heavy))
                             .foregroundStyle(ColumnaPalette.onBronze)
                     }
                     .frame(width: diameter, height: diameter)
@@ -342,6 +403,139 @@ private struct EmberField: View {
             }
         }
         .allowsHitTesting(false)
+    }
+}
+
+/// Streak-ignition metrics. `.duo` and `.duoShort` apply only when iPhone Duo
+/// reports a vertical bar; other phones keep `.standard`.
+private struct StreakLayout {
+    var flameHeight: CGFloat
+    var glowSize: CGFloat
+    var glowEndRadius: CGFloat
+    var emberWidth: CGFloat
+    var emberHeight: CGFloat
+    var emberOffsetY: CGFloat
+    var flameIconSize: CGFloat
+    var counterSize: CGFloat
+    var counterTop: CGFloat
+    var counterLabelFont: Font
+    var weekTop: CGFloat
+    var weekHorizontal: CGFloat
+    var weekCellDiameter: CGFloat
+    var copyTop: CGFloat
+    var copySpacing: CGFloat
+    var copyHorizontal: CGFloat
+    var headlineFont: Font
+    var messageFont: Font
+    var topSpacer: CGFloat
+    var bottomSpacer: CGFloat
+    var buttonBottom: CGFloat
+    var placesDetailsBesideHero: Bool
+
+    static let standard = StreakLayout(
+        flameHeight: 220,
+        glowSize: 240,
+        glowEndRadius: 120,
+        emberWidth: 160,
+        emberHeight: 200,
+        emberOffsetY: -30,
+        flameIconSize: 108,
+        counterSize: 84,
+        counterTop: 4,
+        counterLabelFont: .title3.weight(.semibold),
+        weekTop: 30,
+        weekHorizontal: 28,
+        weekCellDiameter: 34,
+        copyTop: 28,
+        copySpacing: 10,
+        copyHorizontal: 32,
+        headlineFont: .title2.weight(.semibold),
+        messageFont: .body,
+        topSpacer: 8,
+        bottomSpacer: 16,
+        buttonBottom: 24,
+        placesDetailsBesideHero: false
+    )
+
+    /// Regular-height Duo poses. Tighter hero and vertical gaps keep the message fully visible.
+    static let duo = StreakLayout(
+        flameHeight: 148,
+        glowSize: 168,
+        glowEndRadius: 84,
+        emberWidth: 120,
+        emberHeight: 144,
+        emberOffsetY: -22,
+        flameIconSize: 76,
+        counterSize: 64,
+        counterTop: 2,
+        counterLabelFont: .headline.weight(.semibold),
+        weekTop: 18,
+        weekHorizontal: 24,
+        weekCellDiameter: 30,
+        copyTop: 18,
+        copySpacing: 6,
+        copyHorizontal: 24,
+        headlineFont: .title3.weight(.semibold),
+        messageFont: .subheadline,
+        topSpacer: 4,
+        bottomSpacer: 10,
+        buttonBottom: 16,
+        placesDetailsBesideHero: false
+    )
+
+    /// Compact-height Duo poses. The flame + counter and week + message sit side by side.
+    static let duoShort = StreakLayout(
+        flameHeight: 108,
+        glowSize: 128,
+        glowEndRadius: 64,
+        emberWidth: 96,
+        emberHeight: 108,
+        emberOffsetY: -16,
+        flameIconSize: 58,
+        counterSize: 48,
+        counterTop: 0,
+        counterLabelFont: .subheadline.weight(.semibold),
+        weekTop: 0,
+        weekHorizontal: 0,
+        weekCellDiameter: 28,
+        copyTop: 14,
+        copySpacing: 6,
+        copyHorizontal: 8,
+        headlineFont: .title3.weight(.semibold),
+        messageFont: .subheadline,
+        topSpacer: 4,
+        bottomSpacer: 8,
+        buttonBottom: 12,
+        placesDetailsBesideHero: true
+    )
+
+    static func choosing(verticalBars: Bool, verticalSizeClass: UserInterfaceSizeClass?) -> StreakLayout {
+        guard verticalBars else { return .standard }
+        if verticalSizeClass == .compact { return .duoShort }
+        return .duo
+    }
+}
+
+/// `toolbarVerticalEdge` is set only when bars can sit on a vertical axis.
+private struct DuoStreakContainer<Content: View>: View {
+    @ViewBuilder var content: (Bool) -> Content
+
+    var body: some View {
+        if #available(iOS 27.1, *) {
+            DuoStreakBarsReader(content: content)
+        } else {
+            content(false)
+        }
+    }
+}
+
+@available(iOS 27.1, *)
+private struct DuoStreakBarsReader<Content: View>: View {
+    @Environment(\.toolbarVerticalEdge) private var toolbarVerticalEdge
+    @ViewBuilder var content: (Bool) -> Content
+
+    var body: some View {
+        content(toolbarVerticalEdge != nil)
     }
 }
 

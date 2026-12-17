@@ -4,6 +4,7 @@ import UserNotifications
 
 enum ReadingLaunch {
     static let userInfoKey = "columna.startReading"
+    static let widgetURL = ColumnaWidgetDeepLink.startReadingURL
 
     static var userInfo: [AnyHashable: Any] {
         [userInfoKey: true]
@@ -24,6 +25,12 @@ enum ReadingLaunch {
         if let value = userInfo[userInfoKey] as? Bool { return value }
         if let number = userInfo[userInfoKey] as? NSNumber { return number.boolValue }
         return false
+    }
+
+    /// A tap on the Home Screen or Lock Screen streak widget opens the next sitting.
+    static func requestsStart(url: URL) -> Bool {
+        url.scheme?.lowercased() == ColumnaWidgetDeepLink.scheme
+            && url.host?.lowercased() == ColumnaWidgetDeepLink.startReadingHost
     }
 }
 

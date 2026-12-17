@@ -14,6 +14,7 @@ struct SettingsView: View {
     @AppStorage(JourneyPartOrder.prayerFirstKey) private var startsWithChristianPrayer = false
     @AppStorage(ReadingStreak.completionDaysKey) private var completionDaysRaw = ""
     @AppStorage(ReadingStreak.gracePromptDayKey) private var gracePromptDay = ""
+    @AppStorage(ReadingStreak.welcomeBackPromptDayKey) private var welcomeBackPromptDay = ""
     @AppStorage(ReadingXP.totalKey) private var totalXP = 0
     @AppStorage(JourneyProgress.completedDayKey) private var catechismCompletedDay = 0
     @AppStorage(BibleCourse.completedDayKey) private var bibleCompletedDay = 0
@@ -61,6 +62,7 @@ struct SettingsView: View {
                         .tint(ColumnaPalette.column)
                         .onChange(of: startsWithChristianPrayer) {
                             JourneyProgress.syncCompletedDayWithCurrentOrder()
+                            Task { await DailyReadingNotification.schedule() }
                         }
                 } header: {
                     Text("Path")
@@ -167,18 +169,20 @@ struct SettingsView: View {
                 BibleCourse.setChaptersPerDay(newValue)
                 chaptersPerDay = BibleChaptersPerDay.clamp(newValue)
                 bibleCompletedDay = BibleCourse.completedDay()
+                Task { await DailyReadingNotification.schedule() }
             }
         )
     }
 
     private func restartJourney() {
         JourneyProgress.resetStartDate()
+        BibleCourse.reset()
         ReadingStreak.reset()
         ReadingXP.reset()
         ReadingPace.reset()
-        BibleCourse.reset()
         completionDaysRaw = ""
         gracePromptDay = ""
+        welcomeBackPromptDay = ""
         catechismCompletedDay = 0
         bibleCompletedDay = 0
         totalXP = 0

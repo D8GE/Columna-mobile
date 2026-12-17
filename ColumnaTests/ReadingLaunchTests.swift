@@ -72,4 +72,14 @@ final class ReadingLaunchTests: XCTestCase {
             )
         )
     }
+
+    func testWidgetURLOpensTodaysSitting() {
+        XCTAssertTrue(ReadingLaunch.requestsStart(url: ReadingLaunch.widgetURL))
+        XCTAssertTrue(ReadingLaunch.requestsStart(url: URL(string: "COLUMNA://START-READING")!))
+    }
+
+    func testUnrelatedURLsDoNotOpenAReading() {
+        XCTAssertFalse(ReadingLaunch.requestsStart(url: URL(string: "columna://bible/demo")!))
+        XCTAssertFalse(ReadingLaunch.requestsStart(url: URL(string: "https://example.com/start-reading")!))
+    }
 }
