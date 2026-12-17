@@ -369,6 +369,92 @@ final class BibleLibraryTests: XCTestCase {
         XCTAssertEqual(exodus.first?.title ?? "", "Exodus 1–4")
     }
 
+    func testBibleBookAndTestamentOutlinesCoverAllBooksAndChapters() {
+        for chapters in BibleChaptersPerDay.range {
+            let testaments = BibleCatalog.testamentOutlines(chaptersPerDay: chapters)
+            XCTAssertEqual(testaments.map(\.id), ["old", "new"])
+            XCTAssertEqual(testaments[0].title, "Old Testament")
+            XCTAssertEqual(testaments[1].title, "New Testament")
+            XCTAssertEqual(testaments[0].books.count, 46)
+            XCTAssertEqual(testaments[1].books.count, 27)
+
+            let books = BibleCatalog.bookOutlines(chaptersPerDay: chapters)
+            XCTAssertEqual(books.map(\.id), canon)
+            XCTAssertEqual(books, testaments[0].books + testaments[1].books)
+
+            let totalSittings = books.reduce(0) { $0 + $1.sittings.count }
+            XCTAssertEqual(totalSittings, BibleCatalog.days(chaptersPerDay: chapters).count)
+
+            let totalChapters = books.reduce(0) { partial, book in
+                partial + book.sittings.reduce(0) { $0 + ($1.toChapter - $1.fromChapter + 1) }
+            }
+            XCTAssertEqual(totalChapters, BibleText.library.chapterCount)
+        }
+    }
+
+    func testBibleOutlineDisplayNamesAndChapterLabels() {
+        let booksThree = BibleCatalog.bookOutlines(chaptersPerDay: 3)
+        let genesis = booksThree.first { $0.id == "GEN" }
+        XCTAssertEqual(genesis?.displayName, "Genesis")
+        XCTAssertEqual(genesis?.chapterCountLabel, "50 chapters")
+        XCTAssertEqual(genesis?.sittings.first?.chapterLabel, "Chapters 1\u{2013}3")
+        XCTAssertEqual(genesis?.sittings.first?.dayLabel, "Day 1")
+
+        let firstSamuel = booksThree.first { $0.id == "1SA" }
+        XCTAssertEqual(firstSamuel?.displayName, "1 Kings (1 Samuel)")
+
+        let revelation = booksThree.first { $0.id == "REV" }
+        XCTAssertEqual(revelation?.displayName, "Apocalypse (Revelation)")
+
+        let obadiah = booksThree.first { $0.id == "OBA" }
+        XCTAssertEqual(obadiah?.chapterCountLabel, "1 chapter")
+        XCTAssertEqual(obadiah?.sittings.first?.chapterLabel, "Chapter 1")
+
+        let booksOne = BibleCatalog.bookOutlines(chaptersPerDay: 1)
+        let psalms = booksOne.first { $0.id == "PSA" }
+        XCTAssertEqual(psalms?.chapterCountLabel, "150 psalms")
+        XCTAssertEqual(psalms?.sittings.count, 150)
+        XCTAssertEqual(psalms?.sittings[21].chapterLabel, "Psalm 22 (23)")
+    }
+
+    func testBibleOutlineProgressStatusHelpers() {
+        let books = BibleCatalog.bookOutlines(chaptersPerDay: 3)
+        let totalDays = BibleCatalog.days(chaptersPerDay: 3).count
+        let genesis = books[0]
+        let exodus = books[1]
+
+        // Before completing anything: day 1 in Genesis is current, Exodus is locked.
+        XCTAssertTrue(genesis.containsCurrent(availableDay: 1, completedDay: 0, totalDays: totalDays))
+        XCTAssertFalse(genesis.isCompleted(relativeTo: 0))
+        XCTAssertFalse(genesis.isLocked(availableDay: 1, completedDay: 0, totalDays: totalDays))
+        XCTAssertTrue(exodus.isLocked(availableDay: 1, completedDay: 0, totalDays: totalDays))
+
+        let firstSitting = genesis.sittings[0]
+        let secondSitting = genesis.sittings[1]
+        XCTAssertTrue(firstSitting.isCurrent(availableDay: 1, completedDay: 0, totalDays: totalDays))
+        XCTAssertFalse(firstSitting.isLocked(availableDay: 1, completedDay: 0, totalDays: totalDays))
+        XCTAssertFalse(firstSitting.isCompleted(relativeTo: 0))
+        XCTAssertTrue(secondSitting.isLocked(availableDay: 1, completedDay: 0, totalDays: totalDays))
+
+        // After finishing Genesis: Genesis is completed, Exodus is current.
+        let completedAfterGenesis = genesis.endDay
+        let availableInExodus = completedAfterGenesis + 1
+        XCTAssertTrue(genesis.isCompleted(relativeTo: completedAfterGenesis))
+        XCTAssertFalse(genesis.containsCurrent(availableDay: availableInExodus, completedDay: completedAfterGenesis, totalDays: totalDays))
+        XCTAssertTrue(exodus.containsCurrent(availableDay: availableInExodus, completedDay: completedAfterGenesis, totalDays: totalDays))
+        XCTAssertFalse(exodus.isLocked(availableDay: availableInExodus, completedDay: completedAfterGenesis, totalDays: totalDays))
+
+        // After completing the entire Bible: nothing is locked or current.
+        let lastBook = books[books.count - 1]
+        let lastSitting = lastBook.sittings[lastBook.sittings.count - 1]
+        XCTAssertTrue(lastBook.isCompleted(relativeTo: totalDays))
+        XCTAssertFalse(lastBook.isLocked(availableDay: totalDays, completedDay: totalDays, totalDays: totalDays))
+        XCTAssertFalse(lastBook.containsCurrent(availableDay: totalDays, completedDay: totalDays, totalDays: totalDays))
+        XCTAssertTrue(lastSitting.isCompleted(relativeTo: totalDays))
+        XCTAssertFalse(lastSitting.isLocked(availableDay: totalDays, completedDay: totalDays, totalDays: totalDays))
+        XCTAssertFalse(lastSitting.isCurrent(availableDay: totalDays, completedDay: totalDays, totalDays: totalDays))
+    }
+
     private func sitting(
         _ day: Int,
         _ page: String,

@@ -2,25 +2,51 @@ import Foundation
 import WidgetKit
 
 enum WidgetSync {
+    private static let cachedUpcomingSittingCount = 3
+
     static func currentSnapshot(
         in defaults: UserDefaults = .standard,
-        now: Date = .now
+        now: Date = .now,
+        calendar: Calendar = .current
     ) -> ColumnaWidgetSnapshot {
         let completionDaysRaw = defaults.string(forKey: ReadingStreak.completionDaysKey) ?? ""
-        let text = ReadingCourse.storedText(in: defaults)
-        let completedDay = text == .bible
-            ? BibleCourse.completedDay(in: defaults)
-            : JourneyProgress.completedDay(in: defaults)
-        let catalog = ReadingCourse.days(for: text)
-        let path = JourneyDay.visiblePath(completedDay: completedDay, catalog: catalog)
-        let targetDay = path.first(where: \.isCurrent) ?? path.last(where: \.isCompleted)
+        let completedToday = ReadingStreak.snapshot(
+            stored: completionDaysRaw,
+            now: now,
+            calendar: calendar,
+            defaults: defaults
+        ).completedToday
+
+        let upcoming = DailyReadingNotification.upcomingSittings(in: defaults)
+        let days = upcoming.days
+        let nextIndex = upcoming.nextIndex
+
+        let todaySitting: CurriculumDay?
+        if completedToday, nextIndex > 0, days.indices.contains(nextIndex - 1) {
+            todaySitting = days[nextIndex - 1]
+        } else if days.indices.contains(nextIndex) {
+            todaySitting = days[nextIndex]
+        } else {
+            todaySitting = days.last
+        }
+
+        let upcomingSittings: [ColumnaWidgetSitting]
+        if days.indices.contains(nextIndex) {
+            let endIndex = min(nextIndex + cachedUpcomingSittingCount, days.count)
+            upcomingSittings = days[nextIndex..<endIndex].map { sitting in
+                ColumnaWidgetSitting(dayNumber: sitting.day, title: sitting.title)
+            }
+        } else {
+            upcomingSittings = []
+        }
 
         return ColumnaWidgetSnapshot(
             completionDaysRaw: completionDaysRaw,
-            todayReadingTitle: targetDay?.title ?? "Today's sitting",
-            courseTitle: text.title,
-            dayNumber: targetDay?.number ?? 0,
-            updatedAt: now
+            todayReadingTitle: todaySitting?.title ?? "Today's sitting",
+            courseTitle: upcoming.text.title,
+            dayNumber: todaySitting?.day ?? 0,
+            updatedAt: now,
+            upcomingSittings: upcomingSittings
         )
     }
 
@@ -28,9 +54,10 @@ enum WidgetSync {
         from defaults: UserDefaults = .standard,
         to widgetDefaults: UserDefaults? = ColumnaWidgetStore.sharedDefaults,
         reloadTimelines: Bool = true,
-        now: Date = .now
+        now: Date = .now,
+        calendar: Calendar = .current
     ) {
-        let snapshot = currentSnapshot(in: defaults, now: now)
+        let snapshot = currentSnapshot(in: defaults, now: now, calendar: calendar)
         ColumnaWidgetStore.save(snapshot, to: widgetDefaults)
         if reloadTimelines {
             WidgetCenter.shared.reloadAllTimelines()

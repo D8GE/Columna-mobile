@@ -314,6 +314,130 @@ final class DailyReadingNotificationTests: XCTestCase {
         XCTAssertTrue(content.body.contains("12-day flame"))
     }
 
+    func testStreakNightScheduleCreatesDatedHorizonWithPerDayStateAfterCompletingToday() async {
+        // 5-day streak ending Monday March 16 (March 12..16).
+        let keys = (12...16).map { day in
+            ReadingStreak.dayKey(for: date(2026, 3, day, 12, 0), calendar: calendar)
+        }
+        defaults.set(keys.joined(separator: ","), forKey: ReadingStreak.completionDaysKey)
+
+        let mondayMorning = date(2026, 3, 16, 9, 0)
+        await StreakNightNotification.schedule(
+            now: mondayMorning,
+            calendar: calendar,
+            defaults: defaults
+        )
+
+        let mondayID = StreakNightNotification.identifier(for: date(2026, 3, 16, 12, 0), calendar: calendar)
+        let tuesdayID = StreakNightNotification.identifier(for: date(2026, 3, 17, 12, 0), calendar: calendar)
+        let wednesdayID = StreakNightNotification.identifier(for: date(2026, 3, 18, 12, 0), calendar: calendar)
+        let thursdayID = StreakNightNotification.identifier(for: date(2026, 3, 19, 12, 0), calendar: calendar)
+
+        // Legacy single id is never re-added and Monday is skipped since it's complete.
+        XCTAssertNil(mockCenter.request(withIdentifier: StreakNightNotification.identifier))
+        XCTAssertNil(mockCenter.request(withIdentifier: mondayID))
+
+        // Tuesday 10 PM: 1-day gap -> normal 5-day streak copy.
+        let tuesday = mockCenter.request(withIdentifier: tuesdayID)
+        XCTAssertEqual(tuesday?.content.title, "The flame is waiting")
+        XCTAssertTrue(tuesday?.content.body.contains("5-day streak") == true)
+
+        // Wednesday 10 PM: 2-day gap -> grace-period copy with 5-day count.
+        let wednesday = mockCenter.request(withIdentifier: wednesdayID)
+        XCTAssertEqual(wednesday?.content.title, "Keep the flame lit")
+        XCTAssertTrue(wednesday?.content.body.contains("5-day flame") == true)
+
+        // Thursday 10 PM: 3-day gap -> streak broken, generic copy with no count.
+        let thursday = mockCenter.request(withIdentifier: thursdayID)
+        XCTAssertEqual(thursday?.content.title, "The flame is waiting")
+        XCTAssertFalse(thursday?.content.body.contains("5-day") == true)
+    }
+
+    func testStreakNightSchedulePastTenPMReflectsGraceDayTomorrowAndBreakAfter() async {
+        // 4-day streak ending Sunday March 15; it is now Monday March 16 at 22:30 (not completed).
+        let keys = (12...15).map { day in
+            ReadingStreak.dayKey(for: date(2026, 3, day, 12, 0), calendar: calendar)
+        }
+        defaults.set(keys.joined(separator: ","), forKey: ReadingStreak.completionDaysKey)
+
+        let mondayLate = date(2026, 3, 16, 22, 30)
+        await StreakNightNotification.schedule(
+            now: mondayLate,
+            calendar: calendar,
+            defaults: defaults
+        )
+
+        let mondayID = StreakNightNotification.identifier(for: date(2026, 3, 16, 12, 0), calendar: calendar)
+        let tuesdayID = StreakNightNotification.identifier(for: date(2026, 3, 17, 12, 0), calendar: calendar)
+        let wednesdayID = StreakNightNotification.identifier(for: date(2026, 3, 18, 12, 0), calendar: calendar)
+
+        XCTAssertNil(mockCenter.request(withIdentifier: mondayID))
+
+        let tuesday = mockCenter.request(withIdentifier: tuesdayID)
+        XCTAssertEqual(tuesday?.content.title, "Keep the flame lit")
+        XCTAssertTrue(tuesday?.content.body.contains("4-day flame") == true)
+
+        let wednesday = mockCenter.request(withIdentifier: wednesdayID)
+        XCTAssertEqual(wednesday?.content.title, "The flame is waiting")
+        XCTAssertFalse(wednesday?.content.body.contains("4-day") == true)
+    }
+
+    func testHandleCompletionClearsTodayStreakNightAndUpdatesFutureCounts() async {
+        // 3-day streak ending Sunday March 15; schedule on Monday morning before completing.
+        let priorKeys = (13...15).map { day in
+            ReadingStreak.dayKey(for: date(2026, 3, day, 12, 0), calendar: calendar)
+        }
+        defaults.set(priorKeys.joined(separator: ","), forKey: ReadingStreak.completionDaysKey)
+
+        let mondayMorning = date(2026, 3, 16, 9, 0)
+        await DailyReadingNotification.schedule(
+            minutes: 9 * 60,
+            now: mondayMorning,
+            calendar: calendar,
+            defaults: defaults
+        )
+
+        let mondayStreakID = StreakNightNotification.identifier(for: mondayMorning, calendar: calendar)
+        let tuesdayStreakID = StreakNightNotification.identifier(
+            for: date(2026, 3, 17, 12, 0),
+            calendar: calendar
+        )
+        let wednesdayStreakID = StreakNightNotification.identifier(
+            for: date(2026, 3, 18, 12, 0),
+            calendar: calendar
+        )
+
+        // Before completing Monday: Monday 10 PM is scheduled (3-day), Tuesday 10 PM is grace (3-day).
+        XCTAssertTrue(mockCenter.request(withIdentifier: mondayStreakID)?.content.body.contains("3-day streak") == true)
+        XCTAssertEqual(mockCenter.request(withIdentifier: tuesdayStreakID)?.content.title, "Keep the flame lit")
+
+        // Complete Monday -> 4-day streak.
+        let updatedKeys = (13...16).map { day in
+            ReadingStreak.dayKey(for: date(2026, 3, day, 12, 0), calendar: calendar)
+        }
+        defaults.set(updatedKeys.joined(separator: ","), forKey: ReadingStreak.completionDaysKey)
+        mockCenter.resetTrackingOnly()
+
+        await DailyReadingNotification.handleCompletion(
+            now: mondayMorning,
+            calendar: calendar,
+            defaults: defaults
+        )
+
+        XCTAssertTrue(mockCenter.removedPending.contains { $0.contains(mondayStreakID) })
+        XCTAssertTrue(mockCenter.removedDelivered.contains { $0.contains(mondayStreakID) })
+        XCTAssertNil(mockCenter.request(withIdentifier: mondayStreakID))
+
+        // Tuesday is now normal 4-day streak; Wednesday is grace 4-day flame.
+        let tuesday = mockCenter.request(withIdentifier: tuesdayStreakID)
+        XCTAssertEqual(tuesday?.content.title, "The flame is waiting")
+        XCTAssertTrue(tuesday?.content.body.contains("4-day streak") == true)
+
+        let wednesday = mockCenter.request(withIdentifier: wednesdayStreakID)
+        XCTAssertEqual(wednesday?.content.title, "Keep the flame lit")
+        XCTAssertTrue(wednesday?.content.body.contains("4-day flame") == true)
+    }
+
     private func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int, _ min: Int) -> Date {
         var components = DateComponents()
         components.year = y

@@ -112,12 +112,53 @@ struct ColumnaWidgetState: Equatable, Sendable {
     }
 }
 
+struct ColumnaWidgetSitting: Codable, Equatable, Sendable {
+    let dayNumber: Int
+    let title: String
+}
+
 struct ColumnaWidgetSnapshot: Codable, Equatable, Sendable {
     let completionDaysRaw: String
     let todayReadingTitle: String
     let courseTitle: String
     let dayNumber: Int
     let updatedAt: Date
+    let upcomingSittings: [ColumnaWidgetSitting]
+
+    init(
+        completionDaysRaw: String,
+        todayReadingTitle: String,
+        courseTitle: String,
+        dayNumber: Int,
+        updatedAt: Date,
+        upcomingSittings: [ColumnaWidgetSitting] = []
+    ) {
+        self.completionDaysRaw = completionDaysRaw
+        self.todayReadingTitle = todayReadingTitle
+        self.courseTitle = courseTitle
+        self.dayNumber = dayNumber
+        self.updatedAt = updatedAt
+        self.upcomingSittings = upcomingSittings
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case completionDaysRaw
+        case todayReadingTitle
+        case courseTitle
+        case dayNumber
+        case updatedAt
+        case upcomingSittings
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        completionDaysRaw = try container.decode(String.self, forKey: .completionDaysRaw)
+        todayReadingTitle = try container.decode(String.self, forKey: .todayReadingTitle)
+        courseTitle = try container.decode(String.self, forKey: .courseTitle)
+        dayNumber = try container.decode(Int.self, forKey: .dayNumber)
+        updatedAt = try container.decode(Date.self, forKey: .updatedAt)
+        upcomingSittings = try container.decodeIfPresent([ColumnaWidgetSitting].self, forKey: .upcomingSittings) ?? []
+    }
 
     static let placeholder = ColumnaWidgetSnapshot(
         completionDaysRaw: "",
@@ -131,7 +172,8 @@ struct ColumnaWidgetSnapshot: Codable, Equatable, Sendable {
         at now: Date = .now,
         calendar: Calendar = .current
     ) -> ColumnaWidgetState {
-        let computed = Self.computeStreak(from: completionDaysRaw, now: now, calendar: calendar)
+        let completionDays = Self.parseCompletionDays(from: completionDaysRaw, calendar: calendar)
+        let computed = Self.computeStreak(from: completionDays, now: now, calendar: calendar)
         let flameState: StreakFlameState
         if computed.count == 0 {
             flameState = .unlit
@@ -142,12 +184,33 @@ struct ColumnaWidgetSnapshot: Codable, Equatable, Sendable {
         } else {
             flameState = .waiting
         }
+
+        let startOfNow = calendar.startOfDay(for: now)
+        let startOfUpdated = calendar.startOfDay(for: updatedAt)
+        let rolledPastUpdatedDay = startOfNow > startOfUpdated
+        let completedOnUpdatedDay = completionDays.contains(startOfUpdated)
+
+        let resolvedTitle: String
+        let resolvedDayNumber: Int
+        if rolledPastUpdatedDay && completedOnUpdatedDay {
+            if let nextSitting = upcomingSittings.first {
+                resolvedTitle = nextSitting.title.isEmpty ? "Today's sitting" : nextSitting.title
+                resolvedDayNumber = max(nextSitting.dayNumber, 0)
+            } else {
+                resolvedTitle = "Today's sitting"
+                resolvedDayNumber = 0
+            }
+        } else {
+            resolvedTitle = todayReadingTitle.isEmpty ? "Today's sitting" : todayReadingTitle
+            resolvedDayNumber = max(dayNumber, 0)
+        }
+
         return ColumnaWidgetState(
             count: computed.count,
             flameState: flameState,
-            todayReadingTitle: todayReadingTitle.isEmpty ? "Today's sitting" : todayReadingTitle,
+            todayReadingTitle: resolvedTitle,
             courseTitle: courseTitle.isEmpty ? "Catechism" : courseTitle,
-            dayNumber: max(dayNumber, 0)
+            dayNumber: resolvedDayNumber
         )
     }
 
@@ -173,13 +236,10 @@ struct ColumnaWidgetSnapshot: Codable, Equatable, Sendable {
         let isInGracePeriod: Bool
     }
 
-    /// Mirrors `ReadingStreak.snapshot(stored:now:calendar:)` so the widget extension
-    /// stays exact across midnight boundaries without importing the full app target.
-    private static func computeStreak(
+    private static func parseCompletionDays(
         from raw: String,
-        now: Date,
         calendar: Calendar
-    ) -> ComputedStreak {
+    ) -> Set<Date> {
         let days: [Date] = raw.split(separator: ",").compactMap { token in
             let pieces = token.split(separator: "-").compactMap { Int($0) }
             guard pieces.count == 3 else { return nil }
@@ -189,7 +249,16 @@ struct ColumnaWidgetSnapshot: Codable, Equatable, Sendable {
             components.day = pieces[2]
             return calendar.date(from: components).map { calendar.startOfDay(for: $0) }
         }
-        let unique = Set(days)
+        return Set(days)
+    }
+
+    /// Mirrors `ReadingStreak.snapshot(stored:now:calendar:)` so the widget extension
+    /// stays exact across midnight boundaries without importing the full app target.
+    private static func computeStreak(
+        from unique: Set<Date>,
+        now: Date,
+        calendar: Calendar
+    ) -> ComputedStreak {
         let today = calendar.startOfDay(for: now)
         guard let latest = unique.max() else {
             return ComputedStreak(count: 0, completedToday: false, isInGracePeriod: false)

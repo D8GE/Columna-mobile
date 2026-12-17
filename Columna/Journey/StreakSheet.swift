@@ -542,11 +542,26 @@ private extension View {
 }
 
 private struct StreakExplainerView: View {
+    @Environment(\.dismiss) private var dismiss
+
     var body: some View {
         StreakExplainerContent()
             .background(ColumnaPalette.parchment.ignoresSafeArea())
             .navigationTitle("How it works")
             .navigationBarTitleDisplayMode(.inline)
+            // iOS 26 keeps the system back chevron monochrome; match the
+            // bronze tint used by the streak sheet's Done control instead.
+            .navigationBarBackButtonHidden()
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Label("Back", systemImage: "chevron.backward")
+                    }
+                }
+                .preferVerticalBar()
+            }
     }
 }
 
@@ -557,23 +572,23 @@ private struct StreakExplainerContent: View {
         let detail: String
     }
 
-    static let introduction = "The flame stays lit as long as you don't miss two days in a row."
+    static let introduction = "Keep your streak alive by showing up every day, and never miss two in a row."
 
     static let rules = [
         Rule(
             symbol: "checkmark.circle.fill",
-            title: "A sitting counts",
-            detail: "Finish the day's reading and that day adds one to your streak."
+            title: "Extend your streak daily",
+            detail: "Finish a sitting each day to add to your streak and keep your habit growing."
         ),
         Rule(
             symbol: "calendar",
-            title: "One day off holds",
-            detail: "Miss a single day and the flame stays lit. Come back the next day and it continues."
+            title: "One missed day is forgiven",
+            detail: "Life happens. Miss a single day and your streak stays alive. Show up the next day to keep it going."
         ),
         Rule(
             symbol: "flame.fill",
-            title: "Two days in a row puts it out",
-            detail: "Skip a second day without a sitting in between and the streak goes out. The next sitting starts it again at one."
+            title: "Two missed days resets it",
+            detail: "Miss two days in a row and the flame goes out. Your next sitting lights it back up at Day 1."
         ),
     ]
 

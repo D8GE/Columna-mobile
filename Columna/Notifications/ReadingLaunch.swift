@@ -19,7 +19,7 @@ enum ReadingLaunch {
     ) -> Bool {
         guard actionIdentifier == UNNotificationDefaultActionIdentifier else { return false }
         if DailyReadingNotification.isDailyReminderIdentifier(identifier)
-            || identifier == StreakNightNotification.identifier {
+            || StreakNightNotification.isStreakNightIdentifier(identifier) {
             return true
         }
         if let value = userInfo[userInfoKey] as? Bool { return value }

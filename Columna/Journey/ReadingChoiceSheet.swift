@@ -97,7 +97,7 @@ struct ReadingChoiceSheet: View {
                     }
                     .axisBehavior(.verticalPreferred)
                 } else {
-                    ToolbarItem(placement: .confirmationAction) {
+                    ToolbarItem(placement: .topBarLeading) {
                         Button("Done", action: confirm)
                             .fontWeight(.semibold)
                     }

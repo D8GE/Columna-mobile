@@ -46,7 +46,12 @@ struct JourneyView: View {
     @State private var ceremonyGeneration = 0
     @State private var pathHaptic = PathHaptic()
     @State private var showingSections = false
-    @State private var verticalToolbar = false
+    @State private var verticalBarEdge: HorizontalEdge?
+    @State private var verticalReadingButtonFrame: CGRect = .zero
+
+    private var verticalToolbar: Bool {
+        verticalBarEdge != nil
+    }
     @StateObject private var scrollSample = JourneyScrollSample()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -220,7 +225,7 @@ struct JourneyView: View {
                 Task { await DailyReadingNotification.schedule() }
             }
             .navigationDestination(isPresented: $showingSections) {
-                SectionsView(completedDay: catechismCompletedDay)
+                SectionsView(completedDay: completedDay, readingText: readingText)
             }
             .onChange(of: showingSections) { _, showing in
                 if !showing {
@@ -248,7 +253,16 @@ struct JourneyView: View {
             }
             .background(ColumnaPalette.parchment.ignoresSafeArea())
             .background {
-                JourneyVerticalBarProbe(isVertical: $verticalToolbar)
+                JourneyVerticalBarProbe(edge: $verticalBarEdge)
+            }
+            .overlay {
+                if let verticalBarEdge {
+                    VerticalBarPopoverAnchor(
+                        isPresented: $showingReadingSwitchTip,
+                        edge: verticalBarEdge,
+                        buttonGlobalFrame: verticalReadingButtonFrame
+                    )
+                }
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -294,19 +308,21 @@ struct JourneyView: View {
                                 .contentTransition(.symbolEffect(.replace))
                                 .frame(height: 24)
                                 .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] }
+                                .background {
+                                    GeometryReader { proxy in
+                                        Color.clear
+                                            .onAppear {
+                                                verticalReadingButtonFrame = proxy.frame(in: .global)
+                                            }
+                                            .onChange(of: proxy.frame(in: .global)) { _, frame in
+                                                verticalReadingButtonFrame = frame
+                                            }
+                                    }
+                                }
                         }
                         .accessibilityLabel("Reading")
                         .accessibilityValue(readingText.title)
                         .accessibilityHint("Opens the choice between the Catechism and the Bible.")
-                        .popover(
-                            isPresented: $showingReadingSwitchTip,
-                            attachmentAnchor: .rect(.bounds),
-                            arrowEdge: .trailing
-                        ) {
-                            ReadingSwitchTipPopover {
-                                showingReadingSwitchTip = false
-                            }
-                        }
 
                         Button {
                             showingPillars = true
@@ -786,22 +802,28 @@ struct JourneyView: View {
         .contentShape(Capsule())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(headerAccessibility)
-        .accessibilityHint("Opens the Catechism sections list.")
+        .accessibilityHint(
+            readingText == .bible
+                ? "Opens the Bible books and chapters list."
+                : "Opens the Catechism sections list."
+        )
         .accessibilityAddTraits(.isButton)
     }
 
     private var headerAccessibility: String {
-        guard let featuredDay else { return "Catechism sections" }
+        guard let featuredDay else {
+            return readingText == .bible ? "Bible books" : "Catechism sections"
+        }
         return "\(featuredDay.part). Day \(featuredDay.number), \(featuredDay.sectionRangeLabel), \(featuredDay.title)."
     }
 }
 
 private struct JourneyVerticalBarProbe: View {
-    @Binding var isVertical: Bool
+    @Binding var edge: HorizontalEdge?
 
     var body: some View {
         if #available(iOS 27.1, *) {
-            JourneyVerticalBarObserver(isVertical: $isVertical)
+            JourneyVerticalBarObserver(edge: $edge)
         }
     }
 }
@@ -809,21 +831,68 @@ private struct JourneyVerticalBarProbe: View {
 @available(iOS 27.1, *)
 private struct JourneyVerticalBarObserver: View {
     @Environment(\.toolbarVerticalEdge) private var toolbarVerticalEdge
-    @Binding var isVertical: Bool
+    @Binding var edge: HorizontalEdge?
 
     var body: some View {
         Color.clear
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-            .onChange(of: toolbarVerticalEdge, initial: true) { _, edge in
-                let vertical = edge != nil
-                guard isVertical != vertical else { return }
+            .onChange(of: toolbarVerticalEdge, initial: true) { _, newEdge in
+                guard edge != newEdge else { return }
                 var transaction = Transaction()
                 transaction.disablesAnimations = true
                 withTransaction(transaction) {
-                    isVertical = vertical
+                    edge = newEdge
                 }
             }
+    }
+}
+
+private struct VerticalBarPopoverAnchor: View {
+    @Binding var isPresented: Bool
+    let edge: HorizontalEdge
+    let buttonGlobalFrame: CGRect
+
+    var body: some View {
+        GeometryReader { container in
+            let containerGlobal = container.frame(in: .global)
+            let anchorPoint = resolvedAnchorPoint(in: containerGlobal)
+
+            Color.clear
+                .frame(width: 1, height: 1)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+                .popover(
+                    isPresented: $isPresented,
+                    attachmentAnchor: .rect(.bounds),
+                    arrowEdge: edge == .leading ? .leading : .trailing
+                ) {
+                    ReadingSwitchTipPopover {
+                        isPresented = false
+                    }
+                }
+                .position(anchorPoint)
+        }
+        .allowsHitTesting(false)
+    }
+
+    private func resolvedAnchorPoint(in containerGlobal: CGRect) -> CGPoint {
+        if buttonGlobalFrame.width > 0, buttonGlobalFrame.height > 0 {
+            let x: CGFloat = switch edge {
+            case .trailing:
+                min(containerGlobal.width, buttonGlobalFrame.minX - containerGlobal.minX)
+            case .leading:
+                max(0, buttonGlobalFrame.maxX - containerGlobal.minX)
+            }
+            let y = min(
+                max(24, buttonGlobalFrame.midY - containerGlobal.minY),
+                max(24, containerGlobal.height - 24)
+            )
+            return CGPoint(x: x, y: y)
+        }
+        let fallbackX: CGFloat = edge == .leading ? 0 : containerGlobal.width
+        let fallbackY = min(180, containerGlobal.height * 0.25)
+        return CGPoint(x: fallbackX, y: fallbackY)
     }
 }
 

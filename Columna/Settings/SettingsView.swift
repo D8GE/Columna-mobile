@@ -21,7 +21,6 @@ struct SettingsView: View {
     @AppStorage(BibleChaptersPerDay.storageKey) private var chaptersPerDay = BibleChaptersPerDay.defaultValue
     @AppStorage(DailyReadingNotification.minutesKey) private var reminderMinutes =
         ReadingMoment.morning.defaultReminderMinutes
-    @AppStorage(JourneyProgress.onboardingKey) private var hasSeenOnboarding = false
     @State private var showingWhatsNew = false
     @State private var shouldDismissAfterWhatsNew = false
     @State private var showingRestartConfirmation = false
@@ -78,16 +77,6 @@ struct SettingsView: View {
                     )
                 } header: {
                     Text("Reminder")
-                }
-
-                Section {
-                    Button("Show onboarding") {
-                        hasSeenOnboarding = false
-                    }
-                } header: {
-                    Text("Developer")
-                } footer: {
-                    Text("Reopens the first-run flow without clearing journey progress.")
                 }
 
                 Section {

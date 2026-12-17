@@ -65,6 +65,97 @@ struct BiblePassage: Equatable {
     let paragraphs: [String]
 }
 
+struct BibleBookSitting: Identifiable, Hashable {
+    let day: Int
+    var id: Int { day }
+    let bookID: String
+    let fromChapter: Int
+    let toChapter: Int
+    let title: String
+    let chapterLabel: String
+    let dayLabel: String
+
+    init(day sitting: CurriculumDay) {
+        self.day = sitting.day
+        self.bookID = sitting.page
+        self.fromChapter = sitting.from
+        self.toChapter = sitting.to
+        self.title = sitting.title
+        self.dayLabel = "Day \(sitting.day)"
+        if sitting.page == "PSA" {
+            self.chapterLabel = sitting.title
+        } else if sitting.from == sitting.to {
+            self.chapterLabel = "Chapter \(sitting.from)"
+        } else {
+            self.chapterLabel = "Chapters \(sitting.from)\u{2013}\(sitting.to)"
+        }
+    }
+
+    func isCompleted(relativeTo completedDay: Int) -> Bool {
+        day <= completedDay
+    }
+
+    func isCurrent(availableDay: Int, completedDay: Int, totalDays: Int) -> Bool {
+        completedDay < totalDays && day == availableDay
+    }
+
+    func isLocked(availableDay: Int, completedDay: Int, totalDays: Int) -> Bool {
+        completedDay < totalDays && day > availableDay
+    }
+}
+
+struct BibleBookOutline: Identifiable, Hashable {
+    let id: String
+    let testament: String
+    let displayName: String
+    let chapterCount: Int
+    let chapterCountLabel: String
+    let startDay: Int
+    let endDay: Int
+    let sittings: [BibleBookSitting]
+
+    init(book: BibleBook, sittings: [BibleBookSitting]) {
+        self.id = book.id
+        self.testament = book.testament
+        self.displayName = book.drName != book.commonName
+            ? "\(book.drName) (\(book.commonName))"
+            : book.drName
+        self.chapterCount = book.chapterCount
+        if book.id == "PSA" {
+            self.chapterCountLabel = "\(book.chapterCount) psalms"
+        } else {
+            self.chapterCountLabel = book.chapterCount == 1
+                ? "1 chapter"
+                : "\(book.chapterCount) chapters"
+        }
+        self.startDay = sittings.first?.day ?? 1
+        self.endDay = sittings.last?.day ?? self.startDay
+        self.sittings = sittings
+    }
+
+    func contains(day: Int) -> Bool {
+        (startDay...endDay).contains(day)
+    }
+
+    func isCompleted(relativeTo completedDay: Int) -> Bool {
+        endDay <= completedDay
+    }
+
+    func containsCurrent(availableDay: Int, completedDay: Int, totalDays: Int) -> Bool {
+        completedDay < totalDays && contains(day: availableDay)
+    }
+
+    func isLocked(availableDay: Int, completedDay: Int, totalDays: Int) -> Bool {
+        completedDay < totalDays && startDay > availableDay
+    }
+}
+
+struct BibleTestamentOutline: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let books: [BibleBookOutline]
+}
+
 enum BibleBundle {
     static func load<T: Decodable>(_ name: String) -> T {
         guard let url = Bundle.main.url(forResource: name, withExtension: "json") else {
@@ -96,13 +187,23 @@ enum BibleCatalog {
     }
 
     static func days(chaptersPerDay: Int) -> [CurriculumDay] {
-        let clamped = BibleChaptersPerDay.clamp(chaptersPerDay)
-        if let cached = cache, cached.chaptersPerDay == clamped {
-            return cached.days
-        }
-        let built = BibleCurriculumBuilder.build(books: BibleText.books, chaptersPerDay: clamped)
-        cache = (clamped, built)
-        return built
+        cachedPlan(chaptersPerDay: chaptersPerDay).days
+    }
+
+    static var bookOutlines: [BibleBookOutline] {
+        bookOutlines(chaptersPerDay: BibleChaptersPerDay.current())
+    }
+
+    static func bookOutlines(chaptersPerDay: Int) -> [BibleBookOutline] {
+        cachedPlan(chaptersPerDay: chaptersPerDay).books
+    }
+
+    static var testamentOutlines: [BibleTestamentOutline] {
+        testamentOutlines(chaptersPerDay: BibleChaptersPerDay.current())
+    }
+
+    static func testamentOutlines(chaptersPerDay: Int) -> [BibleTestamentOutline] {
+        cachedPlan(chaptersPerDay: chaptersPerDay).testaments
     }
 
     static func day(_ number: Int) -> CurriculumDay? {
@@ -115,16 +216,78 @@ enum BibleCatalog {
         cache = nil
     }
 
-    private static var cache: (chaptersPerDay: Int, days: [CurriculumDay])?
+    private struct CachedPlan {
+        let chaptersPerDay: Int
+        let days: [CurriculumDay]
+        let books: [BibleBookOutline]
+        let testaments: [BibleTestamentOutline]
+    }
+
+    private static var cache: CachedPlan?
+
+    private static func cachedPlan(chaptersPerDay: Int) -> CachedPlan {
+        let clamped = BibleChaptersPerDay.clamp(chaptersPerDay)
+        if let cached = cache, cached.chaptersPerDay == clamped {
+            return cached
+        }
+        let builtDays = BibleCurriculumBuilder.build(books: BibleText.books, chaptersPerDay: clamped)
+        let builtBooks = buildBookOutlines(from: builtDays)
+        let oldBooks = builtBooks.filter { $0.testament == "old" }
+        let newBooks = builtBooks.filter { $0.testament == "new" }
+        let builtTestaments = [
+            BibleTestamentOutline(id: "old", title: "Old Testament", books: oldBooks),
+            BibleTestamentOutline(id: "new", title: "New Testament", books: newBooks),
+        ].filter { !$0.books.isEmpty }
+        let plan = CachedPlan(
+            chaptersPerDay: clamped,
+            days: builtDays,
+            books: builtBooks,
+            testaments: builtTestaments
+        )
+        cache = plan
+        return plan
+    }
+
+    private static func buildBookOutlines(from days: [CurriculumDay]) -> [BibleBookOutline] {
+        var outlines: [BibleBookOutline] = []
+        outlines.reserveCapacity(BibleText.books.count)
+
+        var currentBookID: String?
+        var currentSittings: [BibleBookSitting] = []
+
+        func flushBook() {
+            guard let bookID = currentBookID,
+                  !currentSittings.isEmpty,
+                  let book = BibleText.book(id: bookID) else {
+                currentSittings.removeAll(keepingCapacity: true)
+                return
+            }
+            outlines.append(BibleBookOutline(book: book, sittings: currentSittings))
+            currentSittings.removeAll(keepingCapacity: true)
+        }
+
+        for day in days {
+            if day.page != currentBookID {
+                flushBook()
+                currentBookID = day.page
+            }
+            currentSittings.append(BibleBookSitting(day: day))
+        }
+        flushBook()
+        return outlines
+    }
 }
 
 enum BibleText {
     static let library: DouayRheimsLibrary = BibleBundle.load("douay-rheims")
+    private static let booksByID: [String: BibleBook] = Dictionary(
+        uniqueKeysWithValues: library.books.map { ($0.id, $0) }
+    )
 
     static var books: [BibleBook] { library.books }
 
     static func book(id: String) -> BibleBook? {
-        library.books.first { $0.id == id }
+        booksByID[id]
     }
 
     static func passage(forDay dayNumber: Int) -> BiblePassage {
