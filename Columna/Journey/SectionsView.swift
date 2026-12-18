@@ -80,7 +80,7 @@ private struct CatechismSectionsList: View {
                 dayNumber: link.dayNumber,
                 canonicalDay: link.canonicalDay
             )
-                .presentationBackground(ColumnaPalette.vaticanField)
+                .presentationBackground(ColumnaPalette.parchment)
         }
     }
 

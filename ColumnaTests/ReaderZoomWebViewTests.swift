@@ -85,6 +85,51 @@ final class ReaderZoomWebViewTests: XCTestCase {
         try await assertSizes(in: webView, percent: smallPercent)
     }
 
+    func testVaticanPageFieldUsesAppParchmentInLightAndDarkModes() async throws {
+        let config = WKWebViewConfiguration()
+        config.defaultWebpagePreferences.preferredContentMode = .mobile
+        config.userContentController.addUserScript(
+            WKUserScript(
+                source: VaticanPageField.script(isDark: false),
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true
+            )
+        )
+
+        let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 393, height: 852), configuration: config)
+        let waiter = NavigationWaiter()
+        webView.navigationDelegate = waiter
+        VaticanPageField.apply(to: webView, isDark: false)
+
+        await withCheckedContinuation { continuation in
+            waiter.onFinish = { continuation.resume() }
+            webView.loadHTMLString(Self.vaticanSampleHTML, baseURL: nil)
+        }
+
+        _ = try await webView.evaluateJavaScript(VaticanPageField.script(isDark: false))
+        let lightBackground = try await evalString(
+            webView,
+            "getComputedStyle(document.body).backgroundColor"
+        )
+        XCTAssertEqual(lightBackground, "rgb(247, 240, 224)")
+        XCTAssertEqual(
+            webView.backgroundColor,
+            ColumnaPalette.parchmentUIColor.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
+        )
+
+        VaticanPageField.apply(to: webView, isDark: true)
+        _ = try await webView.evaluateJavaScript(VaticanPageField.script(isDark: true))
+        let darkBackground = try await evalString(
+            webView,
+            "getComputedStyle(document.body).backgroundColor"
+        )
+        XCTAssertEqual(darkBackground, "rgb(31, 26, 20)")
+        XCTAssertEqual(
+            webView.backgroundColor,
+            ColumnaPalette.parchmentUIColor.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
+        )
+    }
+
     private func assertSizes(in webView: WKWebView, percent: Int) async throws {
         let base = 16.0 * Double(percent) / 100.0
         let expected: [(String, Double)] = [

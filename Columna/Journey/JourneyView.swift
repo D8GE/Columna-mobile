@@ -442,7 +442,7 @@ struct JourneyView: View {
                 dayNumber: link.dayNumber,
                 canonicalDay: link.canonicalDay
             )
-                .presentationBackground(ColumnaPalette.vaticanField)
+                .presentationBackground(ColumnaPalette.parchment)
         }
         .fullScreenCover(item: $presentedBible, onDismiss: { clearedLaunchBlocker(.bible) }) { reading in
             BibleReaderView(reading: reading)

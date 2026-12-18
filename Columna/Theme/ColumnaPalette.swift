@@ -60,11 +60,6 @@ enum ColumnaPalette {
     static let bronze = Color(red: 0.78, green: 0.58, blue: 0.32)
     static let bronzeDeep = Color(red: 0.62, green: 0.42, blue: 0.20)
     static let bronzeEdge = Color(red: 0.46, green: 0.28, blue: 0.12)
-    /// Catechism reader field — warm Vatican parchment in light mode; app parchment in dark mode.
-    static let vaticanField = Color(uiColor: .columnaAdaptive(
-        light: UIColor(red: 239.0 / 255.0, green: 212.0 / 255.0, blue: 157.0 / 255.0, alpha: 1),
-        dark: UIColor(red: 0.12, green: 0.10, blue: 0.08, alpha: 1)
-    ))
     static let journeyHeader = Color(red: 0.82, green: 0.72, blue: 0.52)
     static let onBronze = Color(red: 0.98, green: 0.95, blue: 0.88)
 }

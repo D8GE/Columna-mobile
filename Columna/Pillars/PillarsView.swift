@@ -220,7 +220,7 @@ private struct PillarSearchSheet: View {
                 dayNumber: link.dayNumber,
                 canonicalDay: link.canonicalDay
             )
-            .presentationBackground(ColumnaPalette.vaticanField)
+            .presentationBackground(ColumnaPalette.parchment)
         }
         .tint(ColumnaPalette.bronze)
     }

@@ -18,7 +18,7 @@ struct CatechismReaderView: View {
 
     var body: some View {
         readingPage
-            .background(ColumnaPalette.vaticanField.ignoresSafeArea())
+            .background(ColumnaPalette.parchment.ignoresSafeArea())
             .fullScreenCover(item: $sittingFinish) { finish in
                 PostReadingCover(
                     finish: finish,
@@ -109,7 +109,7 @@ struct CatechismReaderView: View {
         .padding(.bottom, Self.inwardRadius)
         .background {
             ReaderChromeInwardEdge(radius: Self.inwardRadius, edge: .bottom)
-                .fill(ColumnaPalette.vaticanField)
+                .fill(ColumnaPalette.parchment)
                 .ignoresSafeArea(edges: .top)
         }
         .contentShape(ReaderChromeInwardEdge(radius: Self.inwardRadius, edge: .bottom))
@@ -206,7 +206,7 @@ struct CatechismReaderView: View {
         .accessibilityHint("Shows a confirmation that this reading is finished.")
         .background {
             ReaderChromeInwardEdge(radius: Self.inwardRadius, edge: .top)
-                .fill(ColumnaPalette.vaticanField)
+                .fill(ColumnaPalette.parchment)
                 .ignoresSafeArea(edges: .bottom)
         }
         .contentShape(ReaderChromeInwardEdge(radius: Self.inwardRadius, edge: .top))
@@ -437,13 +437,13 @@ struct CatechismWebView: View {
         }
         .padding(.horizontal, 32)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(ColumnaPalette.vaticanField)
+        .background(ColumnaPalette.parchment)
     }
 }
 
-private enum VaticanPageField {
-    private static let lightFieldHex = "EFD49D"
-    private static let darkFieldHex = "1F1A14"
+enum VaticanPageField {
+    static let lightFieldHex = "F7F0E0"
+    static let darkFieldHex = "1F1A14"
     private static let darkInkHex = "F0E8DB"
     private static let darkLinkHex = "C79452"
 
@@ -476,7 +476,7 @@ private enum VaticanPageField {
 
     static func apply(to webView: WKWebView, isDark: Bool) {
         let traits = UITraitCollection(userInterfaceStyle: isDark ? .dark : .light)
-        let field = UIColor(ColumnaPalette.vaticanField).resolvedColor(with: traits)
+        let field = ColumnaPalette.parchmentUIColor.resolvedColor(with: traits)
         webView.isOpaque = true
         webView.backgroundColor = field
         webView.underPageBackgroundColor = field
