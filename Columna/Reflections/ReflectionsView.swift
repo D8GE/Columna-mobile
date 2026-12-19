@@ -69,12 +69,10 @@ struct ReflectionsView: View {
                 }
                 .preferVerticalBar()
             }
-            .searchable(
-                text: $query,
-                isPresented: $isSearching,
-                placement: .navigationBarDrawer(displayMode: .automatic),
-                prompt: "Title or words"
-            )
+            .modifier(ReflectionsSearchModifier(isPresented: $isSearching, query: $query))
+            .onChange(of: isSearching) { _, searching in
+                if !searching { query = "" }
+            }
         }
         .sheet(item: $composer) { composer in
             switch composer {
@@ -96,13 +94,12 @@ struct ReflectionsView: View {
         } message: {
             Text("Give this reflection a name you’ll recognize later.")
         }
-        .confirmationDialog(
+        .alert(
             "Delete this reflection?",
             isPresented: Binding(
                 get: { pendingDelete != nil },
                 set: { if !$0 { pendingDelete = nil } }
-            ),
-            titleVisibility: .visible
+            )
         ) {
             Button("Delete", role: .destructive) {
                 if let pendingDelete {
@@ -225,6 +222,24 @@ struct ReflectionsView: View {
             try modelContext.save()
         } catch {
             actionErrorMessage = failureMessage
+        }
+    }
+}
+
+private struct ReflectionsSearchModifier: ViewModifier {
+    @Binding var isPresented: Bool
+    @Binding var query: String
+
+    func body(content: Content) -> some View {
+        if isPresented {
+            content.searchable(
+                text: $query,
+                isPresented: $isPresented,
+                placement: .navigationBarDrawer(displayMode: .always),
+                prompt: "Title or words"
+            )
+        } else {
+            content
         }
     }
 }
